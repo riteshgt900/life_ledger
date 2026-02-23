@@ -1,0 +1,68 @@
+name: life_ledger
+description: "Life Ledger — A lifetime digital autobiography system"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # UI & Design System
+  flutter_animate: ^4.5.0
+  google_fonts: ^6.2.1
+  phosphor_flutter: ^2.1.0
+  haptic_feedback: ^0.5.1
+
+  # Database
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+  # State Management
+  provider: ^6.1.5
+
+  # Utilities
+  uuid: ^4.5.1
+  intl: ^0.20.2
+  crypto: ^3.0.6
+  share_plus: ^10.1.4
+  file_picker: ^8.3.7
+  url_launcher: ^6.3.1
+  image_picker: ^1.1.2
+
+  # Charts
+  fl_chart: ^0.70.2
+
+  # Auth & Security
+  local_auth: ^3.0.0
+  shared_preferences: ^2.3.5
+  flutter_secure_storage: ^9.2.2
+
+  # AI & Machine Learning
+  google_generative_ai: ^0.4.6
+
+
+  # Google Sign In (for Drive backup)
+  google_sign_in: ^6.2.1
+  extension_google_sign_in_as_googleapis_auth: ^2.0.7
+  googleapis: ^16.0.0
+  http: ^1.3.0
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+

@@ -1,0 +1,1136 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../domain/entities/entities.dart';
+
+
+class AppDatabase {
+  static final AppDatabase _instance = AppDatabase._internal();
+  factory AppDatabase() => _instance;
+  AppDatabase._internal();
+
+  Database? _database;
+
+  Future<Database> get database async {
+    if (_database != null) return _database!;
+    _database = await _initDatabase();
+    return _database!;
+  }
+
+  Future<Database> _initDatabase() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final path = join(dir.path, 'life_ledger.db');
+
+    return await openDatabase(
+      path,
+      version: 6,
+      onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
+    );
+  }
+
+  Future<void> _onCreate(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE life_events (
+        id TEXT PRIMARY KEY,
+        event_datetime INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        category TEXT NOT NULL,
+        subcategory TEXT,
+        event_type TEXT NOT NULL DEFAULT 'general',
+        mood_score INTEGER,
+        mood_emoji TEXT,
+        energy_level INTEGER,
+        notes TEXT,
+        location_name TEXT,
+        location_lat REAL,
+        location_lng REAL,
+        trip_id TEXT,
+        is_recurring INTEGER NOT NULL DEFAULT 0,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        device_id TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1,
+        schema_version INTEGER NOT NULL DEFAULT 1,
+        receipt_image_path TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE financial_details (
+        id TEXT PRIMARY KEY,
+        event_id TEXT NOT NULL UNIQUE,
+        amount REAL NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        transaction_type TEXT NOT NULL,
+        payment_method TEXT,
+        payment_platform TEXT,
+        account_id TEXT,
+        to_account_id TEXT,
+        for_person_id TEXT,
+        is_reimbursable INTEGER NOT NULL DEFAULT 0,
+        is_reimbursed INTEGER NOT NULL DEFAULT 0,
+        reimbursed_amount REAL DEFAULT 0,
+        reimbursed_by TEXT,
+        linked_event_id TEXT,
+        is_tax_relevant INTEGER NOT NULL DEFAULT 0,
+        tax_category TEXT,
+        FOREIGN KEY (event_id) REFERENCES life_events(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE accounts (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        account_type TEXT NOT NULL,
+        bank_name TEXT,
+        initial_balance REAL NOT NULL DEFAULT 0,
+        current_balance REAL NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE persons (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        relationship TEXT,
+        phone TEXT,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE tags (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL UNIQUE,
+        color TEXT,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE event_tags (
+        event_id TEXT NOT NULL,
+        tag_id TEXT NOT NULL,
+        PRIMARY KEY (event_id, tag_id),
+        FOREIGN KEY (event_id) REFERENCES life_events(id) ON DELETE CASCADE,
+        FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE event_links (
+        id TEXT PRIMARY KEY,
+        source_event_id TEXT NOT NULL,
+        target_event_id TEXT NOT NULL,
+        link_type TEXT NOT NULL,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (source_event_id) REFERENCES life_events(id) ON DELETE CASCADE,
+        FOREIGN KEY (target_event_id) REFERENCES life_events(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE trips (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        destination TEXT,
+        start_date INTEGER,
+        end_date INTEGER,
+        status TEXT NOT NULL DEFAULT 'planned',
+        budget REAL,
+        total_spent REAL NOT NULL DEFAULT 0,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE budgets (
+        id TEXT PRIMARY KEY,
+        category TEXT NOT NULL,
+        amount REAL NOT NULL,
+        period TEXT NOT NULL DEFAULT 'monthly',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE life_periods (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        start_date INTEGER NOT NULL,
+        end_date INTEGER,
+        description TEXT,
+        color TEXT,
+        icon TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE app_metadata (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    // Indexes
+    await db.execute('CREATE INDEX idx_events_datetime ON life_events(event_datetime)');
+    await db.execute('CREATE INDEX idx_events_category ON life_events(category)');
+    await db.execute('CREATE INDEX idx_events_type ON life_events(event_type)');
+    await db.execute('CREATE INDEX idx_events_deleted ON life_events(is_deleted)');
+    await db.execute('CREATE INDEX idx_financial_event ON financial_details(event_id)');
+    await db.execute('CREATE INDEX idx_financial_type ON financial_details(transaction_type)');
+    await db.execute('CREATE INDEX idx_links_source ON event_links(source_event_id)');
+    await db.execute('CREATE INDEX idx_links_target ON event_links(target_event_id)');
+
+    await db.execute('''
+      CREATE TABLE savings_goals (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        target_amount REAL NOT NULL,
+        current_amount REAL NOT NULL DEFAULT 0,
+        target_date INTEGER,
+        color TEXT,
+        icon TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE bill_reminders (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        amount REAL NOT NULL,
+        category TEXT NOT NULL DEFAULT 'Bills',
+        due_day INTEGER NOT NULL,
+        frequency TEXT NOT NULL DEFAULT 'monthly',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        last_paid_at INTEGER,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE ai_models (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL UNIQUE,
+        created_at INTEGER NOT NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    // Seed default metadata
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert('app_metadata', {'key': 'db_schema_version', 'value': '4', 'updated_at': now});
+    await db.insert('app_metadata', {'key': 'last_backup_timestamp', 'value': '0', 'updated_at': now});
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Add recurring_rule to life_events
+      await db.execute("ALTER TABLE life_events ADD COLUMN recurring_rule TEXT");
+      // Add budgets table
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS budgets (
+          id TEXT PRIMARY KEY,
+          category TEXT NOT NULL,
+          amount REAL NOT NULL,
+          period TEXT NOT NULL DEFAULT 'monthly',
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )
+      ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS savings_goals (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          target_amount REAL NOT NULL,
+          current_amount REAL NOT NULL DEFAULT 0,
+          target_date INTEGER,
+          color TEXT,
+          icon TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )
+      ''');
+    }
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS bill_reminders (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          amount REAL NOT NULL,
+          category TEXT NOT NULL DEFAULT 'Bills',
+          due_day INTEGER NOT NULL,
+          frequency TEXT NOT NULL DEFAULT 'monthly',
+          is_active INTEGER NOT NULL DEFAULT 1,
+          last_paid_at INTEGER,
+          notes TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )
+      ''');
+
+    if (oldVersion < 5) {
+      // Ensure columns added in v4 but missed in onCreate are present
+      final tableInfo = await db.rawQuery("PRAGMA table_info(life_events)");
+      final hasReceiptPath = tableInfo.any((column) => column['name'] == 'receipt_image_path');
+      if (!hasReceiptPath) {
+        await db.execute("ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT");
+      }
+    }
+
+    if (oldVersion < 6) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS ai_models (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL UNIQUE,
+          created_at INTEGER NOT NULL,
+          is_deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await db.insert('ai_models', {'id': 'model_1', 'name': 'gemini-1.5-flash', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
+      await db.insert('ai_models', {'id': 'model_2', 'name': 'gemini-1.5-pro', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+  }
+
+  // ========================
+  // AI MODEL OPERATIONS
+  // ========================
+
+  Future<void> insertAIModel(AIModel model) async {
+    final db = await database;
+    await db.insert('ai_models', model.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<AIModel>> getAIModels() async {
+    final db = await database;
+    final results = await db.query('ai_models', where: 'is_deleted = 0', orderBy: 'created_at ASC');
+    return results.map((r) => AIModel.fromMap(r)).toList();
+  }
+
+  Future<void> deleteAIModel(String id) async {
+    final db = await database;
+    await db.update(
+      'ai_models',
+      {'is_deleted': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ========================
+  // TRIP OPERATIONS
+  // ========================
+
+
+  // ========================
+  // LIFE EVENT OPERATIONS
+  // ========================
+
+  Future<String> insertEvent(LifeEvent event, {FinancialDetail? financial}) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.insert('life_events', event.toMap());
+      if (financial != null) {
+        await txn.insert('financial_details', financial.toMap());
+      }
+    });
+    return event.id;
+  }
+
+  Future<void> updateEvent(LifeEvent event) async {
+    final db = await database;
+    await db.update('life_events', event.toMap(), where: 'id = ?', whereArgs: [event.id]);
+  }
+
+  Future<void> softDeleteEvent(String eventId) async {
+    final db = await database;
+    await db.update(
+      'life_events',
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [eventId],
+    );
+  }
+
+  Future<LifeEvent?> getEventById(String id) async {
+    final db = await database;
+    final results = await db.query('life_events', where: 'id = ?', whereArgs: [id]);
+    if (results.isEmpty) return null;
+    final event = LifeEvent.fromMap(results.first);
+    // Load financial detail
+    final financials = await db.query('financial_details', where: 'event_id = ?', whereArgs: [id]);
+    if (financials.isNotEmpty) {
+      event.financialDetail = FinancialDetail.fromMap(financials.first);
+    }
+    return event;
+  }
+
+  Future<List<LifeEvent>> getEventsByDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'life_events',
+      where: 'event_datetime BETWEEN ? AND ? AND is_deleted = 0',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'event_datetime DESC',
+    );
+
+    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+    
+    // Load financial details for all events
+    for (final event in events) {
+      final financials = await db.query(
+        'financial_details',
+        where: 'event_id = ?',
+        whereArgs: [event.id],
+      );
+      if (financials.isNotEmpty) {
+        event.financialDetail = FinancialDetail.fromMap(financials.first);
+      }
+    }
+
+    return events;
+  }
+
+  Future<List<LifeEvent>> getAllEvents() async {
+    final db = await database;
+    final results = await db.query(
+      'life_events',
+      where: 'is_deleted = 0',
+      orderBy: 'event_datetime DESC',
+    );
+
+    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+    
+    for (final event in events) {
+      final financials = await db.query(
+        'financial_details',
+        where: 'event_id = ?',
+        whereArgs: [event.id],
+      );
+      if (financials.isNotEmpty) {
+        event.financialDetail = FinancialDetail.fromMap(financials.first);
+      }
+    }
+
+    return events;
+  }
+
+  Future<List<LifeEvent>> getEventsForDay(DateTime day) async {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+    return getEventsByDateRange(start, end);
+  }
+
+  Future<List<LifeEvent>> getEventsForMonth(int year, int month) async {
+    final start = DateTime(year, month, 1);
+    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999);
+    return getEventsByDateRange(start, end);
+  }
+
+  // ========================
+  // FINANCIAL OPERATIONS
+  // ========================
+
+  Future<void> updateFinancialDetail(FinancialDetail detail) async {
+    final db = await database;
+    await db.update('financial_details', detail.toMap(), where: 'id = ?', whereArgs: [detail.id]);
+  }
+
+  Future<Map<String, double>> getMonthlySummary(int year, int month) async {
+    final db = await database;
+    final start = DateTime(year, month, 1).millisecondsSinceEpoch;
+    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+
+    final incomeResult = await db.rawQuery('''
+      SELECT COALESCE(SUM(fd.amount), 0) as total
+      FROM financial_details fd
+      JOIN life_events le ON fd.event_id = le.id
+      WHERE le.event_datetime BETWEEN ? AND ?
+        AND fd.transaction_type = 'credit'
+        AND le.is_deleted = 0
+        AND le.event_type = 'income'
+    ''', [start, end]);
+
+    final expenseResult = await db.rawQuery('''
+      SELECT COALESCE(SUM(fd.amount - fd.reimbursed_amount), 0) as total
+      FROM financial_details fd
+      JOIN life_events le ON fd.event_id = le.id
+      WHERE le.event_datetime BETWEEN ? AND ?
+        AND fd.transaction_type = 'debit'
+        AND le.is_deleted = 0
+        AND le.event_type = 'expense'
+    ''', [start, end]);
+
+    return {
+      'income': (incomeResult.first['total'] as num?)?.toDouble() ?? 0,
+      'expense': (expenseResult.first['total'] as num?)?.toDouble() ?? 0,
+    };
+  }
+
+  Future<List<Map<String, dynamic>>> getCategoryBreakdown(int year, int month) async {
+    final db = await database;
+    final start = DateTime(year, month, 1).millisecondsSinceEpoch;
+    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+
+    return await db.rawQuery('''
+      SELECT le.category,
+             COUNT(*) as count,
+             SUM(fd.amount) as total,
+             SUM(fd.amount - fd.reimbursed_amount) as net_total
+      FROM life_events le
+      JOIN financial_details fd ON le.id = fd.event_id
+      WHERE le.event_datetime BETWEEN ? AND ?
+        AND fd.transaction_type = 'debit'
+        AND le.is_deleted = 0
+      GROUP BY le.category
+      ORDER BY total DESC
+    ''', [start, end]);
+  }
+
+  Future<List<Map<String, dynamic>>> getDailyTotals(int year, int month) async {
+    final db = await database;
+    final start = DateTime(year, month, 1).millisecondsSinceEpoch;
+    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+
+    return await db.rawQuery('''
+      SELECT date(le.event_datetime / 1000, 'unixepoch', 'localtime') as day,
+             SUM(CASE WHEN fd.transaction_type = 'debit' THEN fd.amount ELSE 0 END) as expense,
+             SUM(CASE WHEN fd.transaction_type = 'credit' THEN fd.amount ELSE 0 END) as income
+      FROM life_events le
+      JOIN financial_details fd ON le.id = fd.event_id
+      WHERE le.event_datetime BETWEEN ? AND ?
+        AND le.is_deleted = 0
+      GROUP BY day
+      ORDER BY day
+    ''', [start, end]);
+  }
+
+  // ========================
+  // SEARCH OPERATIONS
+  // ========================
+
+  Future<List<LifeEvent>> searchEvents(String query, {
+    String? category,
+    double? minAmount,
+    double? maxAmount,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    final db = await database;
+    final where = StringBuffer('le.is_deleted = 0');
+    final args = <dynamic>[];
+
+    if (query.isNotEmpty) {
+      where.write(' AND (le.title LIKE ? OR le.description LIKE ? OR le.notes LIKE ? OR le.category LIKE ?)');
+      final q = '%$query%';
+      args.addAll([q, q, q, q]);
+    }
+
+    if (category != null) {
+      where.write(' AND le.category LIKE ?');
+      args.add('$category%');
+    }
+
+    if (startDate != null) {
+      where.write(' AND le.event_datetime >= ?');
+      args.add(startDate.millisecondsSinceEpoch);
+    }
+
+    if (endDate != null) {
+      where.write(' AND le.event_datetime <= ?');
+      args.add(endDate.millisecondsSinceEpoch);
+    }
+
+    String sql = '''
+      SELECT le.* FROM life_events le
+    ''';
+
+    if (minAmount != null || maxAmount != null) {
+      sql += ' JOIN financial_details fd ON le.id = fd.event_id';
+      if (minAmount != null) {
+        where.write(' AND fd.amount >= ?');
+        args.add(minAmount);
+      }
+      if (maxAmount != null) {
+        where.write(' AND fd.amount <= ?');
+        args.add(maxAmount);
+      }
+    }
+
+    sql += ' WHERE $where ORDER BY le.event_datetime DESC LIMIT 100';
+
+    final results = await db.rawQuery(sql, args);
+    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+
+    for (final event in events) {
+      final financials = await db.query(
+        'financial_details',
+        where: 'event_id = ?',
+        whereArgs: [event.id],
+      );
+      if (financials.isNotEmpty) {
+        event.financialDetail = FinancialDetail.fromMap(financials.first);
+      }
+    }
+
+    return events;
+  }
+
+  // ========================
+  // ACCOUNT OPERATIONS
+  // ========================
+
+  Future<void> insertAccount(Account account) async {
+    final db = await database;
+    await db.insert('accounts', account.toMap());
+  }
+
+  Future<List<Account>> getAccounts() async {
+    final db = await database;
+    final results = await db.query('accounts', where: 'is_active = 1');
+    return results.map((r) => Account.fromMap(r)).toList();
+  }
+
+  // ========================
+  // PERSON OPERATIONS
+  // ========================
+
+
+  // PERSON & DEBT OPERATIONS
+  // ========================
+
+  Future<void> insertPerson(Person person) async {
+    final db = await database;
+    await db.insert('persons', person.toMap());
+  }
+
+  Future<List<Person>> getPersons() async {
+    final db = await database;
+    final maps = await db.query('persons', where: 'is_deleted = 0', orderBy: 'name ASC');
+    return maps.map((e) => Person.fromMap(e)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> getDebts() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT 
+        p.id as person_id,
+        p.name as person_name,
+        SUM(fd.amount) as total_owed,
+        COUNT(fd.id) as transaction_count
+      FROM persons p
+      JOIN financial_details fd ON p.id = fd.for_person_id
+      WHERE fd.is_reimbursable = 1 
+        AND fd.is_reimbursed = 0
+        AND p.is_deleted = 0
+      GROUP BY p.id, p.name
+      ORDER BY total_owed DESC
+    ''');
+  }
+
+  Future<void> settleDebt(String personId) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      // 1. Mark all reimbursable items as reimbursed
+      await txn.rawUpdate('''
+        UPDATE financial_details 
+        SET is_reimbursed = 1, reimbursed_amount = amount
+        WHERE for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
+      ''', [personId]);
+    });
+  }
+  // ========================
+
+  Future<void> insertEventLink(EventLink link) async {
+    final db = await database;
+    await db.insert('event_links', link.toMap());
+  }
+
+  // ========================
+  // ANALYTICS & STATS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getMoodSpendingStats() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT 
+        mood_score, 
+        AVG(fd.amount) as avg_spent, 
+        COUNT(*) as count
+      FROM life_events le
+      JOIN financial_details fd ON le.id = fd.event_id
+      WHERE le.event_type = 'expense' 
+        AND le.mood_score IS NOT NULL 
+        AND le.is_deleted = 0
+        AND fd.transaction_type = 'debit'
+      GROUP BY mood_score
+      ORDER BY mood_score ASC
+    ''');
+  }
+
+  Future<int> getTotalEventCount() async {
+    final db = await database;
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM life_events WHERE is_deleted = 0',
+    );
+    return (result.first['count'] as int?) ?? 0;
+  }
+
+  // ========================
+  // BACKUP / EXPORT
+  // ========================
+
+  Future<Map<String, dynamic>> exportAllData() async {
+    final db = await database;
+    return {
+      'life_events': await db.query('life_events'),
+      'financial_details': await db.query('financial_details'),
+      'accounts': await db.query('accounts'),
+      'persons': await db.query('persons'),
+      'tags': await db.query('tags'),
+      'event_tags': await db.query('event_tags'),
+      'event_links': await db.query('event_links'),
+      'trips': await db.query('trips'),
+      'life_periods': await db.query('life_periods'),
+      'app_metadata': await db.query('app_metadata'),
+    };
+  }
+
+  Future<void> importAllData(Map<String, dynamic> data) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      // Clear existing data
+      for (final table in ['event_tags', 'event_links', 'financial_details', 
+                           'life_events', 'accounts', 'persons', 'tags', 
+                           'trips', 'life_periods']) {
+        await txn.delete(table);
+      }
+
+      // Insert imported data
+      for (final entry in (data['life_events'] as List? ?? [])) {
+        await txn.insert('life_events', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['financial_details'] as List? ?? [])) {
+        await txn.insert('financial_details', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['accounts'] as List? ?? [])) {
+        await txn.insert('accounts', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['persons'] as List? ?? [])) {
+        await txn.insert('persons', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['tags'] as List? ?? [])) {
+        await txn.insert('tags', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['event_tags'] as List? ?? [])) {
+        await txn.insert('event_tags', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['event_links'] as List? ?? [])) {
+        await txn.insert('event_links', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['trips'] as List? ?? [])) {
+        await txn.insert('trips', Map<String, dynamic>.from(entry));
+      }
+      for (final entry in (data['life_periods'] as List? ?? [])) {
+        await txn.insert('life_periods', Map<String, dynamic>.from(entry));
+      }
+    });
+  }
+
+  // ========================
+  // TRIP OPERATIONS
+  // ========================
+
+  Future<void> upsertTrip({
+    required String id,
+    required String name,
+    String? description,
+    String? destination,
+    DateTime? startDate,
+    DateTime? endDate,
+    String status = 'planned',
+    double? budget,
+    double totalSpent = 0,
+    String? notes,
+  }) async {
+    final db = await database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    
+    // Check if exists to preserve created_at
+    final existing = await db.query('trips', columns: ['created_at'], where: 'id = ?', whereArgs: [id]);
+    int createdAt = now;
+    if (existing.isNotEmpty) {
+      createdAt = existing.first['created_at'] as int;
+    }
+
+    await db.insert('trips', {
+      'id': id,
+      'name': name,
+      'description': description,
+      'destination': destination,
+      'start_date': startDate?.millisecondsSinceEpoch,
+      'end_date': endDate?.millisecondsSinceEpoch,
+      'status': status,
+      'budget': budget,
+      'total_spent': totalSpent,
+      'notes': notes,
+      'created_at': createdAt,
+      'updated_at': now,
+      'is_deleted': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<Trip>> getTrips() async {
+    final db = await database;
+    final results = await db.query('trips', where: 'is_deleted = 0', orderBy: 'created_at DESC');
+    return results.map((r) => Trip.fromMap(r)).toList();
+  }
+
+  Future<void> updateTripStatus(String tripId, String status) async {
+    final db = await database;
+    await db.update('trips', {
+      'status': status,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [tripId]);
+  }
+
+  Future<void> updateTripSpent(String tripId) async {
+    final db = await database;
+    final result = await db.rawQuery('''
+      SELECT COALESCE(SUM(fd.amount), 0) as total
+      FROM financial_details fd
+      JOIN life_events le ON fd.event_id = le.id
+      WHERE le.trip_id = ? AND le.is_deleted = 0 AND fd.transaction_type = 'debit'
+    ''', [tripId]);
+    final total = (result.first['total'] as num?)?.toDouble() ?? 0;
+    await db.update('trips', {
+      'total_spent': total,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [tripId]);
+  }
+
+  Future<void> deleteTrip(String tripId) async {
+    final db = await database;
+    await db.update('trips', {
+      'is_deleted': 1,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [tripId]);
+  }
+
+  Future<List<LifeEvent>> getEventsForTrip(String tripId) async {
+    final db = await database;
+    final results = await db.query(
+      'life_events',
+      where: 'trip_id = ? AND is_deleted = 0',
+      whereArgs: [tripId],
+      orderBy: 'event_datetime DESC',
+    );
+    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+    for (final event in events) {
+      final financials = await db.query('financial_details', where: 'event_id = ?', whereArgs: [event.id]);
+      if (financials.isNotEmpty) {
+        event.financialDetail = FinancialDetail.fromMap(financials.first);
+      }
+    }
+    return events;
+  }
+
+  // ========================
+  // BUDGET OPERATIONS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getBudgets() async {
+    final db = await database;
+    return await db.query('budgets', orderBy: 'category ASC');
+  }
+
+  Future<void> upsertBudget(String id, String category, double amount) async {
+    final db = await database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert(
+      'budgets',
+      {'id': id, 'category': category, 'amount': amount, 'period': 'monthly', 'created_at': now, 'updated_at': now},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteBudget(String id) async {
+    final db = await database;
+    await db.delete('budgets', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Returns a map of category → total spent in the given month
+  Future<Map<String, double>> getMonthlySpentByCategory(int year, int month) async {
+    final db = await database;
+    final start = DateTime(year, month, 1).millisecondsSinceEpoch;
+    final end = DateTime(year, month + 1, 1).millisecondsSinceEpoch;
+    final results = await db.rawQuery('''
+      SELECT le.category, COALESCE(SUM(fd.amount), 0) as total
+      FROM life_events le
+      JOIN financial_details fd ON fd.event_id = le.id
+      WHERE le.is_deleted = 0
+        AND fd.transaction_type = 'debit'
+        AND le.event_datetime >= ? AND le.event_datetime < ?
+      GROUP BY le.category
+    ''', [start, end]);
+    final map = <String, double>{};
+    for (final row in results) {
+      map[row['category'] as String] = (row['total'] as num).toDouble();
+    }
+    return map;
+  }
+
+  // ========================
+  // CSV EXPORT
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getAllEventsForExport() async {
+    final db = await database;
+    final results = await db.rawQuery('''
+      SELECT
+        le.event_datetime, le.title, le.category, le.event_type, le.notes,
+        fd.amount, fd.transaction_type, fd.payment_platform
+      FROM life_events le
+      LEFT JOIN financial_details fd ON fd.event_id = le.id
+      WHERE le.is_deleted = 0
+      ORDER BY le.event_datetime DESC
+    ''');
+    return results;
+  }
+
+  // ========================
+  // 6-MONTH TREND
+  // ========================
+
+  /// Returns a list of {year, month, income, expense} for the last 6 months
+  Future<List<Map<String, dynamic>>> getLast6MonthsSummary() async {
+    final db = await database;
+    final results = <Map<String, dynamic>>[];
+    final now = DateTime.now();
+    for (int i = 5; i >= 0; i--) {
+      int year = now.year;
+      int month = now.month - i;
+      while (month <= 0) { month += 12; year--; }
+      final start = DateTime(year, month, 1).millisecondsSinceEpoch;
+      final end = DateTime(year, month + 1, 1).millisecondsSinceEpoch;
+
+      final rows = await db.rawQuery('''
+        SELECT
+          COALESCE(SUM(CASE WHEN fd.transaction_type = 'credit' THEN fd.amount ELSE 0 END), 0) AS income,
+          COALESCE(SUM(CASE WHEN fd.transaction_type = 'debit'  THEN fd.amount ELSE 0 END), 0) AS expense
+        FROM life_events le
+        JOIN financial_details fd ON fd.event_id = le.id
+        WHERE le.is_deleted = 0 AND le.event_datetime >= ? AND le.event_datetime < ?
+      ''', [start, end]);
+
+      results.add({
+        'year': year,
+        'month': month,
+        'income': (rows.first['income'] as num).toDouble(),
+        'expense': (rows.first['expense'] as num).toDouble(),
+      });
+    }
+    return results;
+  }
+
+  // ========================
+  // SAVINGS GOALS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getSavingsGoals() async {
+    final db = await database;
+    return await db.query('savings_goals', orderBy: 'created_at DESC');
+  }
+
+  Future<void> upsertSavingsGoal({
+    required String id,
+    required String name,
+    required double targetAmount,
+    required double currentAmount,
+    DateTime? targetDate,
+    String? color,
+    String? icon,
+  }) async {
+    final db = await database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert('savings_goals', {
+      'id': id,
+      'name': name,
+      'target_amount': targetAmount,
+      'current_amount': currentAmount,
+      'target_date': targetDate?.millisecondsSinceEpoch,
+      'color': color,
+      'icon': icon,
+      'created_at': now,
+      'updated_at': now,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> updateGoalAmount(String id, double amount) async {
+    final db = await database;
+    await db.update('savings_goals', {
+      'current_amount': amount,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteSavingsGoal(String id) async {
+    final db = await database;
+    await db.delete('savings_goals', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ========================
+  // DAILY SPENDING (HEATMAP)
+  // ========================
+
+  Future<Map<int, double>> getDailySpendingForMonth(int year, int month) async {
+    final db = await database;
+    final start = DateTime(year, month, 1);
+    final end = DateTime(year, month + 1, 1);
+    final results = await db.rawQuery('''
+      SELECT
+        le.event_datetime,
+        COALESCE(SUM(fd.amount), 0) as total
+      FROM life_events le
+      JOIN financial_details fd ON le.id = fd.event_id
+      WHERE le.is_deleted = 0
+        AND fd.transaction_type = 'debit'
+        AND le.event_datetime >= ?
+        AND le.event_datetime < ?
+      GROUP BY CAST((le.event_datetime - ?) / 86400000 AS INTEGER)
+    ''', [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch, start.millisecondsSinceEpoch]);
+
+    final map = <int, double>{};
+    for (final row in results) {
+      final ms = row['event_datetime'] as int;
+      final day = DateTime.fromMillisecondsSinceEpoch(ms).day;
+      map[day] = (map[day] ?? 0) + (row['total'] as num).toDouble();
+    }
+    return map;
+  }
+
+  // ========================
+  // BILL REMINDERS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getBillReminders() async {
+    final db = await database;
+    return await db.query('bill_reminders', orderBy: 'due_day ASC');
+  }
+
+  Future<void> upsertBillReminder({
+    required String id,
+    required String title,
+    required double amount,
+    required String category,
+    required int dueDay,
+    String frequency = 'monthly',
+    String? notes,
+  }) async {
+    final db = await database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert('bill_reminders', {
+      'id': id,
+      'title': title,
+      'amount': amount,
+      'category': category,
+      'due_day': dueDay,
+      'frequency': frequency,
+      'is_active': 1,
+      'notes': notes,
+      'created_at': now,
+      'updated_at': now,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> markBillPaid(String id) async {
+    final db = await database;
+    await db.update('bill_reminders', {
+      'last_paid_at': DateTime.now().millisecondsSinceEpoch,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteBillReminder(String id) async {
+    final db = await database;
+    await db.delete('bill_reminders', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ========================
+  // TRIP OPERATIONS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getTripEvents(String tripId) async {
+    final db = await database;
+    // Join with financial_details to get amount and populated LifeEvent.fromMap
+    return await db.rawQuery('''
+      SELECT le.*, 
+             fd.amount, 
+             fd.transaction_type, 
+             fd.payment_platform,
+             fd.for_person_id,
+             fd.is_reimbursable,
+             fd.id as financial_id
+      FROM life_events le
+      LEFT JOIN financial_details fd ON le.id = fd.event_id
+      WHERE le.trip_id = ? AND le.is_deleted = 0
+      ORDER BY le.event_datetime DESC
+    ''', [tripId]);
+  }
+
+  // ========================
+  // RECEIPT IMAGE
+  // ========================
+
+  Future<void> updateReceiptPath(String eventId, String? path) async {
+    final db = await database;
+    await db.update('life_events', {
+      'receipt_image_path': path,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [eventId]);
+  }
+
+  Future<String?> getReceiptPath(String eventId) async {
+    final db = await database;
+    final results = await db.query('life_events',
+      columns: ['receipt_image_path'],
+      where: 'id = ?', whereArgs: [eventId]);
+    if (results.isNotEmpty) return results.first['receipt_image_path'] as String?;
+    return null;
+  }
+
+  // ========================
+  // TRIP OPERATIONS
+  // ========================
+
+
+}

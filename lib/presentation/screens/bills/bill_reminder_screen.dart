@@ -1,0 +1,428 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_state.dart';
+
+class BillReminderScreen extends StatelessWidget {
+  const BillReminderScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.primaryDark,
+      appBar: AppBar(
+        backgroundColor: AppTheme.primaryDark,
+        title: const Text('Bill Reminders'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => _showBillDialog(context),
+          ),
+        ],
+      ),
+      body: Consumer<AppState>(
+        builder: (context, state, _) {
+          final bills = state.billReminders;
+          if (bills.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 80, height: 80,
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: const Icon(Icons.notifications_active_rounded, size: 40, color: AppTheme.accentBlue),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('No Reminders', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 8),
+                  const Text('Add recurring bills and\nnever miss a payment', style: TextStyle(color: AppTheme.textMuted, height: 1.5), textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  ElevatedButton.icon(
+                    onPressed: () => _showBillDialog(context),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Add Reminder'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.accentBlue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final now = DateTime.now();
+          final today = now.day;
+
+          // Separate overdue vs upcoming
+          final overdue = <Map<String, dynamic>>[];
+          final upcoming = <Map<String, dynamic>>[];
+          final paid = <Map<String, dynamic>>[];
+
+          for (final b in bills) {
+            final lastPaidMs = b['last_paid_at'] as int?;
+            final dueDay = b['due_day'] as int;
+            final isPaidThisMonth = lastPaidMs != null &&
+                DateTime.fromMillisecondsSinceEpoch(lastPaidMs).month == now.month &&
+                DateTime.fromMillisecondsSinceEpoch(lastPaidMs).year == now.year;
+
+            if (isPaidThisMonth) {
+              paid.add(b);
+            } else if (dueDay < today) {
+              overdue.add(b);
+            } else {
+              upcoming.add(b);
+            }
+          }
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            children: [
+              // Summary card
+              _buildSummaryCard(bills, overdue.length, paid.length),
+              const SizedBox(height: 20),
+
+              if (overdue.isNotEmpty) ...[
+                _sectionLabel('⚠️ OVERDUE', AppTheme.accentRed),
+                ...overdue.map((b) => _buildBillCard(context, b, isOverdue: true)),
+                const SizedBox(height: 16),
+              ],
+              if (upcoming.isNotEmpty) ...[
+                _sectionLabel('📅 UPCOMING', AppTheme.accentBlue),
+                ...upcoming.map((b) => _buildBillCard(context, b)),
+                const SizedBox(height: 16),
+              ],
+              if (paid.isNotEmpty) ...[
+                _sectionLabel('✅ PAID THIS MONTH', AppTheme.accentGreen),
+                ...paid.map((b) => _buildBillCard(context, b, isPaid: true)),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(List<Map<String, dynamic>> bills, int overdueCount, int paidCount) {
+    double totalMonthly = 0;
+    for (final b in bills) {
+      totalMonthly += (b['amount'] as num).toDouble();
+    }
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppTheme.accentBlue.withValues(alpha: 0.2), AppTheme.cardDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.dividerColor),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Monthly Bills', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                const SizedBox(height: 4),
+                Text('₹${_fmt(totalMonthly)}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+              ],
+            ),
+          ),
+          Column(
+            children: [
+              _miniStat('${bills.length}', 'Total', AppTheme.accentBlue),
+              const SizedBox(height: 8),
+              _miniStat('$overdueCount', 'Overdue', overdueCount > 0 ? AppTheme.accentRed : AppTheme.textMuted),
+              const SizedBox(height: 8),
+              _miniStat('$paidCount', 'Paid', AppTheme.accentGreen),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _miniStat(String value, String label, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 6),
+        Text('$value $label', style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
+
+  Widget _sectionLabel(String text, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color, letterSpacing: 1)),
+    );
+  }
+
+  Widget _buildBillCard(BuildContext context, Map<String, dynamic> bill, {bool isOverdue = false, bool isPaid = false}) {
+    final id = bill['id'] as String;
+    final title = bill['title'] as String;
+    final amount = (bill['amount'] as num).toDouble();
+    final dueDay = bill['due_day'] as int;
+    final category = bill['category'] as String;
+    final notes = bill['notes'] as String?;
+
+    final borderColor = isOverdue
+        ? AppTheme.accentRed.withValues(alpha: 0.6)
+        : isPaid
+            ? AppTheme.accentGreen.withValues(alpha: 0.4)
+            : AppTheme.dividerColor;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.cardDark,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: borderColor),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44, height: 44,
+              decoration: BoxDecoration(
+                color: (isOverdue ? AppTheme.accentRed : AppTheme.accentBlue).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                _categoryIcon(category),
+                color: isOverdue ? AppTheme.accentRed : AppTheme.accentBlue,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    if (isPaid) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentGreen.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text('PAID', style: TextStyle(fontSize: 9, color: AppTheme.accentGreen, fontWeight: FontWeight.w800)),
+                      ),
+                    ],
+                    if (isOverdue) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentRed.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text('OVERDUE', style: TextStyle(fontSize: 9, color: AppTheme.accentRed, fontWeight: FontWeight.w800)),
+                      ),
+                    ],
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Due on ${_ordinal(dueDay)} of every month${notes != null && notes.isNotEmpty ? ' · $notes' : ''}',
+                    style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('₹${_fmt(amount)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!isPaid)
+                      GestureDetector(
+                        onTap: () => Provider.of<AppState>(context, listen: false).markBillPaid(id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accentGreen.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text('Pay', style: TextStyle(fontSize: 11, color: AppTheme.accentGreen, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    PopupMenuButton<String>(
+                      padding: EdgeInsets.zero,
+                      iconSize: 18,
+                      color: AppTheme.cardDark,
+                      onSelected: (v) {
+                        if (v == 'edit') _showBillDialog(context, existing: bill);
+                        if (v == 'delete') Provider.of<AppState>(context, listen: false).deleteBillReminder(id);
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AppTheme.accentRed))),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _categoryIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'rent': return Icons.home_rounded;
+      case 'electricity': return Icons.bolt_rounded;
+      case 'water': return Icons.water_drop_rounded;
+      case 'internet': return Icons.wifi_rounded;
+      case 'phone': return Icons.phone_android_rounded;
+      case 'insurance': return Icons.shield_rounded;
+      case 'emi': return Icons.account_balance_rounded;
+      case 'subscription': return Icons.subscriptions_rounded;
+      default: return Icons.receipt_long_rounded;
+    }
+  }
+
+  void _showBillDialog(BuildContext context, {Map<String, dynamic>? existing}) {
+    final titleCtrl = TextEditingController(text: existing?['title'] as String? ?? '');
+    final amountCtrl = TextEditingController(text: existing != null ? (existing['amount'] as num).toDouble().toStringAsFixed(0) : '');
+    final dueDayCtrl = TextEditingController(text: existing != null ? (existing['due_day'] as int).toString() : '');
+    final notesCtrl = TextEditingController(text: existing?['notes'] as String? ?? '');
+    String selectedCategory = existing?['category'] as String? ?? 'Bills';
+    final isEdit = existing != null;
+
+    const categories = ['Bills', 'Rent', 'Electricity', 'Water', 'Internet', 'Phone', 'Insurance', 'EMI', 'Subscription', 'Other'];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surfaceDark,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(isEdit ? 'Edit Reminder' : 'New Bill Reminder',
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  style: const TextStyle(color: AppTheme.textPrimary),
+                  decoration: const InputDecoration(labelText: 'Bill Name', hintText: 'e.g., Netflix, Rent, WiFi'),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: amountCtrl,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(color: AppTheme.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                  decoration: const InputDecoration(labelText: 'Amount (₹)', prefixText: '₹ '),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: dueDayCtrl,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(color: AppTheme.textPrimary),
+                  decoration: const InputDecoration(labelText: 'Due Day (1-31)', hintText: 'e.g., 5'),
+                ),
+                const SizedBox(height: 16),
+                const Text('Category', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: categories.map((c) => ChoiceChip(
+                    label: Text(c, style: const TextStyle(fontSize: 12)),
+                    selected: selectedCategory == c,
+                    onSelected: (s) => setModal(() => selectedCategory = c),
+                    selectedColor: AppTheme.accentBlue.withValues(alpha: 0.2),
+                    backgroundColor: AppTheme.cardDark,
+                    labelStyle: TextStyle(color: selectedCategory == c ? AppTheme.accentBlue : AppTheme.textMuted),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    side: BorderSide(color: selectedCategory == c ? AppTheme.accentBlue : AppTheme.dividerColor),
+                  )).toList(),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: notesCtrl,
+                  style: const TextStyle(color: AppTheme.textPrimary),
+                  decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.accentBlue,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () async {
+                      final title = titleCtrl.text.trim();
+                      final amount = double.tryParse(amountCtrl.text);
+                      final dueDay = int.tryParse(dueDayCtrl.text);
+                      if (title.isEmpty || amount == null || amount <= 0 || dueDay == null || dueDay < 1 || dueDay > 31) return;
+                      await Provider.of<AppState>(ctx, listen: false).saveBillReminder(
+                        id: existing?['id'] as String?,
+                        title: title,
+                        amount: amount,
+                        category: selectedCategory,
+                        dueDay: dueDay,
+                        notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                      );
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    child: Text(isEdit ? 'Save Changes' : 'Add Reminder',
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _fmt(double v) {
+    if (v >= 100000) return '${(v / 100000).toStringAsFixed(1)}L';
+    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
+    return v.toStringAsFixed(0);
+  }
+
+  String _ordinal(int day) {
+    if (day >= 11 && day <= 13) return '${day}th';
+    switch (day % 10) {
+      case 1: return '${day}st';
+      case 2: return '${day}nd';
+      case 3: return '${day}rd';
+      default: return '${day}th';
+    }
+  }
+}

@@ -1,0 +1,611 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
+import 'package:file_picker/file_picker.dart';
+import '../../domain/entities/entities.dart';
+import '../../core/enums/app_enums.dart';
+import '../../infrastructure/database/app_database.dart';
+
+class AppState extends ChangeNotifier {
+  final AppDatabase _db = AppDatabase();
+
+  // Current navigation state
+  DateTime _selectedDate = DateTime.now();
+  int _currentTabIndex = 0;
+
+  // Cached data
+  List<LifeEvent> _todayEvents = [];
+  List<LifeEvent> _monthEvents = [];
+  List<LifeEvent> _allEvents = [];
+  Map<String, double> _monthlySummary = {'income': 0, 'expense': 0};
+  List<Map<String, dynamic>> _categoryBreakdown = [];
+  List<Person> _persons = [];
+  List<Account> _accounts = [];
+  List<Trip> _trips = [];
+  List<Map<String, dynamic>> _budgets = [];
+  Map<String, double> _monthlySpentByCategory = {};
+  List<Map<String, dynamic>> _savingsGoals = [];
+  List<Map<String, dynamic>> _last6MonthsSummary = [];
+  List<Map<String, dynamic>> _billReminders = [];
+  Map<int, double> _dailySpending = {};
+  int _heatmapYear = DateTime.now().year;
+  int _heatmapMonth = DateTime.now().month;
+  int _totalEventCount = 0;
+  bool _isLoading = false;
+  List<AIModel> _aiModels = [];
+
+  // Getters
+  DateTime get selectedDate => _selectedDate;
+  int get currentTabIndex => _currentTabIndex;
+  List<LifeEvent> get todayEvents => _todayEvents;
+  List<LifeEvent> get monthEvents => _monthEvents;
+  List<LifeEvent> get allEvents => _allEvents;
+  Map<String, double> get monthlySummary => _monthlySummary;
+  List<Map<String, dynamic>> get categoryBreakdown => _categoryBreakdown;
+  List<Person> get persons => _persons;
+  List<Account> get accounts => _accounts;
+  List<Trip> get trips => _trips;
+  List<Map<String, dynamic>> get budgets => _budgets;
+  Map<String, double> get monthlySpentByCategory => _monthlySpentByCategory;
+  List<Map<String, dynamic>> get savingsGoals => _savingsGoals;
+  List<Map<String, dynamic>> get last6MonthsSummary => _last6MonthsSummary;
+  List<Map<String, dynamic>> get billReminders => _billReminders;
+  Map<int, double> get dailySpending => _dailySpending;
+  
+  // Aliases for compatibility
+  Map<String, double> get monthlyCategoryExpenses => _monthlySpentByCategory;
+
+  int get heatmapYear => _heatmapYear;
+  int get heatmapMonth => _heatmapMonth;
+  int get totalEventCount => _totalEventCount;
+  bool get isLoading => _isLoading;
+  List<AIModel> get aiModels => _aiModels;
+
+  String get deviceId => 'device_${Platform.operatingSystem}';
+
+  double get monthlyIncome => _monthlySummary['income'] ?? 0;
+  double get monthlyExpense => _monthlySummary['expense'] ?? 0;
+  double get monthlySavings => monthlyIncome - monthlyExpense;
+
+  /// Initialize the app state
+  Future<void> initialize() async {
+    _isLoading = true;
+    notifyListeners();
+
+    await _loadDayData();
+    await _loadMonthData();
+    await _loadAllEvents();
+    await _loadPersons();
+    await _loadAccounts();
+    await _loadTrips();
+    await _loadBudgets();
+    await _loadSavingsGoals();
+    await _loadLast6Months();
+    await _loadBillReminders();
+    await _loadDailySpending();
+    await _loadAIModels();
+    _totalEventCount = await _db.getTotalEventCount();
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Change selected date
+  Future<void> setSelectedDate(DateTime date) async {
+    final monthChanged = date.month != _selectedDate.month || date.year != _selectedDate.year;
+    _selectedDate = date;
+    await _loadDayData();
+    if (monthChanged) {
+      await _loadMonthData();
+    }
+    notifyListeners();
+  }
+
+  /// Navigate to next/previous day
+  Future<void> goToNextDay() async => setSelectedDate(_selectedDate.add(const Duration(days: 1)));
+  Future<void> goToPreviousDay() async => setSelectedDate(_selectedDate.subtract(const Duration(days: 1)));
+
+  /// Navigate to next/previous month
+  Future<void> goToNextMonth() async {
+    _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1, 1);
+    await _loadDayData();
+    await _loadMonthData();
+    notifyListeners();
+  }
+
+  Future<void> goToPreviousMonth() async {
+    _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1, 1);
+    await _loadDayData();
+    await _loadMonthData();
+    notifyListeners();
+  }
+
+  /// Set nav tab
+  void setTabIndex(int index) {
+    _currentTabIndex = index;
+    notifyListeners();
+  }
+
+  // ========================
+  // DATA OPERATIONS
+  // ========================
+
+  /// Add a new expense event
+  Future<void> addExpense({
+    required String title,
+    required double amount,
+    required String category,
+    DateTime? date,
+    String? notes,
+    String? paymentPlatform,
+    String? forPersonId,
+    bool isReimbursable = false,
+    String? tripId,
+    String? receiptPath,
+  }) async {
+    final event = LifeEvent.create(
+      title: title,
+      category: category,
+      deviceId: deviceId,
+      eventDateTime: date ?? _selectedDate,
+      eventType: EventType.expense,
+      notes: notes,
+      tripId: tripId,
+      receiptPath: receiptPath,
+    );
+
+    final financial = FinancialDetail(
+      id: const Uuid().v4(),
+      eventId: event.id,
+      amount: amount,
+      transactionType: TransactionType.debit,
+      paymentPlatform: paymentPlatform,
+      forPersonId: forPersonId,
+      isReimbursable: isReimbursable,
+    );
+
+    await _db.insertEvent(event, financial: financial);
+
+    // Update trip spent if linked
+    if (tripId != null) {
+      await _db.updateTripSpent(tripId);
+      await _loadTrips();
+    }
+
+    await _refresh();
+  }
+
+  /// Add a new income event
+  Future<void> addIncome({
+    required String title,
+    required double amount,
+    required String category,
+    DateTime? date,
+    String? notes,
+    String? fromPersonId,
+    String? receiptPath,
+  }) async {
+    final event = LifeEvent.create(
+      title: title,
+      category: category,
+      deviceId: deviceId,
+      eventDateTime: date ?? _selectedDate,
+      eventType: EventType.income,
+      notes: notes,
+      receiptPath: receiptPath,
+    );
+
+    final financial = FinancialDetail(
+      id: const Uuid().v4(),
+      eventId: event.id,
+      amount: amount,
+      transactionType: TransactionType.credit,
+      forPersonId: fromPersonId,
+    );
+
+    await _db.insertEvent(event, financial: financial);
+    await _refresh();
+  }
+
+  /// Add a journal/general event
+  Future<void> addJournalEntry({
+    required String title,
+    required String category,
+    DateTime? date,
+    String? description,
+    String? notes,
+    int? moodScore,
+    String? moodEmoji,
+  }) async {
+    final event = LifeEvent.create(
+      title: title,
+      category: category,
+      deviceId: deviceId,
+      eventDateTime: date ?? _selectedDate,
+      eventType: EventType.journal,
+      description: description,
+      notes: notes,
+      moodScore: moodScore,
+      moodEmoji: moodEmoji,
+    );
+
+    await _db.insertEvent(event);
+    await _refresh();
+  }
+
+  /// Add a generic LifeEvent
+  Future<void> addEvent(LifeEvent event) async {
+    await _db.insertEvent(event, financial: event.financialDetail);
+    await _refresh();
+  }
+
+  /// Delete an event (soft delete)
+  Future<void> deleteEvent(String eventId) async {
+    await _db.softDeleteEvent(eventId);
+    await _refresh();
+  }
+
+  /// Search events
+  Future<List<LifeEvent>> searchEvents(String query) async {
+    return _db.searchEvents(query);
+  }
+
+  /// Add a person
+  Future<void> addPerson(String name, {String? relationship, String? phone, String? notes}) async {
+    final person = Person(
+      id: const Uuid().v4(),
+      name: name,
+      relationship: relationship,
+      phone: phone,
+      notes: notes,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _db.insertPerson(person);
+    await _loadPersons();
+    notifyListeners();
+  }
+
+  Future<List<Map<String, dynamic>>> getDebts() async {
+    return await _db.getDebts();
+  }
+
+  Future<void> settleDebt(String personId) async {
+    await _db.settleDebt(personId);
+    notifyListeners();
+  }
+
+  Future<void> updateReceiptPath(String eventId, String? path) async {
+    await _db.updateReceiptPath(eventId, path);
+  }
+
+  Future<String?> getReceiptPath(String eventId) async {
+    return await _db.getReceiptPath(eventId);
+  }
+
+  Future<List<Map<String, dynamic>>> getMoodSpendingStats() async {
+    return await _db.getMoodSpendingStats();
+  }
+
+
+
+  // ========================
+  // EXPORT / IMPORT
+  // ========================
+
+  Future<String> exportToCsv() async {
+    final rows = await _db.getAllEventsForExport();
+    final buffer = StringBuffer();
+    buffer.writeln('Date,Title,Category,Type,Amount,Transaction,Platform,Notes');
+    for (final row in rows) {
+      final ms = row['event_datetime'] as int;
+      final date = DateTime.fromMillisecondsSinceEpoch(ms);
+      final dateStr = '${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}';
+      String esc(dynamic v) {
+        if (v == null) return '';
+        final s = v.toString().replaceAll('"', "'");
+        return '"$s"';
+      }
+      buffer.writeln(
+        '${esc(dateStr)},${esc(row['title'])},${esc(row['category'])},${esc(row['event_type'])},'
+        '${esc(row['amount'])},${esc(row['transaction_type'])},${esc(row['payment_platform'])},${esc(row['notes'])}'
+      );
+    }
+    return buffer.toString();
+  }
+
+  /// Export all data
+  Future<Map<String, dynamic>> exportData() async {
+    return _db.exportAllData();
+  }
+
+  /// Import data from file picker
+  Future<bool> importDataFromFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+      );
+      if (result == null || result.files.isEmpty) return false;
+
+      final file = File(result.files.single.path!);
+      final content = await file.readAsString();
+      final data = jsonDecode(content) as Map<String, dynamic>;
+      await _db.importAllData(data);
+      await _refresh();
+      await _loadTrips();
+      return true;
+    } catch (e) {
+      debugPrint('Import error: $e');
+      return false;
+    }
+  }
+
+  /// Import data from map
+  Future<void> importData(Map<String, dynamic> data) async {
+    await _db.importAllData(data);
+    await _refresh();
+  }
+
+  // ========================
+  // PRIVATE HELPERS
+  // ========================
+
+  Future<void> _loadDayData() async {
+    _todayEvents = await _db.getEventsForDay(_selectedDate);
+  }
+
+  Future<void> _loadMonthData() async {
+    _monthEvents = await _db.getEventsForMonth(_selectedDate.year, _selectedDate.month);
+    _monthlySummary = await _db.getMonthlySummary(_selectedDate.year, _selectedDate.month);
+    _categoryBreakdown = await _db.getCategoryBreakdown(_selectedDate.year, _selectedDate.month);
+    _monthlySpentByCategory = await _db.getMonthlySpentByCategory(_selectedDate.year, _selectedDate.month);
+  }
+
+  Future<void> _loadPersons() async {
+    _persons = await _db.getPersons();
+    notifyListeners();
+  }
+
+  // Public wrapper for DebtScreen
+  Future<void> loadPersons() async {
+    await _loadPersons();
+  }
+
+  Future<void> _loadAccounts() async {
+    _accounts = await _db.getAccounts();
+  }
+
+  Future<void> _loadTrips() async {
+    _trips = await _db.getTrips();
+  }
+
+  Future<void> _loadBudgets() async {
+    _budgets = await _db.getBudgets();
+  }
+
+  Future<void> _loadSavingsGoals() async {
+    _savingsGoals = await _db.getSavingsGoals();
+  }
+
+  Future<void> _loadLast6Months() async {
+    _last6MonthsSummary = await _db.getLast6MonthsSummary();
+  }
+
+  Future<void> _loadAllEvents() async {
+    _allEvents = await _db.getAllEvents();
+  }
+
+  Future<void> _refresh() async {
+    await _loadDayData();
+    await _loadMonthData();
+    await _loadAllEvents();
+    await _loadBudgets();
+    await _loadSavingsGoals();
+    await _loadLast6Months();
+    await _loadBillReminders();
+    await _loadDailySpending();
+    await _loadAIModels();
+    _totalEventCount = await _db.getTotalEventCount();
+    notifyListeners();
+  }
+
+  Future<void> _loadAIModels() async {
+    _aiModels = await _db.getAIModels();
+  }
+
+  // ========================
+  // BUDGET OPERATIONS
+  // ========================
+
+  Future<void> saveBudget({String? id, required String category, required double amount}) async {
+    final budgetId = id ?? const Uuid().v4();
+    await _db.upsertBudget(budgetId, category, amount);
+    await _loadBudgets();
+    notifyListeners();
+  }
+
+  Future<void> deleteBudget(String id) async {
+    await _db.deleteBudget(id);
+    await _loadBudgets();
+    notifyListeners();
+  }
+
+  // ========================
+  // SAVINGS GOALS OPERATIONS
+  // ========================
+
+  Future<void> saveSavingsGoal({
+    String? id,
+    required String name,
+    required double targetAmount,
+    required double currentAmount,
+    DateTime? targetDate,
+    String? color,
+    String? icon,
+  }) async {
+    await _db.upsertSavingsGoal(
+      id: id ?? const Uuid().v4(),
+      name: name,
+      targetAmount: targetAmount,
+      currentAmount: currentAmount,
+      targetDate: targetDate,
+      color: color,
+      icon: icon,
+    );
+    await _loadSavingsGoals();
+    notifyListeners();
+  }
+
+  Future<void> deleteSavingsGoal(String id) async {
+    await _db.deleteSavingsGoal(id);
+    await _loadSavingsGoals();
+    notifyListeners();
+  }
+
+  Future<void> updateGoalAmount(String id, double amount) async {
+    await _db.updateGoalAmount(id, amount);
+    await _loadSavingsGoals();
+    notifyListeners();
+  }
+
+
+  // ========================
+  // BILL REMINDERS
+  // ========================
+
+  Future<void> _loadBillReminders() async {
+    _billReminders = await _db.getBillReminders();
+  }
+
+  Future<void> saveBillReminder({
+    String? id,
+    required String title,
+    required double amount,
+    required String category,
+    required int dueDay,
+    String? notes,
+  }) async {
+    await _db.upsertBillReminder(
+      id: id ?? const Uuid().v4(),
+      title: title,
+      amount: amount,
+      category: category,
+      dueDay: dueDay,
+      notes: notes,
+    );
+    await _loadBillReminders();
+    notifyListeners();
+  }
+
+  // ========================
+  // TRIP OPERATIONS
+  // ========================
+
+
+
+  Future<void> saveTrip({
+    String? id,
+    required String name,
+    String? destination,
+    DateTime? startDate,
+    DateTime? endDate,
+    double? budget,
+    String status = 'planned',
+    String? notes,
+  }) async {
+    await _db.upsertTrip(
+      id: id ?? const Uuid().v4(),
+      name: name,
+      destination: destination,
+      startDate: startDate,
+      endDate: endDate,
+      budget: budget,
+      status: status,
+      notes: notes,
+    );
+    await _loadTrips();
+    notifyListeners();
+  }
+
+  Future<void> deleteTrip(String id) async {
+    await _db.deleteTrip(id);
+    await _loadTrips();
+    notifyListeners();
+  }
+
+  Future<List<LifeEvent>> getTripEvents(String tripId) async {
+    final data = await _db.getTripEvents(tripId);
+    return data.map((e) {
+      // Manually construct FinancialDetail if present in joined query
+      FinancialDetail? financialDetail;
+      if (e['financial_id'] != null) {
+        financialDetail = FinancialDetail(
+          id: e['financial_id'],
+          eventId: e['id'],
+          amount: (e['amount'] as num?)?.toDouble() ?? 0,
+          transactionType: TransactionType.values.firstWhere(
+            (t) => t.toString() == 'TransactionType.${e['transaction_type']}',
+            orElse: () => TransactionType.debit,
+          ),
+          paymentPlatform: e['payment_platform'],
+          forPersonId: e['for_person_id'],
+          isReimbursable: (e['is_reimbursable'] as int?) == 1,
+        );
+      }
+      
+      return LifeEvent.fromMap(e).copyWith(financialDetail: financialDetail);
+    }).toList();
+  }
+
+  Future<void> markBillPaid(String id) async {
+    await _db.markBillPaid(id);
+    await _loadBillReminders();
+    notifyListeners();
+  }
+
+  Future<void> deleteBillReminder(String id) async {
+    await _db.deleteBillReminder(id);
+    await _loadBillReminders();
+    notifyListeners();
+  }
+
+  // ========================
+  // SPENDING HEATMAP
+  // ========================
+
+  Future<void> _loadDailySpending() async {
+    _dailySpending = await _db.getDailySpendingForMonth(_heatmapYear, _heatmapMonth);
+  }
+
+  Future<void> changeHeatmapMonth(int year, int month) async {
+    _heatmapYear = year;
+    _heatmapMonth = month;
+    await _loadDailySpending();
+    notifyListeners();
+  }
+
+
+  // ========================
+  // AI MODEL OPERATIONS
+  // ========================
+
+  Future<void> saveAIModel({required String name}) async {
+    final model = AIModel(
+      id: const Uuid().v4(),
+      name: name,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    await _db.insertAIModel(model);
+    await _loadAIModels();
+    notifyListeners();
+  }
+
+  Future<void> deleteAIModel(String id) async {
+    await _db.deleteAIModel(id);
+    await _loadAIModels();
+    notifyListeners();
+  }
+
+}

@@ -1,0 +1,137 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_state.dart';
+
+class MoodSpendingChart extends StatelessWidget {
+  const MoodSpendingChart({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: Provider.of<AppState>(context, listen: false).getMoodSpendingStats(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+
+        final data = snapshot.data!;
+        if (data.isEmpty) {
+          return const SizedBox(
+            height: 100,
+            child: Center(child: Text('No mood data available', style: TextStyle(color: AppTheme.textMuted))),
+          );
+        }
+
+        return AspectRatio(
+          aspectRatio: 1.5,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: data.map((e) => (e['avg_spent'] as num).toDouble()).reduce((a, b) => a > b ? a : b) * 1.2,
+                barTouchData: BarTouchData(
+                  enabled: true,
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => AppTheme.cardDark,
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      final item = data[groupIndex];
+                      return BarTooltipItem(
+                        '${_moodLabel(item['mood_score'] as int)}\n',
+                        const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        children: [
+                          TextSpan(
+                            text: NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(rod.toY),
+                            style: const TextStyle(color: AppTheme.accentPurple),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  show: true,
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        if (value < 0 || value >= data.length) return const SizedBox.shrink();
+                        final score = data[value.toInt()]['mood_score'] as int;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(_moodEmoji(score), style: const TextStyle(fontSize: 16)),
+                        );
+                      },
+                    ),
+                  ),
+                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                ),
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                barGroups: data.asMap().entries.map((e) {
+                  final index = e.key;
+                  final item = e.value;
+                  final avg = (item['avg_spent'] as num).toDouble();
+                  final score = item['mood_score'] as int;
+                  
+                  return BarChartGroupData(
+                    x: index,
+                    barRods: [
+                      BarChartRodData(
+                        toY: avg,
+                        color: _moodColor(score),
+                        width: 16,
+                        borderRadius: BorderRadius.circular(4),
+                        backDrawRodData: BackgroundBarChartRodData(
+                          show: true,
+                          toY: avg * 0, // No background needed really
+                          color: AppTheme.cardDark,
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _moodEmoji(int score) {
+    switch (score) {
+      case 1: return '😫';
+      case 2: return '😔';
+      case 3: return '😐';
+      case 4: return '🙂';
+      case 5: return '🤩';
+      default: return '❓';
+    }
+  }
+
+  String _moodLabel(int score) {
+    switch (score) {
+      case 1: return 'Awful';
+      case 2: return 'Bad';
+      case 3: return 'Okay';
+      case 4: return 'Good';
+      case 5: return 'Great';
+      default: return 'Unknown';
+    }
+  }
+
+  Color _moodColor(int score) {
+    switch (score) {
+      case 1: return AppTheme.accentRed;
+      case 2: return AppTheme.accentOrange;
+      case 3: return Colors.yellow;
+      case 4: return AppTheme.accentBlue;
+      case 5: return AppTheme.accentGreen;
+      default: return AppTheme.textMuted;
+    }
+  }
+}
