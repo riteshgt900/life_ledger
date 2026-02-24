@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_state.dart';
 import '../../../domain/entities/entities.dart';
+import '../../../core/enums/app_enums.dart';
 import '../../../core/constants/category_constants.dart';
 import '../../widgets/charts/mood_spending_chart.dart';
 import '../../../core/services/ai_service.dart';
@@ -515,21 +516,24 @@ class AnalyticsScreen extends StatelessWidget {
                     return Expanded(
                       child: Tooltip(
                         message: amount > 0 ? '₹${amount.toStringAsFixed(0)}' : 'No spending',
-                        child: Container(
-                          height: 32,
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.circular(6),
-                            border: isToday ? Border.all(color: AppTheme.accentBlue, width: 2) : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '$day',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
-                                color: amount > 0 ? Colors.white : AppTheme.textMuted,
+                        child: GestureDetector(
+                          onTap: amount > 0 ? () => _showTransactionsForDay(context, DateTime(year, month, day)) : null,
+                          child: Container(
+                            height: 32,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              color: color,
+                              borderRadius: BorderRadius.circular(6),
+                              border: isToday ? Border.all(color: AppTheme.accentBlue, width: 2) : null,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$day',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                                  color: amount > 0 ? Colors.white : AppTheme.textMuted,
+                                ),
                               ),
                             ),
                           ),
@@ -578,6 +582,92 @@ class AnalyticsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             const MoodSpendingChart(),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showTransactionsForDay(BuildContext context, DateTime date) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.primaryDark,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => FutureBuilder<List<LifeEvent>>(
+          future: Provider.of<AppState>(context, listen: false).getEventsForDay(date),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator(color: AppTheme.accentPurple));
+            }
+
+            final events = snapshot.data ?? [];
+            return Column(
+              children: [
+                const SizedBox(height: 12),
+                Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2))),
+                const SizedBox(height: 16),
+                Text(
+                  DateFormat('MMMM d, yyyy').format(date),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                ),
+                const SizedBox(height: 16),
+                if (events.isEmpty)
+                  const Expanded(child: Center(child: Text('No events here.', style: TextStyle(color: AppTheme.textMuted))))
+                else
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      itemCount: events.length,
+                      itemBuilder: (context, index) {
+                        final event = events[index];
+                        final isExpense = event.eventType == EventType.expense;
+                        final amount = event.financialDetail?.amount ?? 0;
+                        final color = isExpense ? AppTheme.accentRed : AppTheme.accentGreen;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppTheme.cardDark,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppTheme.dividerColor),
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: color.withValues(alpha: 0.1),
+                                child: Icon(isExpense ? Icons.shopping_bag_rounded : Icons.account_balance_wallet_rounded, color: color, size: 20),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(event.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+                                    const SizedBox(height: 4),
+                                    Text(event.category, style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                Money.fromRupees(amount).format(showSign: true),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -12,6 +12,7 @@ import '../../../core/components/timeline_event_card.dart';
 import '../../../domain/entities/entities.dart'; // Ensure Money class is available or format manually
 import '../search/search_screen.dart';
 import '../ai/ai_chat_screen.dart';
+import '../timeline/timeline_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -45,7 +46,16 @@ class HomeScreen extends StatelessWidget {
                     .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
               ),
               SliverToBoxAdapter(
-                child: _buildSectionHeader(context, "Recent Activity")
+                child: _buildSectionHeader(
+                  context, 
+                  "Recent Activity",
+                  onSeeAllTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const TimelineScreen()),
+                    );
+                  },
+                )
                     .animate()
                     .fade(delay: 300.ms),
               ),
@@ -69,13 +79,14 @@ class HomeScreen extends StatelessWidget {
         titlePadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p4),
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(SpacingTokens.r3),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/images/app_icon.png',
+                width: 32,
+                height: 32,
+                fit: BoxFit.cover,
               ),
-              child: const Icon(Icons.auto_stories_rounded, size: 16, color: Colors.white),
             ),
             const SizedBox(width: SpacingTokens.p3),
             Column(
@@ -261,17 +272,24 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
+  Widget _buildSectionHeader(BuildContext context, String title, {VoidCallback? onSeeAllTap}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(SpacingTokens.p6, SpacingTokens.p4, SpacingTokens.p6, SpacingTokens.p2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(title, style: TextTokens.textTheme.titleMedium?.copyWith(color: AnalysisColors.textPrimary)),
-          Text(
-            'See All', 
-            style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.accentPrimary),
-          ),
+          if (onSeeAllTap != null)
+            GestureDetector(
+              onTap: onSeeAllTap,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: Text(
+                  'See All', 
+                  style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.accentPrimary),
+                ),
+              ),
+            ),
         ],
       ),
     );

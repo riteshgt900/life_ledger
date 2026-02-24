@@ -251,6 +251,10 @@ class AppState extends ChangeNotifier {
     return _db.searchEvents(query);
   }
 
+  Future<List<LifeEvent>> getEventsForDay(DateTime date) async {
+    return await _db.getEventsForDay(date);
+  }
+
   /// Add a person
   Future<void> addPerson(String name, {String? relationship, String? phone, String? notes}) async {
     final person = Person(
@@ -608,4 +612,46 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ========================
+  // AI RAG CONTEXT EXPORT
+  // ========================
+
+  Future<String> extractFinancialContext() async {
+    final buffer = StringBuffer();
+    buffer.writeln("Current Month Overview (${_selectedDate.year}-${_selectedDate.month}):");
+    buffer.writeln("Total Income: $monthlyIncome");
+    buffer.writeln("Total Expense: $monthlyExpense");
+    buffer.writeln("Top Categories:");
+    for (var cat in categoryBreakdown.take(3)) {
+      buffer.writeln("- ${cat['category']}: ${cat['total']}");
+    }
+    
+    if (_budgets.isNotEmpty) {
+       buffer.writeln("\nBudgets:");
+       for (var b in _budgets) {
+         final cat = b['category'];
+         final limit = b['amount'];
+         final spent = _monthlySpentByCategory.entries
+               .where((e) => e.key == cat || e.key.startsWith('\$cat > '))
+               .fold(0.0, (s, e) => s + e.value);
+         buffer.writeln("- \$cat: \$spent / \$limit");
+       }
+    }
+
+    final debts = await _db.getDebts();
+    if (debts.isNotEmpty) {
+      buffer.writeln("\nUnpaid Debts:");
+      for (var d in debts) {
+         buffer.writeln("- ${d['person_name']}: ${d['total_owed']}");
+      }
+    }
+
+    final recent = await _db.searchEvents(''); 
+    buffer.writeln("\nRecent Transactions (Last 20):");
+    for (var e in recent.take(20)) {
+       buffer.writeln("- ${e.eventDateTime?.toIso8601String().split('T')[0]}: ${e.title} (${e.category}) - ${e.financialDetail?.amount}");
+    }
+
+    return buffer.toString();
+  }
 }

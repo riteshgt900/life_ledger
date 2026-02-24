@@ -15,6 +15,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   bool _isLocked = true;
   bool _isEnabled = false;
+  bool _isLoading = true;
   final BiometricService _authService = BiometricService();
 
   @override
@@ -48,9 +49,10 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     _isEnabled = prefs.getBool('app_lock_enabled') ?? false;
 
     if (!_isEnabled) {
-      setState(() => _isLocked = false);
+      if (mounted) setState(() { _isLocked = false; _isLoading = false; });
     } else {
-      _authenticate();
+      await _authenticate();
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -63,6 +65,10 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(backgroundColor: AppTheme.primaryDark);
+    }
+
     if (_isLocked && _isEnabled) {
       return Scaffold(
         backgroundColor: AppTheme.primaryDark,

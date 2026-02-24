@@ -253,48 +253,49 @@ class AppDatabase {
     if (oldVersion < 2) {
       // Add recurring_rule to life_events
       await db.execute("ALTER TABLE life_events ADD COLUMN recurring_rule TEXT");
-      // Add budgets table
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS budgets (
-          id TEXT PRIMARY KEY,
-          category TEXT NOT NULL,
-          amount REAL NOT NULL,
-          period TEXT NOT NULL DEFAULT 'monthly',
-          created_at INTEGER NOT NULL,
-          updated_at INTEGER NOT NULL
-        )
-      ''');
     }
-    if (oldVersion < 3) {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS savings_goals (
-          id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          target_amount REAL NOT NULL,
-          current_amount REAL NOT NULL DEFAULT 0,
-          target_date INTEGER,
-          color TEXT,
-          icon TEXT,
-          created_at INTEGER NOT NULL,
-          updated_at INTEGER NOT NULL
-        )
-      ''');
-    }
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS bill_reminders (
-          id TEXT PRIMARY KEY,
-          title TEXT NOT NULL,
-          amount REAL NOT NULL,
-          category TEXT NOT NULL DEFAULT 'Bills',
-          due_day INTEGER NOT NULL,
-          frequency TEXT NOT NULL DEFAULT 'monthly',
-          is_active INTEGER NOT NULL DEFAULT 1,
-          last_paid_at INTEGER,
-          notes TEXT,
-          created_at INTEGER NOT NULL,
-          updated_at INTEGER NOT NULL
-        )
-      ''');
+
+    // Always ensure these tables exist safely via IF NOT EXISTS to prevent silent failures on version skips
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS budgets (
+        id TEXT PRIMARY KEY,
+        category TEXT NOT NULL,
+        amount REAL NOT NULL,
+        period TEXT NOT NULL DEFAULT 'monthly',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS savings_goals (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        target_amount REAL NOT NULL,
+        current_amount REAL NOT NULL DEFAULT 0,
+        target_date INTEGER,
+        color TEXT,
+        icon TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS bill_reminders (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        amount REAL NOT NULL,
+        category TEXT NOT NULL DEFAULT 'Bills',
+        due_day INTEGER NOT NULL,
+        frequency TEXT NOT NULL DEFAULT 'monthly',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        last_paid_at INTEGER,
+        notes TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
 
     if (oldVersion < 5) {
       // Ensure columns added in v4 but missed in onCreate are present
@@ -645,13 +646,11 @@ class AppDatabase {
       SELECT 
         p.id as person_id,
         p.name as person_name,
-        SUM(fd.amount) as total_owed,
+        COALESCE(SUM(fd.amount), 0) as total_owed,
         COUNT(fd.id) as transaction_count
       FROM persons p
-      JOIN financial_details fd ON p.id = fd.for_person_id
-      WHERE fd.is_reimbursable = 1 
-        AND fd.is_reimbursed = 0
-        AND p.is_deleted = 0
+      LEFT JOIN financial_details fd ON p.id = fd.for_person_id AND fd.is_reimbursable = 1 AND fd.is_reimbursed = 0
+      WHERE p.is_deleted = 0
       GROUP BY p.id, p.name
       ORDER BY total_owed DESC
     ''');

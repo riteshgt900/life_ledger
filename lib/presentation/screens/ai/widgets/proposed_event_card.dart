@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:life_ledger/core/theme/text_tokens.dart';
 import 'package:life_ledger/core/theme/color_tokens.dart';
+import 'package:life_ledger/core/theme/app_theme.dart';
 import 'package:life_ledger/core/theme/spacing.dart';
 import 'package:life_ledger/core/components/glass_card.dart';
 import 'package:life_ledger/domain/models/ai_parsed_response.dart';
@@ -41,7 +42,30 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
 
       final date = widget.event.date ?? DateTime.now();
 
-      if (isExpense) {
+      if (widget.event.type == 'budget') {
+        await state.saveBudget(
+          category: categoryPath,
+          amount: widget.event.amount,
+        );
+      } else if (widget.event.type == 'savings_goal') {
+        await state.saveSavingsGoal(
+          name: widget.event.title,
+          targetAmount: widget.event.amount,
+          currentAmount: 0,
+          targetDate: date,
+        );
+      } else if (widget.event.type == 'debt') {
+        // First add the person if they don't exist, though we just add a new person for simplicity here.
+        // It's a bit complex, but we'll add the person then wait? Actually just adding the person shows them on Debt screen.
+        await state.addPerson(widget.event.title, notes: widget.event.description);
+      } else if (widget.event.type == 'trip') {
+        final id = DateTime.now().millisecondsSinceEpoch.toString();
+        await state.saveTrip(
+          id: id,
+          name: widget.event.title,
+          destination: widget.event.category,
+        );
+      } else if (isExpense) {
         await state.addExpense(
           title: widget.event.title,
           amount: widget.event.amount,
@@ -96,7 +120,18 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
     }
 
     final isExpense = widget.event.type == 'expense';
-    final color = isExpense ? AnalysisColors.expense : AnalysisColors.income;
+    final isIncome = widget.event.type == 'income';
+    
+    Color color = AppTheme.textPrimary;
+    IconData icon = Icons.auto_awesome;
+    String label = widget.event.type.toUpperCase();
+
+    if (isExpense) { color = AnalysisColors.expense; icon = Icons.arrow_downward; }
+    else if (isIncome) { color = AnalysisColors.income; icon = Icons.arrow_upward; }
+    else if (widget.event.type == 'budget') { color = AppTheme.accentPurple; icon = Icons.pie_chart_rounded; }
+    else if (widget.event.type == 'savings_goal') { color = AppTheme.accentBlue; icon = Icons.savings_rounded; label = 'SAVINGS GOAL'; }
+    else if (widget.event.type == 'debt') { color = AppTheme.accentOrange; icon = Icons.handshake_rounded; }
+    else if (widget.event.type == 'trip') { color = AppTheme.accentGreen; icon = Icons.flight_takeoff_rounded; }
 
     return GlassCard(
       child: Padding(
@@ -106,14 +141,10 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
           children: [
             Row(
               children: [
-                Icon(
-                  isExpense ? Icons.arrow_downward : Icons.arrow_upward,
-                  color: color,
-                  size: 16,
-                ),
+                Icon(icon, color: color, size: 16),
                 const SizedBox(width: SpacingTokens.p2),
                 Text(
-                  isExpense ? "EXPENSE" : "INCOME",
+                  label,
                   style: TextTokens.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),

@@ -9,6 +9,7 @@ import '../budget/budget_screen.dart';
 import '../debt/debt_screen.dart';
 import '../savings/savings_goal_screen.dart';
 import '../bills/bill_reminder_screen.dart';
+import '../search/search_screen.dart';
 import '../trips/trip_screen.dart';
 import '../analytics/analytics_screen.dart'; // Ensure this import is correct
 
@@ -87,6 +88,12 @@ class ToolsHubScreen extends StatelessWidget {
                     icon: Icons.bar_chart_rounded,
                     color: Colors.pinkAccent,
                     onTap: () => _nav(context, const AnalyticsScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Search',
+                    icon: Icons.manage_search_rounded,
+                    color: AnalysisColors.accentPrimary,
+                    onTap: () => _nav(context, const SearchScreen()),
                   ),
                 ]),
               ]),

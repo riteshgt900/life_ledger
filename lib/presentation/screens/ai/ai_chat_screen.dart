@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:life_ledger/core/theme/text_tokens.dart';
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:life_ledger/core/theme/spacing.dart';
@@ -25,6 +27,15 @@ class _AIChatScreenState extends State<AIChatScreen> {
   
   final List<ChatMessage> _messages = [];
   bool _isTyping = false;
+  XFile? _selectedImage;
+
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() => _selectedImage = image);
+    }
+  }
 
   @override
   void initState() {
@@ -64,21 +75,28 @@ class _AIChatScreenState extends State<AIChatScreen> {
         throw Exception("AI not configured");
       }
 
-      // Get context from state (categories)
+      // Get context from state (categories & user snapshot)
       final state = Provider.of<AppState>(context, listen: false);
       final categories = CategoryConstants.defaultCategories.map((e) => e.fullPath).toList();
+      final userContext = await state.extractFinancialContext();
       
-      // We will refine this later to handle different intents (Entry vs Insight)
-      // For now, assume Entry Parsing Intent
-      final responseJson = await _aiService.parseEntry(text, DateTime.now().toIso8601String(), categories);
+      String responseJson;
+      if (_selectedImage != null) {
+         final bytes = await _selectedImage!.readAsBytes();
+         final mime = _selectedImage!.mimeType ?? 'image/jpeg';
+         responseJson = await _aiService.parseReceipt(bytes, mime, text, DateTime.now().toIso8601String(), categories, userContext);
+         _selectedImage = null; // clear after sending
+      } else {
+         responseJson = await _aiService.parseEntryWithContext(text, DateTime.now().toIso8601String(), categories, userContext);
+      }
       
       if (mounted) {
         setState(() {
           _isTyping = false;
           _messages.add(ChatMessage(
-            text: "I've analyzed that. Please confirm the details below:",
+            text: "Based on your input and current financial context, here is my analysis:",
             isUser: false,
-            payload: responseJson, // We will render a widget based on this
+            payload: responseJson,
           ));
         });
         _scrollToBottom();
@@ -159,9 +177,15 @@ class _AIChatScreenState extends State<AIChatScreen> {
     
     // If payload exists, render the "Confirmation Card"
     if (msg.payload != null) {
-      final parsed = AIParsedResponse.fromJson(msg.payload!);
+      AIParsedResponse? parsed;
+      try {
+        parsed = AIParsedResponse.fromJson(msg.payload!);
+      } catch (e) {
+        // Fallback for conversational plain-text or broken JSON
+      }
 
-      return Column(
+      if (parsed != null) {
+        return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
            Align(
@@ -210,11 +234,31 @@ class _AIChatScreenState extends State<AIChatScreen> {
                    Expanded(
                      child: Text(parsed.insight!, style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.accentTertiary)),
                    ),
-                ],
-              ),
-            ),
+                 ],
+               ),
+             ),
         ],
       );
+      } else {
+        // Fallback bubble if JSON failed to parse
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AnalysisColors.layer2,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+                bottomLeft: Radius.zero,
+                bottomRight: Radius.circular(16),
+              ),
+            ),
+            child: Text(msg.payload ?? msg.text, style: TextTokens.textTheme.bodyMedium),
+          ),
+        );
+      }
     }
 
     return Align(
@@ -253,35 +297,71 @@ class _AIChatScreenState extends State<AIChatScreen> {
         color: AnalysisColors.layer1,
         border: Border(top: BorderSide(color: AnalysisColors.borderDefault)),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              style: const TextStyle(color: AnalysisColors.textPrimary),
-              decoration: InputDecoration(
-                hintText: 'Type a transaction...',
-                filled: true,
-                fillColor: AnalysisColors.layer2,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          if (_selectedImage != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                children: [
+                  Stack(
+                    alignment: Alignment.topRight,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(File(_selectedImage!.path), height: 60, width: 60, fit: BoxFit.cover),
+                      ),
+                      GestureDetector(
+                        onTap: () => setState(() => _selectedImage = null),
+                        child: Container(
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          child: const Icon(Icons.close, size: 16, color: Colors.white),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
               ),
-              onSubmitted: _handleSubmitted,
             ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: AnalysisColors.accentPrimary,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.send_rounded, color: AnalysisColors.textInverse),
-              onPressed: () => _handleSubmitted(_controller.text),
-            ),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.add_photo_alternate_rounded, color: AnalysisColors.textSecondary),
+                onPressed: _pickImage,
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  style: const TextStyle(color: AnalysisColors.textPrimary),
+                  minLines: 1,
+                  maxLines: 5,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    hintText: 'Type a transaction or ask advice...',
+                    filled: true,
+                    fillColor: AnalysisColors.layer2,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  ),
+                  onSubmitted: _handleSubmitted,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AnalysisColors.accentPrimary,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.send_rounded, color: AnalysisColors.textInverse),
+                  onPressed: () => _handleSubmitted(_controller.text),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -53,7 +53,7 @@ class AIParsedEvent {
       description: map['description']?.toString(),
       category: map['category']?.toString() ?? 'Uncategorized',
       subcategory: map['subcategory']?.toString(),
-      date: map['date'] != null ? DateTime.tryParse(map['date']) : null,
+      date: map['date'] != null ? DateTime.tryParse(map['date'].toString().trim()) : null,
       confidence: (map['confidence'] is num) 
           ? (map['confidence'] as num).toDouble() 
           : double.tryParse(map['confidence']?.toString() ?? '0') ?? 0.0,

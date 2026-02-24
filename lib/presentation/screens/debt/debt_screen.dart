@@ -131,7 +131,7 @@ class _DebtScreenState extends State<DebtScreen> {
             itemCount: debts.length,
             itemBuilder: (context, index) {
               final debt = debts[index];
-              final amount = debt['total_owed'] as double;
+              final amount = (debt['total_owed'] as num).toDouble();
               return Card(
                 color: AppTheme.cardDark,
                 margin: const EdgeInsets.only(bottom: 12),

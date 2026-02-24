@@ -8,11 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_state.dart';
 import '../backup/backup_screen.dart';
-import '../budget/budget_screen.dart';
-import '../savings/savings_goal_screen.dart';
 import '../search/search_screen.dart';
-import '../bills/bill_reminder_screen.dart';
-import '../debt/debt_screen.dart';
 import 'ai_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -160,67 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               );
             },
           ),
-          const Divider(color: AppTheme.dividerColor, height: 24),
 
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('Finance', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
-          ),
-          _settingsTile(
-            icon: Icons.account_balance_wallet_rounded,
-            iconColor: AppTheme.accentGreen,
-            title: 'Budget Manager',
-            subtitle: 'Set monthly limits per category',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const BudgetScreen()),
-              );
-            },
-          ),
-          _settingsTile(
-            icon: Icons.handshake_rounded,
-            iconColor: AppTheme.accentOrange,
-            title: 'Debt Manager',
-            subtitle: 'Track lending & borrowing',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const DebtScreen()),
-              );
-            },
-          ),
-          _settingsTile(
-            icon: Icons.savings_rounded,
-            iconColor: AppTheme.accentBlue,
-            title: 'Savings Goals',
-            subtitle: 'Track your savings targets',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SavingsGoalScreen()),
-              );
-            },
-          ),
-          _settingsTile(
-            icon: Icons.search_rounded,
-            iconColor: AppTheme.accentPurple,
-            title: 'Smart Search',
-            subtitle: 'Find any event instantly',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SearchScreen()),
-              );
-            },
-          ),
-          _settingsTile(
-            icon: Icons.notifications_active_rounded,
-            iconColor: AppTheme.accentRed,
-            title: 'Bill Reminders',
-            subtitle: 'Track recurring bills & due dates',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const BillReminderScreen()),
-              );
-            },
-          ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Data', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),

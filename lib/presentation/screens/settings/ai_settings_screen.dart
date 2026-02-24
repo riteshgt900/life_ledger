@@ -24,6 +24,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
   bool _isObscured = true;
   String? _savedKey;
   String _selectedModel = 'gemini-1.5-flash';
+  int _apiCallsToday = 0;
 
   // Dynamic models handled by AppState
 
@@ -36,6 +37,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
   Future<void> _loadSettings() async {
     final key = await SecureStorageService.instance.getApiKey();
     final model = await SecureStorageService.instance.getModel();
+    final calls = await SecureStorageService.instance.getApiCallCount();
     
     setState(() {
       if (key != null && key.isNotEmpty) {
@@ -45,6 +47,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
       if (model != null && model.isNotEmpty) {
         _selectedModel = model;
       }
+      _apiCallsToday = calls;
     });
   }
 
@@ -72,6 +75,8 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
           const SnackBar(
             content: Text('AI Settings updated successfully!'),
             backgroundColor: AnalysisColors.accentSecondary,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.all(SpacingTokens.p4),
           ),
         );
       }
@@ -81,6 +86,8 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
           SnackBar(
             content: Text('Error saving settings: $e'),
             backgroundColor: AnalysisColors.expense,
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.all(SpacingTokens.p4),
           ),
         );
       }
@@ -214,6 +221,27 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: SpacingTokens.p4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AnalysisColors.layer2,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.data_usage_rounded, size: 16, color: _apiCallsToday >= 1500 ? AnalysisColors.expense : AnalysisColors.accentPrimary),
+                          const SizedBox(width: 8),
+                          Text(
+                            'API Usage Today: $_apiCallsToday / 1500',
+                            style: TextTokens.textTheme.labelSmall?.copyWith(
+                              color: _apiCallsToday >= 1500 ? AnalysisColors.expense : AnalysisColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -243,11 +271,6 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               builder: (context, appState, child) {
                 if (appState.aiModels.isEmpty) {
                    return const Text('No models available. Add one above.', style: TextStyle(color: AnalysisColors.textSecondary));
-                }
-                
-                // Ensure selected model is valid
-                if (!appState.aiModels.any((m) => m.name == _selectedModel) && appState.aiModels.isNotEmpty) {
-                    Future.microtask(() => _saveModelSelection(appState.aiModels.first.name));
                 }
 
                 return ListView.builder(

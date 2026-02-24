@@ -16,6 +16,7 @@ import 'presentation/screens/trips/trip_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/widgets/auth_gate.dart';
 import 'presentation/screens/tools/tools_hub_screen.dart';
+import 'presentation/screens/splash/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +37,7 @@ class LifeLedgerApp extends StatelessWidget {
       title: 'Life Ledger',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme, // Ensure this uses new tokens internally
-      home: const AppEntryPoint(),
+      home: const SplashScreen(),
     );
   }
 }
