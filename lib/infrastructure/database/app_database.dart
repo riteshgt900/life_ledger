@@ -667,6 +667,11 @@ class AppDatabase {
       ''', [personId]);
     });
   }
+
+  Future<void> deletePerson(String personId) async {
+    final db = await database;
+    await db.update('persons', {'is_deleted': 1}, where: 'id = ?', whereArgs: [personId]);
+  }
   // ========================
 
   Future<void> insertEventLink(EventLink link) async {

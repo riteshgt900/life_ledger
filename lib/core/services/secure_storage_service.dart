@@ -6,6 +6,7 @@ class SecureStorageService {
   static const _modelKey = 'gemini_model';
   static const _callsKey = 'gemini_api_calls';
   static const _callsDateKey = 'gemini_api_calls_date';
+  static const _limitKey = 'gemini_api_limit';
 
   // Private constructor
   SecureStorageService._();
@@ -59,5 +60,14 @@ class SecureStorageService {
       return int.tryParse(savedCount ?? '0') ?? 0;
     }
     return 0;
+  }
+
+  Future<void> saveApiLimit(int limit) async {
+    await _storage.write(key: _limitKey, value: limit.toString());
+  }
+
+  Future<int> getApiLimit() async {
+    final limitStr = await _storage.read(key: _limitKey);
+    return int.tryParse(limitStr ?? '1500') ?? 1500;
   }
 }

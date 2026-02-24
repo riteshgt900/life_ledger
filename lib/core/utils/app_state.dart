@@ -280,6 +280,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deletePerson(String personId) async {
+    await _db.deletePerson(personId);
+    await _loadPersons();
+    notifyListeners();
+  }
+
   Future<void> updateReceiptPath(String eventId, String? path) async {
     await _db.updateReceiptPath(eventId, path);
   }

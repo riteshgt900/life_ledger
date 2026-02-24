@@ -20,11 +20,13 @@ class AISettingsScreen extends StatefulWidget {
 
 class _AISettingsScreenState extends State<AISettingsScreen> {
   final _apiKeyController = TextEditingController();
+  final _apiLimitController = TextEditingController(text: '1500');
   bool _isLoading = false;
   bool _isObscured = true;
   String? _savedKey;
   String _selectedModel = 'gemini-1.5-flash';
   int _apiCallsToday = 0;
+  int _apiLimit = 1500;
 
   // Dynamic models handled by AppState
 
@@ -38,6 +40,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     final key = await SecureStorageService.instance.getApiKey();
     final model = await SecureStorageService.instance.getModel();
     final calls = await SecureStorageService.instance.getApiCallCount();
+    final limit = await SecureStorageService.instance.getApiLimit();
     
     setState(() {
       if (key != null && key.isNotEmpty) {
@@ -48,6 +51,8 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
         _selectedModel = model;
       }
       _apiCallsToday = calls;
+      _apiLimit = limit;
+      _apiLimitController.text = limit.toString();
     });
   }
 
@@ -55,11 +60,14 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     final key = _apiKeyController.text.trim();
     if (key.isEmpty) return;
 
+    final limit = int.tryParse(_apiLimitController.text.trim()) ?? 1500;
+
     setState(() => _isLoading = true);
 
     try {
       await SecureStorageService.instance.saveApiKey(key);
       await SecureStorageService.instance.saveModel(_selectedModel);
+      await SecureStorageService.instance.saveApiLimit(limit);
       
       // Re-initialize service with new key/model
       final aiService = AIService(); 
@@ -67,6 +75,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
 
       setState(() {
         _savedKey = key;
+        _apiLimit = limit;
         _isLoading = false;
       });
 
@@ -231,12 +240,12 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.data_usage_rounded, size: 16, color: _apiCallsToday >= 1500 ? AnalysisColors.expense : AnalysisColors.accentPrimary),
+                          Icon(Icons.data_usage_rounded, size: 16, color: _apiCallsToday >= _apiLimit ? AnalysisColors.expense : AnalysisColors.accentPrimary),
                           const SizedBox(width: 8),
                           Text(
-                            'API Usage Today: $_apiCallsToday / 1500',
+                            'API Limit Used: $_apiCallsToday / $_apiLimit (Custom Limit)',
                             style: TextTokens.textTheme.labelSmall?.copyWith(
-                              color: _apiCallsToday >= 1500 ? AnalysisColors.expense : AnalysisColors.textPrimary,
+                              color: _apiCallsToday >= _apiLimit ? AnalysisColors.expense : AnalysisColors.textPrimary,
                             ),
                           ),
                         ],
@@ -347,6 +356,26 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               ),
             ),
             
+            const SizedBox(height: SpacingTokens.p4),
+
+            Text('DAILY REQUEST LIMIT', style: TextTokens.textTheme.labelSmall),
+            const SizedBox(height: SpacingTokens.p2),
+            
+            TextField(
+              controller: _apiLimitController,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: AnalysisColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'e.g. 1500',
+                filled: true,
+                fillColor: AnalysisColors.layer2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SpacingTokens.r3),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+
             const SizedBox(height: SpacingTokens.p4),
             
             if (_isLoading)

@@ -93,6 +93,35 @@ class _DebtScreenState extends State<DebtScreen> {
     }
   }
 
+  Future<void> _deleteData(String personId, String name) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.cardDark,
+        title: Text('Delete $name?', style: const TextStyle(color: Colors.white)),
+        content: const Text(
+          'This will permanently remove this person and hide their debts. This cannot be undone.',
+          style: TextStyle(color: AppTheme.textPrimary),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: AppTheme.accentRed, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      await Provider.of<AppState>(context, listen: false).deletePerson(personId);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deleted $name'), backgroundColor: AppTheme.accentRed),
+      );
+      setState(() {}); 
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -159,6 +188,11 @@ class _DebtScreenState extends State<DebtScreen> {
                         icon: const Icon(Icons.check_circle_outline_rounded, color: AppTheme.accentGreen),
                         onPressed: () => _settleDebt(debt['person_id'], debt['person_name'], amount),
                         tooltip: 'Settle Up',
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.textMuted),
+                        onPressed: () => _deleteData(debt['person_id'], debt['person_name']),
+                        tooltip: 'Delete Person',
                       ),
                     ],
                   ),
