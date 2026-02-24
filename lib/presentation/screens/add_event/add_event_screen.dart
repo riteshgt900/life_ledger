@@ -11,6 +11,7 @@ import '../../../core/utils/app_state.dart';
 import '../../../core/constants/category_constants.dart';
 import '../../../core/components/premium_button.dart';
 import '../../../core/components/custom_numpad.dart';
+import '../../../core/services/ocr_service.dart';
 
 class AddEventScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -371,6 +372,15 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             isActive: _selectedTripId != null,
             onTap: _showTripSheet,
           ),
+          SizedBox(width: SpacingTokens.p2),
+
+          // Scan Pill
+          _buildDetailPill(
+            icon: Icons.document_scanner_rounded,
+            label: _receiptPath == null ? 'Scan' : 'Scanned',
+            isActive: _receiptPath != null,
+            onTap: _scanReceipt,
+          ),
         ],
       ),
     );
@@ -569,6 +579,41 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
         );
       },
     );
+  }
+
+  // ===========================================================================
+  // RECEIPT SCANNING
+  // ===========================================================================
+
+  Future<void> _scanReceipt() async {
+    setState(() => _isSaving = true);
+    try {
+      final result = await OCRService.instance.scanReceipt(useGallery: false);
+      if (result != null) {
+        setState(() {
+          _receiptPath = result['imagePath'];
+          if (result['amount'] != null) {
+            String val = result['amount'].toString();
+            if (val.endsWith('.0')) val = val.substring(0, val.length - 2);
+            _amountStr = val;
+            _isExpense = true;
+          }
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Receipt parsed successfully')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to parse receipt: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   // ===========================================================================

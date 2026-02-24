@@ -309,6 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Import Data'),
         content: Text(

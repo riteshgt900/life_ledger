@@ -137,6 +137,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer1,
         title: Text('Add Custom Model', style: TextTokens.textTheme.titleMedium),
         content: TextField(
@@ -174,6 +175,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer1,
         title: Text('Delete Model?', style: TextTokens.textTheme.titleMedium),
         content: Text('Are you sure you want to remove ${model.name}?', style: TextTokens.textTheme.bodyMedium),

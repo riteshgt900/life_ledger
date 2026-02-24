@@ -274,6 +274,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Delete Trip?'),
         content: Text('This will remove the trip. Expenses linked to this trip will NOT be deleted.'),

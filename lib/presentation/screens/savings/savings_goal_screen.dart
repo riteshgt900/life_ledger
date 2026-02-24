@@ -250,6 +250,7 @@ class SavingsGoalScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Add Money'),
         content: TextField(

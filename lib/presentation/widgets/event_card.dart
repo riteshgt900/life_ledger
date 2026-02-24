@@ -46,6 +46,7 @@ class EventCard extends StatelessWidget {
         return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
+            alignment: Alignment.topCenter,
             backgroundColor: AnalysisColors.layer2,
             title: Text('Delete Event'),
             content: Text('Are you sure you want to delete this event?'),

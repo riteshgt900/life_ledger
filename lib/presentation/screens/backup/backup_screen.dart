@@ -114,6 +114,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Restore Backup?', style: TextStyle(color: AnalysisColors.expense)),
         content: Text(

@@ -4,6 +4,21 @@ import '../theme/color_tokens.dart';
 
 /// Default category definitions with hierarchical structure
 class CategoryConstants {
+  static List<CategoryDef> _customCategories = [];
+
+  static Future<void> loadCustomCategories(List<Map<String, dynamic>> data) async {
+    _customCategories = data.map((e) {
+      final colorHex = e['color_hex'] as String;
+      final color = Color(int.parse(colorHex.replaceAll('#', '0xFF')));
+      return CategoryDef(
+        e['title'] as String,
+        null, // Custom categories are root level by default in this implementation
+        IconData(e['icon_code'] as int, fontFamily: 'MaterialIcons'),
+        color,
+      );
+    }).toList();
+  }
+
   static List<CategoryDef> get defaultCategories => [
     // Finance
     CategoryDef('Finance', null, Icons.account_balance, AnalysisColors.catFinance),
@@ -86,8 +101,10 @@ class CategoryConstants {
   ];
 
   /// Get all root (top-level) categories
-  static List<CategoryDef> get rootCategories =>
-      defaultCategories.where((c) => c.parentPath == null).toList();
+  static List<CategoryDef> get rootCategories {
+    final defaults = defaultCategories.where((c) => c.parentPath == null).toList();
+    return [...defaults, ..._customCategories];
+  }
 
   /// Get children of a category path
   static List<CategoryDef> getChildren(String parentPath) =>
@@ -97,6 +114,22 @@ class CategoryConstants {
   static String getFullPath(CategoryDef cat) {
     if (cat.parentPath == null) return cat.name;
     return '${cat.parentPath} > ${cat.name}';
+  }
+
+  /// Helper to get a flat list of all categories for dropdowns
+  static List<Map<String, dynamic>> get categories {
+    final List<Map<String, dynamic>> flatCats = [];
+    
+    for (var root in rootCategories) {
+      flatCats.add({'title': root.name, 'icon': root.icon, 'color': root.color});
+      
+      final children = getChildren(root.name);
+      for (var child in children) {
+        flatCats.add({'title': child.fullPath, 'icon': child.icon, 'color': child.color});
+      }
+    }
+    
+    return flatCats;
   }
 }
 

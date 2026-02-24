@@ -23,7 +23,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -242,6 +242,31 @@ class AppDatabase {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE subscriptions (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        amount REAL NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        category TEXT NOT NULL,
+        billing_cycle TEXT NOT NULL,
+        next_billing_date INTEGER NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE custom_categories (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        icon_code INTEGER NOT NULL,
+        color_hex TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+
     // Seed default metadata
 
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -256,6 +281,21 @@ class AppDatabase {
     }
 
     // Always ensure these tables exist safely via IF NOT EXISTS to prevent silent failures on version skips
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS subscriptions (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        amount REAL NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        category TEXT NOT NULL,
+        billing_cycle TEXT NOT NULL,
+        next_billing_date INTEGER NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
     await db.execute('''
       CREATE TABLE IF NOT EXISTS budgets (
         id TEXT PRIMARY KEY,
@@ -1136,5 +1176,44 @@ class AppDatabase {
   // TRIP OPERATIONS
   // ========================
 
+
+  // ========================
+  // SUBSCRIPTIONS
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getSubscriptions() async {
+    final db = await database;
+    return await db.query('subscriptions', orderBy: 'next_billing_date ASC');
+  }
+
+  Future<void> upsertSubscription(Subscription sub) async {
+    final db = await database;
+    await db.insert('subscriptions', sub.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteSubscription(String id) async {
+    final db = await database;
+    await db.delete('subscriptions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ========================
+  // CUSTOM CATEGORIES
+  // ========================
+
+  Future<List<Map<String, dynamic>>> getCustomCategories() async {
+    final db = await database;
+    return await db.query('custom_categories', orderBy: 'created_at ASC');
+  }
+
+  Future<void> insertCustomCategory(Map<String, dynamic> data) async {
+    final db = await database;
+    await db.insert('custom_categories', data, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteCustomCategory(String id) async {
+    final db = await database;
+    await db.delete('custom_categories', where: 'id = ?', whereArgs: [id]);
+  }
 
 }

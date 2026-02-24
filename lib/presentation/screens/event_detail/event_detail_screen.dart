@@ -68,6 +68,7 @@ class EventDetailScreen extends StatelessWidget {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
+                      alignment: Alignment.topCenter,
                       backgroundColor: AnalysisColors.layer2,
                       title: Text('Delete Event'),
                       content: Text('This cannot be undone.'),

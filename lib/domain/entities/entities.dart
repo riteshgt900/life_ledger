@@ -697,3 +697,59 @@ class AIModel {
     );
   }
 }
+
+class Subscription {
+  final String id;
+  final String name;
+  final double amount;
+  final String currency;
+  final String category;
+  final String billingCycle;
+  final DateTime nextBillingDate;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  Subscription({
+    required this.id,
+    required this.name,
+    required this.amount,
+    required this.currency,
+    required this.category,
+    required this.billingCycle,
+    required this.nextBillingDate,
+    required this.isActive,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'amount': amount,
+      'currency': currency,
+      'category': category,
+      'billing_cycle': billingCycle,
+      'next_billing_date': nextBillingDate.millisecondsSinceEpoch,
+      'is_active': isActive ? 1 : 0,
+      'created_at': createdAt.millisecondsSinceEpoch,
+      'updated_at': updatedAt.millisecondsSinceEpoch,
+    };
+  }
+
+  factory Subscription.fromMap(Map<String, dynamic> map) {
+    return Subscription(
+      id: map['id'],
+      name: map['name'],
+      amount: map['amount'].toDouble(),
+      currency: map['currency'] ?? 'INR',
+      category: map['category'],
+      billingCycle: map['billing_cycle'],
+      nextBillingDate: DateTime.fromMillisecondsSinceEpoch(map['next_billing_date']),
+      isActive: map['is_active'] == 1,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at']),
+    );
+  }
+}

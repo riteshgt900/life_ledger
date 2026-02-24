@@ -36,6 +36,7 @@ class _CustomThemeScreenState extends State<CustomThemeScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          alignment: Alignment.topCenter,
           backgroundColor: AnalysisColors.layer3,
           title: Text(title, style: TextTokens.textTheme.titleMedium),
           content: SingleChildScrollView(

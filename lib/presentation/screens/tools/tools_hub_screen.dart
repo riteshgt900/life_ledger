@@ -12,6 +12,9 @@ import '../bills/bill_reminder_screen.dart';
 import '../search/search_screen.dart';
 import '../trips/trip_screen.dart';
 import '../analytics/analytics_screen.dart'; // Ensure this import is correct
+import 'export_screen.dart';
+import 'subscription_screen.dart';
+import 'category_builder_screen.dart';
 
 class ToolsHubScreen extends StatelessWidget {
   const ToolsHubScreen({super.key});
@@ -72,6 +75,23 @@ class ToolsHubScreen extends StatelessWidget {
                     color: AnalysisColors.accentTertiary,
                     onTap: () => _nav(context, BillReminderScreen()),
                   ),
+                  _ToolItem(
+                    title: 'Subscriptions',
+                    icon: Icons.autorenew_rounded,
+                    color: AnalysisColors.expenseDim,
+                    onTap: () => _nav(context, SubscriptionScreen()),
+                  ),
+                ]),
+                SizedBox(height: SpacingTokens.p6),
+                _buildSectionTitle('Customization'),
+                SizedBox(height: SpacingTokens.p3),
+                _buildGrid(context, [
+                  _ToolItem(
+                    title: 'Categories',
+                    icon: Icons.dynamic_feed_rounded,
+                    color: AnalysisColors.accentPrimary,
+                    onTap: () => _nav(context, CategoryBuilderScreen()),
+                  ),
                 ]),
                 SizedBox(height: SpacingTokens.p6),
                 _buildSectionTitle('Life & Context'),
@@ -94,6 +114,12 @@ class ToolsHubScreen extends StatelessWidget {
                     icon: Icons.manage_search_rounded,
                     color: AnalysisColors.accentPrimary,
                     onTap: () => _nav(context, SearchScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Export Data',
+                    icon: Icons.download_rounded,
+                    color: AnalysisColors.accentSecondaryDim,
+                    onTap: () => _nav(context, ExportScreen()),
                   ),
                 ]),
               ]),

@@ -756,6 +756,7 @@ class _AIInsightDialogState extends State<_AIInsightDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      alignment: Alignment.topCenter,
       backgroundColor: AnalysisColors.layer2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: AnalysisColors.accentPurple, width: 1)),
       title: Row(

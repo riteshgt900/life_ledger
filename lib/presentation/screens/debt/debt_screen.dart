@@ -28,6 +28,7 @@ class _DebtScreenState extends State<DebtScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Add Person', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Column(
@@ -68,6 +69,7 @@ class _DebtScreenState extends State<DebtScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Settle with $name?', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Text(
@@ -97,6 +99,7 @@ class _DebtScreenState extends State<DebtScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        alignment: Alignment.topCenter,
         backgroundColor: AnalysisColors.layer2,
         title: Text('Delete $name?', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Text(
