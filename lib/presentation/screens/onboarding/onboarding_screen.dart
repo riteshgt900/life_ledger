@@ -14,7 +14,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<_OnboardingPage> _pages = const [
+  final List<_OnboardingPage> _pages = [
     _OnboardingPage(
       icon: Icons.auto_stories_rounded,
       color: AppTheme.accentBlue,
@@ -47,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.topRight,
               child: TextButton(
                 onPressed: _completeOnboarding,
-                child: const Text('Skip', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
+                child: Text('Skip', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
               ),
             ),
 
@@ -60,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (_, i) {
                   final page = _pages[i];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    padding: EdgeInsets.symmetric(horizontal: 40),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -77,7 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           child: Icon(page.icon, size: 56, color: page.color),
                         ),
-                        const SizedBox(height: 40),
+                        SizedBox(height: 40),
                         ShaderMask(
                           shaderCallback: (bounds) => LinearGradient(
                             colors: [page.color, Colors.white],
@@ -85,14 +85,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Text(
                             page.title,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
                         Text(
                           page.subtitle,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15, color: AppTheme.textSecondary, height: 1.6),
+                          style: TextStyle(fontSize: 15, color: AppTheme.textSecondary, height: 1.6),
                         ),
                       ],
                     ),
@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
             // Dots + button
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
+              padding: EdgeInsets.fromLTRB(24, 0, 24, 40),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -111,8 +111,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     children: List.generate(_pages.length, (i) {
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.only(right: 8),
+                        duration: Duration(milliseconds: 300),
+                        margin: EdgeInsets.only(right: 8),
                         width: _currentPage == i ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
@@ -127,7 +127,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ElevatedButton(
                     onPressed: () {
                       if (_currentPage < _pages.length - 1) {
-                        _pageController.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+                        _pageController.nextPage(duration: Duration(milliseconds: 400), curve: Curves.easeInOut);
                       } else {
                         _completeOnboarding();
                       }
@@ -135,12 +135,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _pages[_currentPage].color,
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                      padding: EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     child: Text(
                       _currentPage < _pages.length - 1 ? 'Next' : 'Get Started',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                   ),
                 ],

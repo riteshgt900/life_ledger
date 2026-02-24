@@ -50,14 +50,14 @@ class _SearchScreenState extends State<SearchScreen> {
         title: TextField(
           controller: _controller,
           autofocus: true,
-          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16),
+          style: TextStyle(color: AppTheme.textPrimary, fontSize: 16),
           decoration: InputDecoration(
             hintText: 'Search events, categories, notes...',
-            hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 15),
+            hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 15),
             border: InputBorder.none,
             suffixIcon: _controller.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, color: AppTheme.textMuted, size: 20),
+                    icon: Icon(Icons.clear_rounded, color: AppTheme.textMuted, size: 20),
                     onPressed: () {
                       _controller.clear();
                       setState(() { _results = []; _hasSearched = false; });
@@ -70,7 +70,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Builder(builder: (ctx) {
         if (_isSearching) {
-          return const Center(child: CircularProgressIndicator(color: AppTheme.accentBlue));
+          return Center(child: CircularProgressIndicator(color: AppTheme.accentBlue));
         }
 
         if (!_hasSearched) {
@@ -84,12 +84,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     color: AppTheme.accentPurple.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(Icons.search_rounded, size: 36, color: AppTheme.accentPurple),
+                  child: Icon(Icons.search_rounded, size: 36, color: AppTheme.accentPurple),
                 ),
-                const SizedBox(height: 16),
-                const Text('Search your life', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                const SizedBox(height: 6),
-                const Text('Find events by title, category, or notes', style: TextStyle(color: AppTheme.textMuted)),
+                SizedBox(height: 16),
+                Text('Search your life', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                SizedBox(height: 6),
+                Text('Find events by title, category, or notes', style: TextStyle(color: AppTheme.textMuted)),
               ],
             ),
           );
@@ -100,11 +100,11 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.sentiment_dissatisfied_rounded, size: 48, color: AppTheme.textMuted),
-                const SizedBox(height: 12),
+                Icon(Icons.sentiment_dissatisfied_rounded, size: 48, color: AppTheme.textMuted),
+                SizedBox(height: 12),
                 Text(
                   'No results for "${_controller.text}"',
-                  style: const TextStyle(fontSize: 16, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 16, color: AppTheme.textMuted),
                 ),
               ],
             ),
@@ -115,31 +115,31 @@ class _SearchScreenState extends State<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Text(
                 '${_results.length} result${_results.length == 1 ? '' : 's'}',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
               ),
             ),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 100),
                 itemCount: _results.length,
                 itemBuilder: (ctx, i) {
                   final event = _results[i];
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: EdgeInsets.only(bottom: 8),
                     child: Dismissible(
                       key: Key(event.id),
                       direction: DismissDirection.endToStart,
                       background: Container(
                         alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
+                        padding: EdgeInsets.only(right: 20),
                         decoration: BoxDecoration(
                           color: AppTheme.accentRed.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(Icons.delete_outline, color: AppTheme.accentRed),
+                        child: Icon(Icons.delete_outline, color: AppTheme.accentRed),
                       ),
                       onDismissed: (direction) {
                         state.deleteEvent(event.id);
@@ -147,7 +147,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           _results.removeAt(i);
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Transaction deleted')),
+                          SnackBar(content: Text('Transaction deleted')),
                         );
                       },
                       child: _SearchResultCard(event: event, query: _controller.text),
@@ -183,26 +183,26 @@ class _SearchResultCard extends StatelessWidget {
         border: Border.all(color: AppTheme.dividerColor),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         title: _HighlightText(text: event.title, query: query),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Row(children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: AppTheme.accentBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
                 child: _HighlightText(text: event.category, query: query, fontSize: 10, baseColor: AppTheme.accentBlue),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 DateFormat('dd MMM yyyy').format(event.eventDateTime),
-                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
               ),
             ]),
             if (event.notes != null && event.notes!.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               _HighlightText(text: event.notes!, query: query, fontSize: 11, baseColor: AppTheme.textMuted, maxLines: 2),
             ],
           ],
@@ -222,21 +222,23 @@ class _HighlightText extends StatelessWidget {
   final String text;
   final String query;
   final double fontSize;
-  final Color baseColor;
+  final Color? baseColor;
   final int? maxLines;
 
   const _HighlightText({
     required this.text,
     required this.query,
     this.fontSize = 14,
-    this.baseColor = AppTheme.textPrimary,
+    this.baseColor,
     this.maxLines,
   });
 
   @override
   Widget build(BuildContext context) {
+    final activeColor = baseColor ?? AppTheme.textPrimary;
+
     if (query.isEmpty) {
-      return Text(text, style: TextStyle(color: baseColor, fontSize: fontSize), maxLines: maxLines, overflow: maxLines != null ? TextOverflow.ellipsis : null);
+      return Text(text, style: TextStyle(color: activeColor, fontSize: fontSize), maxLines: maxLines, overflow: maxLines != null ? TextOverflow.ellipsis : null);
     }
 
     final lower = text.toLowerCase();
@@ -247,15 +249,15 @@ class _HighlightText extends StatelessWidget {
     while (true) {
       final idx = lower.indexOf(queryLower, start);
       if (idx == -1) {
-        spans.add(TextSpan(text: text.substring(start), style: TextStyle(color: baseColor, fontSize: fontSize)));
+        spans.add(TextSpan(text: text.substring(start), style: TextStyle(color: activeColor, fontSize: fontSize)));
         break;
       }
       if (idx > start) {
-        spans.add(TextSpan(text: text.substring(start, idx), style: TextStyle(color: baseColor, fontSize: fontSize)));
+        spans.add(TextSpan(text: text.substring(start, idx), style: TextStyle(color: activeColor, fontSize: fontSize)));
       }
       spans.add(TextSpan(
         text: text.substring(idx, idx + query.length),
-        style: TextStyle(color: AppTheme.accentPurple, fontWeight: FontWeight.w700, fontSize: fontSize, backgroundColor: AppTheme.accentPurple.withValues(alpha: 0.12)),
+        style: TextStyle(color: AppTheme.accentBlue, fontWeight: FontWeight.bold, fontSize: fontSize, backgroundColor: AppTheme.accentPurple.withValues(alpha: 0.12)),
       ));
       start = idx + query.length;
     }

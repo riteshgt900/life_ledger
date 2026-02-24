@@ -2,13 +2,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/text_tokens.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/utils/app_state.dart';
 import '../../../core/components/timeline_event_card.dart';
-import '../../../core/components/custom_text_field.dart';
 import '../../../core/enums/app_enums.dart';
 import '../../../domain/entities/entities.dart';
 
@@ -83,7 +81,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.search_off_rounded, size: 48, color: AnalysisColors.textSecondary.withOpacity(0.5)),
-                        const SizedBox(height: SpacingTokens.p4),
+                        SizedBox(height: SpacingTokens.p4),
                         Text('No transactions found', style: TextTokens.textTheme.bodyMedium?.copyWith(color: AnalysisColors.textSecondary)),
                       ],
                     ),
@@ -129,7 +127,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   );
                 }),
                 
-              const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+              SliverPadding(padding: EdgeInsets.only(bottom: 100)),
             ],
           ),
         );
@@ -147,29 +145,29 @@ class _TimelineScreenState extends State<TimelineScreen> {
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: EdgeInsets.zero,
         background: Padding(
-          padding: const EdgeInsets.only(top: 50, left: 16, right: 16, bottom: 16),
+          padding: EdgeInsets.only(top: 50, left: 16, right: 16, bottom: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Ledger', style: TextTokens.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               SizedBox(
                 height: 48,
                 child: TextField(
                   controller: _searchController,
                   onChanged: (v) => setState(() => _searchQuery = v),
-                  style: const TextStyle(color: AnalysisColors.textPrimary),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(
                     hintText: 'Search transactions...',
-                    hintStyle: const TextStyle(color: AnalysisColors.textTertiary),
-                    prefixIcon: const Icon(Icons.search_rounded, color: AnalysisColors.textSecondary),
+                    hintStyle: TextStyle(color: AnalysisColors.textTertiary),
+                    prefixIcon: Icon(Icons.search_rounded, color: AnalysisColors.textSecondary),
                     filled: true,
                     fillColor: AnalysisColors.layer2,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    contentPadding: EdgeInsets.symmetric(vertical: 0),
                   ),
                 ),
               ),
@@ -177,7 +175,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ),
         ),
       ),
-      bottom: const PreferredSize(
+      bottom: PreferredSize(
         preferredSize: Size.fromHeight(0), 
         child: SizedBox(), // Space for bottom widget if needed
       ),
@@ -189,12 +187,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
     return SliverToBoxAdapter(
       child: Container(
         height: 50,
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: EdgeInsets.only(bottom: 8),
         child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16),
           scrollDirection: Axis.horizontal,
           itemCount: filters.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, _) => SizedBox(width: 8),
           itemBuilder: (context, index) {
             final filter = filters[index];
             final isSelected = _filterType == filter;
@@ -223,7 +221,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
   Widget _buildMonthHeader(DateTime date, double total) {
     return Container(
       color: AnalysisColors.layer0.withOpacity(0.95), // Glass-like background for stickiness
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       alignment: Alignment.centerLeft,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

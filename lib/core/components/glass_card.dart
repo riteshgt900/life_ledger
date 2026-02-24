@@ -41,7 +41,7 @@ class GlassCard extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -51,7 +51,7 @@ class GlassCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius ?? SpacingTokens.r5),
           child: Padding(
-            padding: padding ?? const EdgeInsets.all(SpacingTokens.p4),
+            padding: padding ?? EdgeInsets.all(SpacingTokens.p4),
             child: child,
           ),
         ),

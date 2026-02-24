@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../../main.dart'; // To access AppEntryPoint
 
@@ -16,18 +15,18 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     // Navigate away after animations conclude
-    Future.delayed(const Duration(milliseconds: 2800), () {
+    Future.delayed(Duration(milliseconds: 2800), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const AppEntryPoint(),
+            pageBuilder: (context, animation, secondaryAnimation) => AppEntryPoint(),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(
                 opacity: animation,
                 child: child,
               );
             },
-            transitionDuration: const Duration(milliseconds: 800),
+            transitionDuration: Duration(milliseconds: 800),
           ),
         );
       }
@@ -57,7 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     color: AnalysisColors.accentPurple.withValues(alpha: 0.3),
                     blurRadius: 40,
                     spreadRadius: -10,
-                    offset: const Offset(10, 10),
+                    offset: Offset(10, 10),
                   ),
                 ],
                 border: Border.all(
@@ -76,13 +75,13 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             )
             .animate()
-            .scale(begin: const Offset(0.5, 0.5), end: const Offset(1, 1), duration: 800.ms, curve: Curves.easeOutBack)
+            .scale(begin: Offset(0.5, 0.5), end: Offset(1, 1), duration: 800.ms, curve: Curves.easeOutBack)
             .fade(duration: 800.ms),
             
-            const SizedBox(height: 32),
+            SizedBox(height: 32),
             
             // App Name with Shimmer Sweep
-            const Text(
+            Text(
               "Life Ledger",
               style: TextStyle(
                 fontSize: 32,
@@ -94,12 +93,12 @@ class _SplashScreenState extends State<SplashScreen> {
             .animate()
             .slideY(begin: 0.5, end: 0, duration: 800.ms, delay: 300.ms, curve: Curves.easeOutCubic)
             .fade(duration: 800.ms, delay: 300.ms)
-            .shimmer(delay: 1100.ms, duration: 1200.ms, color: const Color(0xFF4F8EF7).withValues(alpha: 0.5)),
+            .shimmer(delay: 1100.ms, duration: 1200.ms, color: Color(0xFF4F8EF7).withValues(alpha: 0.5)),
             
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
 
             // Tagline
-            const Text(
+            Text(
               "Your Digital Autobiography",
               style: TextStyle(
                 fontSize: 14,

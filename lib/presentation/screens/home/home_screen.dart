@@ -9,7 +9,7 @@ import '../../../core/theme/spacing.dart';
 import '../../../core/utils/app_state.dart';
 import '../../../core/components/glass_card.dart';
 import '../../../core/components/timeline_event_card.dart';
-import '../../../domain/entities/entities.dart'; // Ensure Money class is available or format manually
+// Ensure Money class is available or format manually
 import '../search/search_screen.dart';
 import '../ai/ai_chat_screen.dart';
 import '../timeline/timeline_screen.dart';
@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
     return Consumer<AppState>(
       builder: (context, state, _) {
         if (state.isLoading) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: AnalysisColors.layer0,
             body: Center(child: CircularProgressIndicator(color: AnalysisColors.accentPrimary)),
           );
@@ -52,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                   onSeeAllTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const TimelineScreen()),
+                      MaterialPageRoute(builder: (_) => TimelineScreen()),
                     );
                   },
                 )
@@ -60,7 +60,7 @@ class HomeScreen extends StatelessWidget {
                     .fade(delay: 300.ms),
               ),
               _buildRecentEvents(context, state),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+              SliverPadding(padding: EdgeInsets.only(bottom: 100)),
             ],
           ),
         );
@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
       elevation: 0,
       expandedHeight: 80,
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p4),
+        titlePadding: EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p4),
         title: Row(
           children: [
             ClipRRect(
@@ -88,23 +88,45 @@ class HomeScreen extends StatelessWidget {
                 fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(width: SpacingTokens.p3),
+            SizedBox(width: SpacingTokens.p3),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Life Ledger', style: TextTokens.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Row(
+                  children: [
+                    Text('Life Ledger', style: TextTokens.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    SizedBox(width: 8),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AnalysisColors.accentTertiary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.local_fire_department_rounded, size: 14, color: AnalysisColors.accentTertiary),
+                          SizedBox(width: 2),
+                          Text(
+                            Provider.of<AppState>(context).currentStreak.toString(), 
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AnalysisColors.accentTertiary)
+                          ),
+                        ]
+                      )
+                    ),
+                  ],
+                ),
                 Text('Your Story', style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary)),
               ],
             ),
-            const Spacer(),
+            Spacer(),
             IconButton(
-              icon: const Icon(Icons.auto_awesome_rounded, color: AnalysisColors.accentPrimary),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AIChatScreen())),
+              icon: Icon(Icons.auto_awesome_rounded, color: AnalysisColors.accentPrimary),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AIChatScreen())),
             ),
             IconButton(
-              icon: const Icon(Icons.search_rounded, color: AnalysisColors.textSecondary),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+              icon: Icon(Icons.search_rounded, color: AnalysisColors.textSecondary),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen())),
             ),
           ],
         ),
@@ -117,7 +139,7 @@ class HomeScreen extends StatelessWidget {
     final isPositive = netSavings >= 0;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p2),
+      padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p2),
       child: GlassCard(
         gradient: AppTheme.cardGradient,
         borderRadius: SpacingTokens.r5,
@@ -130,12 +152,12 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   children: [
                     IconButton(
-                        icon: const Icon(Icons.chevron_left, color: AnalysisColors.textSecondary),
+                        icon: Icon(Icons.chevron_left, color: AnalysisColors.textSecondary),
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
+                        constraints: BoxConstraints(),
                         onPressed: () => state.goToPreviousMonth(),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(
                       DateFormat('MMMM yyyy').format(state.selectedDate).toUpperCase(),
                       style: TextTokens.textTheme.labelSmall?.copyWith(
@@ -143,11 +165,11 @@ class HomeScreen extends StatelessWidget {
                         letterSpacing: 1.2
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     IconButton(
-                        icon: const Icon(Icons.chevron_right, color: AnalysisColors.textSecondary),
+                        icon: Icon(Icons.chevron_right, color: AnalysisColors.textSecondary),
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
+                        constraints: BoxConstraints(),
                         onPressed: () {
                            if (state.selectedDate.isBefore(DateTime(DateTime.now().year, DateTime.now().month, 1))) {
                               state.goToNextMonth();
@@ -159,7 +181,7 @@ class HomeScreen extends StatelessWidget {
                 Icon(Icons.trending_up, color: AnalysisColors.accentSecondary, size: 16),
               ],
             ),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             Text(
               NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(netSavings),
               style: TextTokens.amountXL.copyWith(
@@ -167,7 +189,7 @@ class HomeScreen extends StatelessWidget {
                 fontSize: 40,
               ),
             ),
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
             Row(
               children: [
                 _buildHeroStat('Income', state.monthlyIncome, AnalysisColors.income, Icons.arrow_downward),
@@ -175,7 +197,7 @@ class HomeScreen extends StatelessWidget {
                   height: 30, 
                   width: 1, 
                   color: Colors.white.withOpacity(0.1),
-                  margin: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4),
+                  margin: EdgeInsets.symmetric(horizontal: SpacingTokens.p4),
                 ),
                 _buildHeroStat('Expense', state.monthlyExpense, AnalysisColors.expense, Icons.arrow_upward),
               ],
@@ -193,11 +215,11 @@ class HomeScreen extends StatelessWidget {
         Row(
           children: [
             Icon(icon, size: 12, color: color.withOpacity(0.8)),
-            const SizedBox(width: 4),
+            SizedBox(width: 4),
             Text(label, style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textSecondary)), // Changed from textTertiary
           ],
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: 2),
         Text(
           NumberFormat.compactSimpleCurrency(locale: 'en_IN').format(amount),
           style: TextTokens.amountS.copyWith(color: AnalysisColors.textPrimary), // Changed from textInverse
@@ -213,7 +235,7 @@ class HomeScreen extends StatelessWidget {
         : 0.0;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p2),
+      padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p2),
       child: Row(
         children: [
           Expanded(
@@ -228,7 +250,7 @@ class HomeScreen extends StatelessWidget {
                     backgroundColor: AnalysisColors.layer4,
                     color: AnalysisColors.accentTertiary, // Orange
                   ),
-                  const SizedBox(width: SpacingTokens.p3),
+                  SizedBox(width: SpacingTokens.p3),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -240,7 +262,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: SpacingTokens.p3),
+          SizedBox(width: SpacingTokens.p3),
           Expanded(
             child: GlassCard(
               backgroundColor: AnalysisColors.layer2,
@@ -248,14 +270,14 @@ class HomeScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AnalysisColors.accentSecondary.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.today, size: 16, color: AnalysisColors.accentSecondary),
                   ),
-                  const SizedBox(width: SpacingTokens.p3),
+                  SizedBox(width: SpacingTokens.p3),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -274,7 +296,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildSectionHeader(BuildContext context, String title, {VoidCallback? onSeeAllTap}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(SpacingTokens.p6, SpacingTokens.p4, SpacingTokens.p6, SpacingTokens.p2),
+      padding: EdgeInsets.fromLTRB(SpacingTokens.p6, SpacingTokens.p4, SpacingTokens.p6, SpacingTokens.p2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -283,7 +305,7 @@ class HomeScreen extends StatelessWidget {
             GestureDetector(
               onTap: onSeeAllTap,
               child: Padding(
-                padding: const EdgeInsets.only(left: 8.0),
+                padding: EdgeInsets.only(left: 8.0),
                 child: Text(
                   'See All', 
                   style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.accentPrimary),
@@ -301,7 +323,7 @@ class HomeScreen extends StatelessWidget {
     if (recentEvents.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: EdgeInsets.all(32),
           child: Center(
             child: Text('No recent activity', style: TextTokens.textTheme.bodyMedium?.copyWith(color: AnalysisColors.textSecondary)),
           ),

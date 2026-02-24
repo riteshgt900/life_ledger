@@ -40,16 +40,16 @@ class EventDetailScreen extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(height: 50),
+                      SizedBox(height: 50),
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: catColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Icon(catIcon, size: 32, color: catColor),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       if (fd != null)
                         Text(
                           '${isExpense ? "-" : "+"}${Money.fromRupees(fd.amount).format()}',
@@ -62,19 +62,19 @@ class EventDetailScreen extends StatelessWidget {
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.accentRed),
+                icon: Icon(Icons.delete_outline_rounded, color: AppTheme.accentRed),
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
                       backgroundColor: AppTheme.cardDark,
-                      title: const Text('Delete Event'),
-                      content: const Text('This cannot be undone.'),
+                      title: Text('Delete Event'),
+                      content: Text('This cannot be undone.'),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
+                          child: Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
                         ),
                       ],
                     ),
@@ -91,15 +91,15 @@ class EventDetailScreen extends StatelessWidget {
 
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Title
-                  Text(event.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                  const SizedBox(height: 4),
+                  Text(event.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  SizedBox(height: 4),
                   Text(event.category, style: TextStyle(fontSize: 14, color: catColor, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // Date & Time
                   _detailCard(children: [
@@ -107,7 +107,7 @@ class EventDetailScreen extends StatelessWidget {
                     _detailRow(Icons.access_time_rounded, 'Time', DateFormat('h:mm a').format(event.eventDateTime), AppTheme.accentPurple),
                     _detailRow(Icons.category_rounded, 'Type', event.eventType.label, catColor),
                   ]),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
 
                   // Financial details
                   if (fd != null) ...[
@@ -123,13 +123,13 @@ class EventDetailScreen extends StatelessWidget {
                         _detailRow(Icons.account_balance_wallet_rounded, 'Net Cost', Money.fromRupees(fd.netAmount).format(), AppTheme.accentOrange),
                       ],
                     ]),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                   ],
 
                   // Notes
                   if (event.notes != null && event.notes!.isNotEmpty) ...[
                     _detailCard(children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(bottom: 8),
                         child: Row(children: [
                           Icon(Icons.notes_rounded, size: 18, color: AppTheme.accentPurple),
@@ -137,9 +137,9 @@ class EventDetailScreen extends StatelessWidget {
                           Text('Notes', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
                         ]),
                       ),
-                      Text(event.notes!, style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary, height: 1.5)),
+                      Text(event.notes!, style: TextStyle(fontSize: 14, color: AppTheme.textPrimary, height: 1.5)),
                     ]),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                   ],
 
                   // Mood
@@ -149,18 +149,18 @@ class EventDetailScreen extends StatelessWidget {
                     ]),
 
                   // Metadata
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Text('Created: ${DateFormat('d MMM yyyy, h:mm a').format(event.createdAt)}',
-                      style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                   if (event.updatedAt != event.createdAt)
                     Text('Updated: ${DateFormat('d MMM yyyy, h:mm a').format(event.updatedAt)}',
-                        style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                        style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                 ],
               ),
             ),
           ),
 
-          const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
+          SliverPadding(padding: EdgeInsets.only(bottom: 80)),
         ],
       ),
     );
@@ -169,7 +169,7 @@ class EventDetailScreen extends StatelessWidget {
   Widget _detailCard({required List<Widget> children}) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.cardDark,
         borderRadius: BorderRadius.circular(16),
@@ -181,13 +181,13 @@ class EventDetailScreen extends StatelessWidget {
 
   Widget _detailRow(IconData icon, String label, String value, Color color) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           Icon(icon, size: 18, color: color),
-          const SizedBox(width: 10),
-          Text('$label: ', style: const TextStyle(fontSize: 13, color: AppTheme.textMuted)),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary))),
+          SizedBox(width: 10),
+          Text('$label: ', style: TextStyle(fontSize: 13, color: AppTheme.textMuted)),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary))),
         ],
       ),
     );

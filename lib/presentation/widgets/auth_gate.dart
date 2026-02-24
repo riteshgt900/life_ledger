@@ -66,7 +66,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(backgroundColor: AppTheme.primaryDark);
+      return Scaffold(backgroundColor: AppTheme.primaryDark);
     }
 
     if (_isLocked && _isEnabled) {
@@ -76,21 +76,21 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_outline_rounded, size: 80, color: AppTheme.accentPurple),
-              const SizedBox(height: 24),
-              const Text(
+              Icon(Icons.lock_outline_rounded, size: 80, color: AppTheme.accentPurple),
+              SizedBox(height: 24),
+              Text(
                 'Life Ledger Locked',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: _authenticate,
-                icon: const Icon(Icons.fingerprint),
-                label: const Text('Unlock'),
+                icon: Icon(Icons.fingerprint),
+                label: Text('Unlock'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.accentPurple,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 ),
               ),
             ],

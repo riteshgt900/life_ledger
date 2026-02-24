@@ -37,7 +37,7 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
+      duration: Duration(milliseconds: 100),
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
@@ -129,7 +129,7 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
                     BoxShadow(
                       color: AnalysisColors.accentPrimary.withOpacity(0.3),
                       blurRadius: 16,
-                      offset: const Offset(0, 4),
+                      offset: Offset(0, 4),
                     )
                   ]
                 : null,
@@ -149,7 +149,7 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
                   children: [
                     if (widget.icon != null) ...[
                       Icon(widget.icon, size: 20, color: _getTextColor()),
-                      const SizedBox(width: SpacingTokens.p2),
+                      SizedBox(width: SpacingTokens.p2),
                     ],
                     Text(
                       widget.label,

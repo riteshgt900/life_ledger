@@ -8,11 +8,8 @@ import 'core/theme/spacing.dart';
 import 'core/utils/app_state.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/timeline/timeline_screen.dart';
-import 'presentation/screens/analytics/analytics_screen.dart';
 import 'presentation/screens/settings/settings_screen.dart';
 import 'presentation/screens/add_event/add_event_screen.dart';
-import 'presentation/screens/search/search_screen.dart';
-import 'presentation/screens/trips/trip_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/widgets/auth_gate.dart';
 import 'presentation/screens/tools/tools_hub_screen.dart';
@@ -69,7 +66,7 @@ class _AppEntryPointState extends State<AppEntryPoint> {
   @override
   Widget build(BuildContext context) {
     if (_onboardingDone == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AnalysisColors.layer0,
         body: Center(child: CircularProgressIndicator(color: AnalysisColors.accentPrimary)),
       );

@@ -7,6 +7,7 @@ class SecureStorageService {
   static const _callsKey = 'gemini_api_calls';
   static const _callsDateKey = 'gemini_api_calls_date';
   static const _limitKey = 'gemini_api_limit';
+  static const _themePresetKey = 'theme_preset';
 
   // Private constructor
   SecureStorageService._();
@@ -69,5 +70,14 @@ class SecureStorageService {
   Future<int> getApiLimit() async {
     final limitStr = await _storage.read(key: _limitKey);
     return int.tryParse(limitStr ?? '1500') ?? 1500;
+  }
+
+  Future<void> saveThemePreset(String preset) async {
+    await _storage.write(key: _themePresetKey, value: preset);
+  }
+
+  Future<String> getThemePreset() async {
+    final preset = await _storage.read(key: _themePresetKey);
+    return preset ?? 'midnight';
   }
 }

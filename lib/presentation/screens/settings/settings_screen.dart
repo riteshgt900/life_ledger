@@ -8,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_state.dart';
 import '../backup/backup_screen.dart';
-import '../search/search_screen.dart';
 import 'ai_settings_screen.dart';
+import 'appearance_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -48,14 +48,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: AppTheme.primaryDark,
       body: CustomScrollView(
         slivers: [
-          const SliverAppBar(
+          SliverAppBar(
             floating: true,
             backgroundColor: AppTheme.primaryDark,
             title: Text('Settings', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
           ),
           SliverToBoxAdapter(child: _buildProfileCard(context)),
           SliverToBoxAdapter(child: _buildSection(context)),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+          SliverPadding(padding: EdgeInsets.only(bottom: 100)),
         ],
       ),
     );
@@ -65,9 +65,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final state = Provider.of<AppState>(context);
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: AppTheme.cardGradient,
           borderRadius: BorderRadius.circular(20),
@@ -82,28 +82,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 gradient: AppTheme.primaryGradient,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.person_rounded, size: 28, color: Colors.white),
+              child: Icon(Icons.person_rounded, size: 28, color: Colors.white),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ShaderMask(
                     shaderCallback: (bounds) => AppTheme.primaryGradient.createShader(bounds),
-                    child: const Text(
+                    child: Text(
                       'Life Ledger',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     '${state.totalEventCount} events recorded',
-                    style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                   ),
                   Text(
                     '${state.trips.length} trips',
-                    style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                   ),
                 ],
               ),
@@ -116,32 +116,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Security', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
           ),
           SwitchListTile(
             value: _appLockEnabled,
             onChanged: _toggleAppLock,
-            activeColor: AppTheme.accentPurple,
+            activeThumbColor: AppTheme.accentPurple,
             contentPadding: EdgeInsets.zero,
-            title: const Text('App Lock (Biometric)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-            subtitle: const Text('Require fingerprint/face to unlock', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+            title: Text('App Lock (Biometric)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
+            subtitle: Text('Require fingerprint/face to unlock', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
             secondary: Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppTheme.accentPurple.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.fingerprint_rounded, color: AppTheme.accentPurple, size: 20),
+              child: Icon(Icons.fingerprint_rounded, color: AppTheme.accentPurple, size: 20),
             ),
           ),
-          const Divider(color: AppTheme.dividerColor, height: 24),
-          const Padding(
+          Divider(color: AppTheme.dividerColor, height: 24),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('Display', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
+          ),
+          _settingsTile(
+            icon: Icons.palette_rounded,
+            iconColor: AppTheme.accentBlue,
+            title: 'Appearance',
+            subtitle: 'Change app theme & colors',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => AppearanceSettingsScreen()),
+              );
+            },
+          ),
+          Divider(color: AppTheme.dividerColor, height: 24),
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Intelligence', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
           ),
@@ -152,12 +168,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Manage Gemini API Key & Features',
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AISettingsScreen()),
+                MaterialPageRoute(builder: (_) => AISettingsScreen()),
               );
             },
           ),
 
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('Data', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
           ),
@@ -189,11 +205,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Backup & restore via Google Drive',
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const BackupScreen()),
+                MaterialPageRoute(builder: (_) => BackupScreen()),
               );
             },
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('App', style: TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
           ),
@@ -215,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     gradient: AppTheme.primaryGradient,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.auto_stories_rounded, color: Colors.white, size: 24),
+                  child: Icon(Icons.auto_stories_rounded, color: Colors.white, size: 24),
                 ),
               );
             },
@@ -240,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required VoidCallback onTap,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: EdgeInsets.only(bottom: 4),
       child: ListTile(
         leading: Container(
           width: 40,
@@ -251,12 +267,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           child: Icon(icon, size: 20, color: iconColor),
         ),
-        title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 20),
+        title: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+        trailing: Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 20),
         onTap: onTap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         tileColor: AppTheme.cardDark,
       ),
     );
@@ -293,16 +309,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.cardDark,
-        title: const Text('Import Data'),
-        content: const Text(
+        title: Text('Import Data'),
+        content: Text(
           'This will replace ALL existing data with the imported file.\n\nAre you sure?',
           style: TextStyle(color: AppTheme.textSecondary),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Import', style: TextStyle(color: AppTheme.accentRed)),
+            child: Text('Import', style: TextStyle(color: AppTheme.accentRed)),
           ),
         ],
       ),

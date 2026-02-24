@@ -13,11 +13,11 @@ class MoodSpendingChart extends StatelessWidget {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: Provider.of<AppState>(context, listen: false).getMoodSpendingStats(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+        if (!snapshot.hasData) return SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
 
         final data = snapshot.data!;
         if (data.isEmpty) {
-          return const SizedBox(
+          return SizedBox(
             height: 100,
             child: Center(child: Text('No mood data available', style: TextStyle(color: AppTheme.textMuted))),
           );
@@ -26,7 +26,7 @@ class MoodSpendingChart extends StatelessWidget {
         return AspectRatio(
           aspectRatio: 1.5,
           child: Padding(
-            padding: const EdgeInsets.only(top: 16),
+            padding: EdgeInsets.only(top: 16),
             child: BarChart(
               BarChartData(
                 alignment: BarChartAlignment.spaceAround,
@@ -39,11 +39,11 @@ class MoodSpendingChart extends StatelessWidget {
                       final item = data[groupIndex];
                       return BarTooltipItem(
                         '${_moodLabel(item['mood_score'] as int)}\n',
-                        const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                         children: [
                           TextSpan(
                             text: NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(rod.toY),
-                            style: const TextStyle(color: AppTheme.accentPurple),
+                            style: TextStyle(color: AppTheme.accentPurple),
                           ),
                         ],
                       );
@@ -56,20 +56,20 @@ class MoodSpendingChart extends StatelessWidget {
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
-                        if (value < 0 || value >= data.length) return const SizedBox.shrink();
+                        if (value < 0 || value >= data.length) return SizedBox.shrink();
                         final score = data[value.toInt()]['mood_score'] as int;
                         return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(_moodEmoji(score), style: const TextStyle(fontSize: 16)),
+                          padding: EdgeInsets.only(top: 8),
+                          child: Text(_moodEmoji(score), style: TextStyle(fontSize: 16)),
                         );
                       },
                     ),
                   ),
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
-                gridData: const FlGridData(show: false),
+                gridData: FlGridData(show: false),
                 borderData: FlBorderData(show: false),
                 barGroups: data.asMap().entries.map((e) {
                   final index = e.key;

@@ -88,7 +88,7 @@ class LifeEvent {
   }) {
     final now = DateTime.now();
     return LifeEvent(
-      id: const Uuid().v4(),
+      id: Uuid().v4(),
       eventDateTime: eventDateTime ?? now,
       title: title,
       description: description,
@@ -366,7 +366,7 @@ class Person {
   factory Person.create({required String name, String? relationship, String? phone}) {
     final now = DateTime.now();
     return Person(
-      id: const Uuid().v4(),
+      id: Uuid().v4(),
       name: name,
       relationship: relationship,
       phone: phone,
@@ -432,7 +432,7 @@ class Account {
   }) {
     final now = DateTime.now();
     return Account(
-      id: const Uuid().v4(),
+      id: Uuid().v4(),
       name: name,
       accountType: accountType,
       bankName: bankName,
@@ -626,7 +626,7 @@ class Trip {
   }) {
     final now = DateTime.now();
     return Trip(
-      id: const Uuid().v4(),
+      id: Uuid().v4(),
       name: name,
       destination: destination,
       startDate: startDate,

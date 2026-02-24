@@ -1,12 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:life_ledger/core/theme/text_tokens.dart';
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:life_ledger/core/theme/spacing.dart';
-import 'package:life_ledger/core/components/glass_card.dart';
 import 'package:life_ledger/core/services/ai_service.dart';
 import 'package:life_ledger/core/utils/app_state.dart';
 import 'package:life_ledger/core/constants/category_constants.dart';
@@ -24,9 +23,11 @@ class _AIChatScreenState extends State<AIChatScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final AIService _aiService = AIService();
+  final stt.SpeechToText _speech = stt.SpeechToText();
   
   final List<ChatMessage> _messages = [];
   bool _isTyping = false;
+  bool _isListening = false;
   XFile? _selectedImage;
 
   Future<void> _pickImage() async {
@@ -63,6 +64,11 @@ class _AIChatScreenState extends State<AIChatScreen> {
   Future<void> _handleSubmitted(String text) async {
     if (text.trim().isEmpty) return;
     
+    if (_isListening) {
+      setState(() => _isListening = false);
+      _speech.stop();
+    }
+
     _controller.clear();
     setState(() {
       _messages.add(ChatMessage(text: text, isUser: true));
@@ -116,12 +122,42 @@ class _AIChatScreenState extends State<AIChatScreen> {
     }
   }
 
+  void _listen() async {
+    if (!_isListening) {
+      bool available = await _speech.initialize(
+        onStatus: (val) {
+          if (val == 'done' || val == 'notListening') {
+            if (mounted) setState(() => _isListening = false);
+          }
+        },
+        onError: (val) {
+          if (mounted) setState(() => _isListening = false);
+        },
+      );
+      if (available) {
+        setState(() => _isListening = true);
+        _speech.listen(
+          onResult: (val) {
+             if (mounted) {
+               setState(() {
+                 _controller.text = val.recognizedWords;
+               });
+             }
+          },
+        );
+      }
+    } else {
+      setState(() => _isListening = false);
+      _speech.stop();
+    }
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
+          duration: Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
       }
@@ -137,7 +173,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
         elevation: 0,
         title: Text('AI Assistant', style: TextTokens.textTheme.headlineMedium),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AnalysisColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AnalysisColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -146,12 +182,12 @@ class _AIChatScreenState extends State<AIChatScreen> {
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(SpacingTokens.p4),
+              padding: EdgeInsets.all(SpacingTokens.p4),
               itemCount: _messages.length,
               itemBuilder: (context, index) {
                 final msg = _messages[index];
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingTokens.p4),
+                  padding: EdgeInsets.only(bottom: SpacingTokens.p4),
                   child: _buildMessageBubble(msg),
                 );
               },
@@ -159,7 +195,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
           ),
           if (_isTyping)
             Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 8),
+              padding: EdgeInsets.only(left: 16, bottom: 8),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text('AI is thinking...', style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary)),
@@ -191,7 +227,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
            Align(
             alignment: Alignment.centerLeft,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AnalysisColors.layer2,
                 borderRadius: BorderRadius.circular(16),
@@ -200,16 +236,16 @@ class _AIChatScreenState extends State<AIChatScreen> {
               child: Text(msg.text, style: TextTokens.textTheme.bodyMedium),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           
           if (parsed.events.isEmpty)
             Padding(
-               padding: const EdgeInsets.only(left: 4),
+               padding: EdgeInsets.only(left: 4),
                child: Text("I couldn't identify any clear transactions.", style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.expense)),
             )
           else
             ...parsed.events.map((event) => Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
+              padding: EdgeInsets.only(bottom: 8.0),
               child: ProposedEventCard(
                 event: event,
                 onSaved: () {
@@ -226,11 +262,11 @@ class _AIChatScreenState extends State<AIChatScreen> {
             
           if (parsed.insight != null && parsed.insight!.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: EdgeInsets.all(8.0),
               child: Row(
                 children: [
-                   const Icon(Icons.lightbulb_outline, size: 16, color: AnalysisColors.accentTertiary),
-                   const SizedBox(width: 8),
+                   Icon(Icons.lightbulb_outline, size: 16, color: AnalysisColors.accentTertiary),
+                   SizedBox(width: 8),
                    Expanded(
                      child: Text(parsed.insight!, style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.accentTertiary)),
                    ),
@@ -245,10 +281,10 @@ class _AIChatScreenState extends State<AIChatScreen> {
           alignment: Alignment.centerLeft,
           child: Container(
             constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AnalysisColors.layer2,
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(16),
                 topRight: Radius.circular(16),
                 bottomLeft: Radius.zero,
@@ -265,14 +301,14 @@ class _AIChatScreenState extends State<AIChatScreen> {
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isUser ? AnalysisColors.accentPrimary.withOpacity(0.2) : AnalysisColors.layer2,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: isUser ? const Radius.circular(16) : Radius.zero,
-            bottomRight: isUser ? Radius.zero : const Radius.circular(16),
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+            bottomLeft: isUser ? Radius.circular(16) : Radius.zero,
+            bottomRight: isUser ? Radius.zero : Radius.circular(16),
           ),
           border: Border.all(
             color: msg.isError 
@@ -292,8 +328,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
         color: AnalysisColors.layer1,
         border: Border(top: BorderSide(color: AnalysisColors.borderDefault)),
       ),
@@ -301,7 +337,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
         children: [
           if (_selectedImage != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
+              padding: EdgeInsets.only(bottom: 8.0),
               child: Row(
                 children: [
                   Stack(
@@ -314,8 +350,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
                       GestureDetector(
                         onTap: () => setState(() => _selectedImage = null),
                         child: Container(
-                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                          child: const Icon(Icons.close, size: 16, color: Colors.white),
+                          decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          child: Icon(Icons.close, size: 16, color: Colors.white),
                         ),
                       )
                     ],
@@ -326,39 +362,49 @@ class _AIChatScreenState extends State<AIChatScreen> {
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.add_photo_alternate_rounded, color: AnalysisColors.textSecondary),
+                icon: Icon(Icons.add_photo_alternate_rounded, color: AnalysisColors.textSecondary),
                 onPressed: _pickImage,
               ),
               Expanded(
                 child: TextField(
                   controller: _controller,
-                  style: const TextStyle(color: AnalysisColors.textPrimary),
+                  onChanged: (val) => setState((){}),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   minLines: 1,
                   maxLines: 5,
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,
                   decoration: InputDecoration(
-                    hintText: 'Type a transaction or ask advice...',
+                    hintText: _isListening ? 'Listening...' : 'Type a transaction or ask advice...',
                     filled: true,
                     fillColor: AnalysisColors.layer2,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   ),
                   onSubmitted: _handleSubmitted,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AnalysisColors.accentPrimary,
+                  color: _isListening ? AnalysisColors.expense : AnalysisColors.accentPrimary,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.send_rounded, color: AnalysisColors.textInverse),
-                  onPressed: () => _handleSubmitted(_controller.text),
+                  icon: Icon(
+                    _controller.text.trim().isEmpty ? (_isListening ? Icons.mic : Icons.mic_none) : Icons.send_rounded, 
+                    color: AnalysisColors.textInverse
+                  ),
+                  onPressed: () {
+                    if (_controller.text.trim().isEmpty) {
+                      _listen();
+                    } else {
+                      _handleSubmitted(_controller.text);
+                    }
+                  }
                 ),
               ),
             ],

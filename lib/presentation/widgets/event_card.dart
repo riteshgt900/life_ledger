@@ -33,29 +33,29 @@ class EventCard extends StatelessWidget {
       direction: onDismissed != null ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: EdgeInsets.only(right: 20),
+        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
           color: AppTheme.accentRed.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Icon(Icons.delete_rounded, color: AppTheme.accentRed),
+        child: Icon(Icons.delete_rounded, color: AppTheme.accentRed),
       ),
       confirmDismiss: (_) async {
         return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: AppTheme.cardDark,
-            title: const Text('Delete Event'),
-            content: const Text('Are you sure you want to delete this event?'),
+            title: Text('Delete Event'),
+            content: Text('Are you sure you want to delete this event?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
+                child: Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
               ),
             ],
           ),
@@ -65,8 +65,8 @@ class EventCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          padding: const EdgeInsets.all(14),
+          margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppTheme.cardDark,
             borderRadius: BorderRadius.circular(16),
@@ -84,7 +84,7 @@ class EventCard extends StatelessWidget {
                 ),
                 child: Icon(catIcon, size: 20, color: catColor),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
 
               // Title & category
               Expanded(
@@ -93,7 +93,7 @@ class EventCard extends StatelessWidget {
                   children: [
                     Text(
                       event.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
@@ -101,7 +101,7 @@ class EventCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Row(
                       children: [
                         Flexible(
@@ -113,34 +113,34 @@ class EventCard extends StatelessWidget {
                           ),
                         ),
                         if (fd?.isReimbursed == true) ...[
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                             decoration: BoxDecoration(
                               color: AppTheme.accentGreen.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               'REIMBURSED',
                               style: TextStyle(fontSize: 8, color: AppTheme.accentGreen, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
                         if (fd?.paymentPlatform != null) ...[
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           Text(
                             fd!.paymentPlatform!,
-                            style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                            style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
                           ),
                         ],
                       ],
                     ),
                     if (event.notes != null && event.notes!.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: EdgeInsets.only(top: 3),
                         child: Text(
                           event.notes!,
-                          style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                          style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -151,7 +151,7 @@ class EventCard extends StatelessWidget {
 
               // Amount
               if (fd != null) ...[
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -166,11 +166,11 @@ class EventCard extends StatelessWidget {
                     if (fd.isReimbursed && fd.reimbursedAmount > 0)
                       Text(
                         'Net: ${Money.fromRupees(fd.netAmount).format()}',
-                        style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                        style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
                       ),
                     Text(
                       DateFormat('h:mm a').format(event.eventDateTime),
-                      style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
                     ),
                   ],
                 ),
@@ -178,7 +178,7 @@ class EventCard extends StatelessWidget {
                 // Non-financial event time
                 Text(
                   DateFormat('h:mm a').format(event.eventDateTime),
-                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                 ),
               ],
             ],

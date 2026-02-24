@@ -29,11 +29,11 @@ class CustomNumpad extends StatelessWidget {
         return Column(
           children: [
             _buildRow(['1', '2', '3'], keyWidth, keyHeight),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             _buildRow(['4', '5', '6'], keyWidth, keyHeight),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             _buildRow(['7', '8', '9'], keyWidth, keyHeight),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -100,7 +100,7 @@ class _NumpadKeyState extends State<_NumpadKey> with SingleTickerProviderStateMi
   void initState() {
     super.initState();
     _controller = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 60));
+        vsync: this, duration: Duration(milliseconds: 60));
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.92).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );

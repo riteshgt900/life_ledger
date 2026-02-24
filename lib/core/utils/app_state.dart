@@ -3,9 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/entities.dart';
 import '../../core/enums/app_enums.dart';
 import '../../infrastructure/database/app_database.dart';
+import '../theme/color_tokens.dart';
+import '../services/secure_storage_service.dart';
 
 class AppState extends ChangeNotifier {
   final AppDatabase _db = AppDatabase();
@@ -34,6 +37,9 @@ class AppState extends ChangeNotifier {
   int _totalEventCount = 0;
   bool _isLoading = false;
   List<AIModel> _aiModels = [];
+  String _currentThemePreset = 'midnight';
+  int _currentStreak = 0;
+  int _bestStreak = 0;
 
   // Getters
   DateTime get selectedDate => _selectedDate;
@@ -61,6 +67,9 @@ class AppState extends ChangeNotifier {
   int get totalEventCount => _totalEventCount;
   bool get isLoading => _isLoading;
   List<AIModel> get aiModels => _aiModels;
+  String get currentThemePreset => _currentThemePreset;
+  int get currentStreak => _currentStreak;
+  int get bestStreak => _bestStreak;
 
   String get deviceId => 'device_${Platform.operatingSystem}';
 
@@ -72,6 +81,11 @@ class AppState extends ChangeNotifier {
   Future<void> initialize() async {
     _isLoading = true;
     notifyListeners();
+
+    _currentThemePreset = await SecureStorageService.instance.getThemePreset();
+    AnalysisColors.applyPreset(_currentThemePreset);
+
+    await _updateStreaks();
 
     await _loadDayData();
     await _loadMonthData();
@@ -125,6 +139,52 @@ class AppState extends ChangeNotifier {
   void setTabIndex(int index) {
     _currentTabIndex = index;
     notifyListeners();
+  }
+
+  /// Change Global Theme
+  Future<void> setThemePreset(String preset) async {
+    _currentThemePreset = preset;
+    AnalysisColors.applyPreset(preset);
+    await SecureStorageService.instance.saveThemePreset(preset);
+    notifyListeners();
+  }
+
+  // ========================
+  // GAMIFICATION (STREAKS)
+  // ========================
+
+  Future<void> _updateStreaks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    
+    final lastLoginStr = prefs.getString('last_login_date');
+    _currentStreak = prefs.getInt('current_streak') ?? 0;
+    _bestStreak = prefs.getInt('best_streak') ?? 0;
+
+    if (lastLoginStr != null) {
+      final lastLogin = DateTime.parse(lastLoginStr);
+      final difference = today.difference(DateTime(lastLogin.year, lastLogin.month, lastLogin.day)).inDays;
+
+      if (difference == 1) {
+        // Logged in yesterday
+        _currentStreak++;
+      } else if (difference > 1) {
+        // Missed a day
+        _currentStreak = 1;
+      }
+    } else {
+      // First login!
+      _currentStreak = 1;
+    }
+
+    if (_currentStreak > _bestStreak) {
+      _bestStreak = _currentStreak;
+      await prefs.setInt('best_streak', _bestStreak);
+    }
+    
+    await prefs.setInt('current_streak', _currentStreak);
+    await prefs.setString('last_login_date', today.toIso8601String());
   }
 
   // ========================
@@ -655,7 +715,7 @@ class AppState extends ChangeNotifier {
     final recent = await _db.searchEvents(''); 
     buffer.writeln("\nRecent Transactions (Last 20):");
     for (var e in recent.take(20)) {
-       buffer.writeln("- ${e.eventDateTime?.toIso8601String().split('T')[0]}: ${e.title} (${e.category}) - ${e.financialDetail?.amount}");
+       buffer.writeln("- ${e.eventDateTime.toIso8601String().split('T')[0]}: ${e.title} (${e.category}) - ${e.financialDetail?.amount}");
     }
 
     return buffer.toString();

@@ -1,6 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/text_tokens.dart';
 import '../../../core/theme/spacing.dart';
@@ -42,64 +41,64 @@ class ToolsHubScreen extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.all(SpacingTokens.p4),
+            padding: EdgeInsets.all(SpacingTokens.p4),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 _buildSectionTitle('Wealth Management'),
-                const SizedBox(height: SpacingTokens.p3),
+                SizedBox(height: SpacingTokens.p3),
                 _buildGrid(context, [
                   _ToolItem(
                     title: 'Budgets',
                     icon: Icons.pie_chart_rounded,
                     color: AnalysisColors.accentPurple,
-                    onTap: () => _nav(context, const BudgetScreen()),
+                    onTap: () => _nav(context, BudgetScreen()),
                   ),
                   _ToolItem(
                     title: 'Debts',
                     icon: Icons.handshake_rounded,
                     color: AnalysisColors.expense,
-                    onTap: () => _nav(context, const DebtScreen()),
+                    onTap: () => _nav(context, DebtScreen()),
                   ),
                   _ToolItem(
                     title: 'Savings',
                     icon: Icons.savings_rounded,
                     color: AnalysisColors.income,
-                    onTap: () => _nav(context, const SavingsGoalScreen()),
+                    onTap: () => _nav(context, SavingsGoalScreen()),
                   ),
                   _ToolItem(
                     title: 'Bills',
                     icon: Icons.receipt_long_rounded,
                     color: AnalysisColors.accentTertiary,
-                    onTap: () => _nav(context, const BillReminderScreen()),
+                    onTap: () => _nav(context, BillReminderScreen()),
                   ),
                 ]),
-                const SizedBox(height: SpacingTokens.p6),
+                SizedBox(height: SpacingTokens.p6),
                 _buildSectionTitle('Life & Context'),
-                const SizedBox(height: SpacingTokens.p3),
+                SizedBox(height: SpacingTokens.p3),
                 _buildGrid(context, [
                   _ToolItem(
                     title: 'Trip Mode',
                     icon: Icons.flight_takeoff_rounded,
                     color: AnalysisColors.accentSecondary,
-                    onTap: () => _nav(context, const TripScreen()),
+                    onTap: () => _nav(context, TripScreen()),
                   ),
                   _ToolItem(
                     title: 'Analytics',
                     icon: Icons.bar_chart_rounded,
                     color: Colors.pinkAccent,
-                    onTap: () => _nav(context, const AnalyticsScreen()),
+                    onTap: () => _nav(context, AnalyticsScreen()),
                   ),
                   _ToolItem(
                     title: 'Search',
                     icon: Icons.manage_search_rounded,
                     color: AnalysisColors.accentPrimary,
-                    onTap: () => _nav(context, const SearchScreen()),
+                    onTap: () => _nav(context, SearchScreen()),
                   ),
                 ]),
               ]),
             ),
           ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+          SliverPadding(padding: EdgeInsets.only(bottom: 100)),
         ],
       ),
     );
@@ -118,8 +117,8 @@ class ToolsHubScreen extends StatelessWidget {
   Widget _buildGrid(BuildContext context, List<_ToolItem> items) {
     return GridView.builder(
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      physics: NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         childAspectRatio: 1.4,
         crossAxisSpacing: SpacingTokens.p3,
@@ -146,7 +145,7 @@ class ToolsHubScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: item.color.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(SpacingTokens.r3),
@@ -172,7 +171,7 @@ class ToolsHubScreen extends StatelessWidget {
         )
         .animate()
         .fade(duration: 400.ms, delay: (index * 50).ms)
-        .scale(begin: const Offset(0.9, 0.9), end: const Offset(1, 1), curve: Curves.easeOut);
+        .scale(begin: Offset(0.9, 0.9), end: Offset(1, 1), curve: Curves.easeOut);
       },
     );
   }

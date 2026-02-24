@@ -1,7 +1,6 @@
 import 'package:haptic_feedback/haptic_feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../theme/app_theme.dart';
 import '../theme/color_tokens.dart';
 import '../theme/text_tokens.dart';
 import '../theme/spacing.dart';
@@ -37,12 +36,12 @@ class TimelineEventCard extends StatelessWidget {
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        padding: EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           color: AnalysisColors.expense.withOpacity(0.2),
           borderRadius: BorderRadius.circular(SpacingTokens.r4),
         ),
-        child: const Icon(Icons.delete_outline, color: AnalysisColors.expense),
+        child: Icon(Icons.delete_outline, color: AnalysisColors.expense),
       ),
       confirmDismiss: (direction) async {
         await Haptics.vibrate(HapticsType.medium);
@@ -59,8 +58,8 @@ class TimelineEventCard extends StatelessWidget {
           }
         },
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: SpacingTokens.p2, horizontal: SpacingTokens.p4),
-          padding: const EdgeInsets.all(SpacingTokens.p3),
+          margin: EdgeInsets.symmetric(vertical: SpacingTokens.p2, horizontal: SpacingTokens.p4),
+          padding: EdgeInsets.all(SpacingTokens.p3),
           decoration: BoxDecoration(
             color: AnalysisColors.layer2,
             borderRadius: BorderRadius.circular(SpacingTokens.r4),
@@ -78,7 +77,7 @@ class TimelineEventCard extends StatelessWidget {
                 ),
                 child: Icon(catIcon, size: 20, color: catColor),
               ),
-              const SizedBox(width: SpacingTokens.p3),
+              SizedBox(width: SpacingTokens.p3),
               
               // Content
               Expanded(
@@ -93,7 +92,7 @@ class TimelineEventCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       event.category.split('>').last.trim(),
                       style: TextTokens.textTheme.labelSmall?.copyWith(
@@ -123,7 +122,7 @@ class TimelineEventCard extends StatelessWidget {
                        style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textSecondary),
                     ),
                   
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     DateFormat('h:mm a').format(event.eventDateTime),
                     style: TextTokens.textTheme.labelSmall?.copyWith(

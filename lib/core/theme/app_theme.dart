@@ -8,52 +8,52 @@ class AppTheme {
   // ===========================================================================
   // COMPATIBILITY LAYER (Aliasing old names to new tokens)
   // ===========================================================================
-  static const Color primaryDark   = AnalysisColors.layer0; 
-  static const Color surfaceDark   = AnalysisColors.layer1;
-  static const Color cardDark      = AnalysisColors.layer2;
+  static Color primaryDark   = AnalysisColors.layer0; 
+  static Color surfaceDark   = AnalysisColors.layer1;
+  static Color cardDark      = AnalysisColors.layer2;
   
-  static const Color accentBlue    = AnalysisColors.accentPrimary;
-  static const Color accentPurple  = AnalysisColors.accentPrimary; // Mapping to primary brand
-  static const Color accentGreen   = AnalysisColors.accentSecondary;
-  static const Color accentRed     = AnalysisColors.expense;
-  static const Color accentOrange  = AnalysisColors.accentTertiary;
-  static const Color accentPink    = AnalysisColors.catTravel;
+  static Color accentBlue    = AnalysisColors.accentPrimary;
+  static Color accentPurple  = AnalysisColors.accentPrimary; // Mapping to primary brand
+  static Color accentGreen   = AnalysisColors.accentSecondary;
+  static Color accentRed     = AnalysisColors.expense;
+  static Color accentOrange  = AnalysisColors.accentTertiary;
+  static Color accentPink    = AnalysisColors.catTravel;
   
-  static const Color textPrimary   = AnalysisColors.textPrimary;
-  static const Color textSecondary = AnalysisColors.textSecondary;
-  static const Color textMuted     = AnalysisColors.textTertiary;
+  static Color textPrimary   = AnalysisColors.textPrimary;
+  static Color textSecondary = AnalysisColors.textSecondary;
+  static Color textMuted     = AnalysisColors.textTertiary;
   
-  static const Color dividerColor  = AnalysisColors.divider;
-  static const Color glassBorder   = AnalysisColors.borderDefault;
+  static Color dividerColor  = AnalysisColors.divider;
+  static Color glassBorder   = AnalysisColors.borderDefault;
 
   // ===========================================================================
   // GRADIENTS (Updated to new palette)
   // ===========================================================================
-  static const LinearGradient primaryGradient = LinearGradient(
+  static LinearGradient primaryGradient = LinearGradient(
     colors: [AnalysisColors.accentPrimary, AnalysisColors.accentPrimaryBright],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static const LinearGradient surfaceGradient = LinearGradient(
+  static LinearGradient surfaceGradient = LinearGradient(
     colors: [AnalysisColors.layer1, AnalysisColors.layer0],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  static const LinearGradient cardGradient = LinearGradient(
+  static LinearGradient cardGradient = LinearGradient(
     colors: [AnalysisColors.layer2, AnalysisColors.layer3],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static const LinearGradient incomeGradient = LinearGradient(
+  static LinearGradient incomeGradient = LinearGradient(
     colors: [AnalysisColors.income, AnalysisColors.accentSecondaryDim],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static const LinearGradient expenseGradient = LinearGradient(
+  static LinearGradient expenseGradient = LinearGradient(
     colors: [AnalysisColors.expense, AnalysisColors.expenseDim],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -69,7 +69,7 @@ class AppTheme {
       scaffoldBackgroundColor: AnalysisColors.layer0,
       
       // Color Scheme
-      colorScheme: const ColorScheme.dark(
+      colorScheme: ColorScheme.dark(
         primary: AnalysisColors.accentPrimary,
         secondary: AnalysisColors.accentSecondary,
         tertiary: AnalysisColors.accentTertiary,
@@ -79,7 +79,6 @@ class AppTheme {
         onPrimary: AnalysisColors.textInverse,
         onSecondary: AnalysisColors.textInverse,
         onSurface: AnalysisColors.textPrimary,
-        background: AnalysisColors.layer0,
       ),
 
       // Typography
@@ -92,7 +91,7 @@ class AppTheme {
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         titleTextStyle: TextTokens.textTheme.headlineMedium,
-        iconTheme: const IconThemeData(color: AnalysisColors.textPrimary),
+        iconTheme: IconThemeData(color: AnalysisColors.textPrimary),
       ),
 
       // Card
@@ -103,12 +102,12 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SpacingTokens.r5),
-          side: const BorderSide(color: AnalysisColors.borderDefault, width: 1),
+          side: BorderSide(color: AnalysisColors.borderDefault, width: 1),
         ),
       ),
 
       // Floating Action Button
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AnalysisColors.accentPrimary,
         foregroundColor: AnalysisColors.textInverse,
         elevation: 0, // We will handle shadow manually
@@ -127,19 +126,19 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(SpacingTokens.r3),
-          borderSide: const BorderSide(color: AnalysisColors.borderDefault),
+          borderSide: BorderSide(color: AnalysisColors.borderDefault),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(SpacingTokens.r3),
-          borderSide: const BorderSide(color: AnalysisColors.borderDefault),
+          borderSide: BorderSide(color: AnalysisColors.borderDefault),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(SpacingTokens.r3),
-          borderSide: const BorderSide(color: AnalysisColors.borderFocus, width: 1.5),
+          borderSide: BorderSide(color: AnalysisColors.borderFocus, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(SpacingTokens.r3),
-          borderSide: const BorderSide(color: AnalysisColors.expenseDim),
+          borderSide: BorderSide(color: AnalysisColors.expenseDim),
         ),
         hintStyle: TextTokens.textTheme.bodyMedium?.copyWith(
           color: AnalysisColors.textTertiary,
@@ -150,7 +149,7 @@ class AppTheme {
       ),
 
       // Bottom Navigation
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AnalysisColors.layer1,
         selectedItemColor: AnalysisColors.accentPrimary,
         unselectedItemColor: AnalysisColors.textDisabled,
@@ -161,7 +160,7 @@ class AppTheme {
       ),
       
       // Divider
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AnalysisColors.divider,
         thickness: 1,
         space: 1,

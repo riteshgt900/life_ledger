@@ -47,6 +47,12 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Requires access to the camera to scan and parse your receipts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Requires access to the microphone to allow voice tracking of your expenses.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Requires speech recognition to transcribe your voice expenses into text.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

@@ -36,7 +36,7 @@ class CustomTextField extends StatelessWidget {
             color: AnalysisColors.textSecondary,
           ),
         ),
-        const SizedBox(height: SpacingTokens.p2),
+        SizedBox(height: SpacingTokens.p2),
         TextField(
           controller: controller,
           keyboardType: keyboardType,

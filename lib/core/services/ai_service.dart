@@ -177,7 +177,7 @@ class AIService {
     RULES FOR 'events' (STRUCTURED DATA ACTIONS):
     - Output strictly valid JSON. Return an object with an "events" array and an "insight" string.
     - Each event must have:
-       - type: "income", "expense", "budget", "savings_goal", "debt", or "trip"
+       - type: "income", "expense", "budget", "savings_goal", "debt", "trip", or "subscription"
        - amount: number (0 if not applicable)
        - title: string (For budgets: Category Name. For savings/trips: Name. For debts: Person Name. For income/expense: item summary)
        - description: string (optional notes)
@@ -190,6 +190,7 @@ class AIService {
     - If user says "Goal to save 100k for car", return type "savings_goal", amount 100000, title "Car".
     - If user says "Lent 500 to John", return type "debt", amount 500, title "John".
     - If user says "Trip to Paris start tomorrow", return type "trip", title "Paris Trip", category "Paris".
+    - If user says "Netflix is 15/mo starting today", return type "subscription", amount 15, title "Netflix".
     - For squished text (e.g., "Jan 21213 Namakeen"), smartly extract "Jan 21" (date), "213" (amount), "Namakeen" (title).
     - Inherit dates for multiple items. Use CONTEXT DATE if none is mentioned.
     

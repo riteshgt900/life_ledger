@@ -60,7 +60,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Form(
           key: _formKey,
           child: Column(
@@ -73,14 +73,14 @@ class _AddTripScreenState extends State<AddTripScreen> {
                 icon: Icons.flight,
                 validator: (v) => v == null || v.isEmpty ? 'Please enter a name' : null,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _buildTextField(
                 controller: _destinationController,
                 label: 'Destination',
                 hint: 'City, Country',
                 icon: Icons.location_on_outlined,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _buildTextField(
                 controller: _budgetController,
                 label: 'Budget (Optional)',
@@ -88,9 +88,9 @@ class _AddTripScreenState extends State<AddTripScreen> {
                 icon: Icons.account_balance_wallet_outlined,
                 keyboardType: TextInputType.number,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _buildDateRangePicker(),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _buildTextField(
                 controller: _notesController,
                 label: 'Notes',
@@ -98,17 +98,17 @@ class _AddTripScreenState extends State<AddTripScreen> {
                 icon: Icons.notes,
                 maxLines: 3,
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _isSaving ? null : _saveTrip,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: AppTheme.accentPurple,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: _isSaving
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Save Trip', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                    ? CircularProgressIndicator(color: Colors.white)
+                    : Text('Save Trip', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ],
           ),
@@ -129,11 +129,11 @@ class _AddTripScreenState extends State<AddTripScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.textMuted, fontSize: 13, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 8),
+        Text(label, style: TextStyle(color: AppTheme.textMuted, fontSize: 13, fontWeight: FontWeight.w500)),
+        SizedBox(height: 8),
         TextFormField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: Colors.white),
           keyboardType: keyboardType,
           maxLines: maxLines,
           validator: validator,
@@ -145,7 +145,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
             fillColor: AppTheme.cardDark,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: borderSide(AppTheme.dividerColor)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.accentPurple)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppTheme.accentPurple)),
           ),
         ),
       ],
@@ -167,7 +167,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
           builder: (context, child) {
             return Theme(
               data: Theme.of(context).copyWith(
-                colorScheme: const ColorScheme.dark(
+                colorScheme: ColorScheme.dark(
                   primary: AppTheme.accentPurple,
                   onPrimary: Colors.white,
                   surface: AppTheme.cardDark,
@@ -186,7 +186,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
         }
       },
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppTheme.cardDark,
           borderRadius: BorderRadius.circular(12),
@@ -194,24 +194,24 @@ class _AddTripScreenState extends State<AddTripScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_today, color: AppTheme.accentPurple),
-            const SizedBox(width: 12),
+            Icon(Icons.calendar_today, color: AppTheme.accentPurple),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Date Range', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
-                  const SizedBox(height: 4),
+                  Text('Date Range', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+                  SizedBox(height: 4),
                   Text(
                     _startDate == null 
                         ? 'Select Dates' 
                         : '${DateFormat.MMMd().format(_startDate!)} - ${DateFormat.MMMd().format(_endDate ?? _startDate!)}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppTheme.textMuted, size: 14),
+            Icon(Icons.arrow_forward_ios, color: AppTheme.textMuted, size: 14),
           ],
         ),
       ),

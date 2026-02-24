@@ -1,11 +1,7 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import '../../../core/theme/app_theme.dart'; // This now uses V3 tokens
 import '../../../core/theme/color_tokens.dart'; // Direct token access
 import '../../../core/theme/text_tokens.dart';
@@ -14,7 +10,6 @@ import '../../../core/utils/app_state.dart';
 import '../../../core/constants/category_constants.dart';
 import '../../../core/components/premium_button.dart';
 import '../../../core/components/custom_numpad.dart';
-import '../../../core/components/glass_card.dart';
 
 class AddEventScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -54,7 +49,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     // Animation setup related to transition entry
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: Duration(milliseconds: 400),
     );
     _fadeAnimation = CurvedAnimation(parent: _animationController, curve: Curves.easeOut);
     _animationController.forward();
@@ -110,22 +105,22 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             // 2. Toggle (Income / Expense)
             _buildToggle(),
             
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
 
             // 3. Amount Display
             _buildAmountDisplay(),
             
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
 
             // 4. Smart Chips (Suggestions)
             _buildSmartChips(),
             
-            const Spacer(),
+            Spacer(),
 
             // 5. Quick Details Row
             _buildQuickDetails(),
 
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
             
             // 6. Numpad or Category Grid? 
             // The prompt says "Category Grid (visible if category not yet selected)" and "Custom Numpad"
@@ -142,7 +137,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             Expanded(
               flex: 5,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p4),
+                padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p4),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -151,14 +146,14 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
                       onBackspace: _onBackspace,
                       onClear: _onClear,
                     ),
-                    const SizedBox(height: SpacingTokens.p4),
+                    SizedBox(height: SpacingTokens.p4),
                     PremiumButton(
                       label: _isExpense ? 'Save Expense' : 'Save Income',
                       variant: ButtonVariant.primary, // We'll override color
                       onTap: _validateAndSave,
                       isLoading: _isSaving,
                     ),
-                    const SizedBox(height: SpacingTokens.p2),
+                    SizedBox(height: SpacingTokens.p2),
                   ],
                 ),
               ),
@@ -171,12 +166,12 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.all(SpacingTokens.p4),
+      padding: EdgeInsets.all(SpacingTokens.p4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: AnalysisColors.textSecondary),
+            icon: Icon(Icons.close, color: AnalysisColors.textSecondary),
             onPressed: () => Navigator.pop(context),
           ),
           Container(
@@ -187,7 +182,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
               borderRadius: BorderRadius.circular(2)
             ),
           ),
-          const SizedBox(width: 48), // Balance spacing
+          SizedBox(width: 48), // Balance spacing
         ],
       ),
     );
@@ -195,7 +190,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
 
   Widget _buildToggle() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
+      margin: EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
       height: 44,
       decoration: BoxDecoration(
         color: AnalysisColors.layer3,
@@ -204,12 +199,12 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
       child: Stack(
         children: [
           AnimatedAlign(
-            duration: const Duration(milliseconds: 200),
+            duration: Duration(milliseconds: 200),
             curve: Curves.easeOut,
             alignment: _isExpense ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
               width: MediaQuery.of(context).size.width * 0.5 - SpacingTokens.p6,
-              margin: const EdgeInsets.all(2),
+              margin: EdgeInsets.all(2),
               decoration: BoxDecoration(
                 color: _activeColor.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(SpacingTokens.r3),
@@ -255,7 +250,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 8, right: 4),
+              padding: EdgeInsets.only(top: 8, right: 4),
               child: Text(
                 '₹',
                 style: TextTokens.textTheme.displaySmall?.copyWith(
@@ -265,7 +260,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
               ),
             ),
             AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 200),
               style: TextTokens.amountXL.copyWith(
                 color: _activeColor,
                 fontSize: 56,
@@ -288,10 +283,10 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     return SizedBox(
       height: 36,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
+        padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
         scrollDirection: Axis.horizontal,
         itemCount: suggestions.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(width: SpacingTokens.p2),
+        separatorBuilder: (_, _) => SizedBox(width: SpacingTokens.p2),
         itemBuilder: (context, index) {
           if (index == 0) {
             return Center(
@@ -312,7 +307,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
               HapticFeedback.lightImpact();
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 border: Border.all(color: AnalysisColors.borderDefault),
                 borderRadius: BorderRadius.circular(SpacingTokens.rFull),
@@ -321,9 +316,9 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
               child: Row(
                 children: [
                   Text(item['icon']!),
-                  const SizedBox(width: 4),
+                  SizedBox(width: 4),
                   Text(item['label']!, style: TextTokens.textTheme.bodyMedium),
-                  const SizedBox(width: 4),
+                  SizedBox(width: 4),
                   Text('₹${item['amount']}', style: TextTokens.amountS.copyWith(color: AnalysisColors.textSecondary)),
                 ],
               ),
@@ -339,7 +334,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
       height: 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
+        padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p6),
         children: [
           // Category Pill
           _buildDetailPill(
@@ -348,7 +343,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             isActive: _selectedCategory.isNotEmpty,
             onTap: _showCategorySheet,
           ),
-          const SizedBox(width: SpacingTokens.p2),
+          SizedBox(width: SpacingTokens.p2),
           
           // Date Pill
           _buildDetailPill(
@@ -357,7 +352,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             isActive: true,
             onTap: _showDateSheet,
           ),
-          const SizedBox(width: SpacingTokens.p2),
+          SizedBox(width: SpacingTokens.p2),
 
           // Note Pill
           _buildDetailPill(
@@ -366,7 +361,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
             isActive: _note.isNotEmpty,
             onTap: _showNoteSheet,
           ),
-          const SizedBox(width: SpacingTokens.p2),
+          SizedBox(width: SpacingTokens.p2),
 
           // Trip Pill
           _buildDetailPill(
@@ -389,7 +384,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? _activeColor.withOpacity(0.15) : AnalysisColors.layer3,
           borderRadius: BorderRadius.circular(SpacingTokens.rFull),
@@ -398,7 +393,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
         child: Row(
           children: [
             Icon(icon, size: 16, color: isActive ? _activeColor : AnalysisColors.textSecondary),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Text(
               label,
               style: TextTokens.textTheme.labelLarge?.copyWith(
@@ -419,7 +414,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     showModalBottomSheet(
       context: context,
       backgroundColor: AnalysisColors.layer2,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(SpacingTokens.r8)),
       ),
       isScrollControlled: true, // Allow full height if needed
@@ -432,9 +427,9 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
           builder: (context, scrollController) {
             return Column(
               children: [
-                const SizedBox(height: SpacingTokens.p4),
+                SizedBox(height: SpacingTokens.p4),
                 Text('Select Category', style: TextTokens.textTheme.headlineMedium),
-                const SizedBox(height: SpacingTokens.p4),
+                SizedBox(height: SpacingTokens.p4),
                 Expanded(
                   child: ListView.builder(
                     controller: scrollController,
@@ -453,7 +448,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
                           return ListTile(
                             title: Text(sub.name),
                             leading: Icon(sub.icon, size: 18, color: sub.color),
-                            contentPadding: const EdgeInsets.only(left: 60),
+                            contentPadding: EdgeInsets.only(left: 60),
                             onTap: () {
                               setState(() => _selectedCategory = sub.fullPath);
                               Navigator.pop(context);
@@ -513,14 +508,14 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Add Note', style: TextTokens.textTheme.headlineMedium),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             TextField(
               controller: controller,
               autofocus: true,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Enter details...'),
+              decoration: InputDecoration(hintText: 'Enter details...'),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             PremiumButton(
               label: 'Done',
               onTap: () {
@@ -540,7 +535,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     
     if (activeTrips.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No active trips found. Create one in the Trips tab!')),
+        SnackBar(content: Text('No active trips found. Create one in the Trips tab!')),
       );
       return;
     }
@@ -550,12 +545,12 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
       backgroundColor: AnalysisColors.layer2,
       builder: (context) {
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20),
           children: [
              Text('Select Trip', style: TextTokens.textTheme.headlineMedium),
-             const SizedBox(height: 10),
+             SizedBox(height: 10),
              ListTile(
-               title: const Text('None'),
+               title: Text('None'),
                onTap: () {
                  setState(() => _selectedTripId = null);
                  Navigator.pop(context);
@@ -583,7 +578,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     if (_amountStr == '0' || _amountStr == '0.') return;
     if (_selectedCategory.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a category')),
+        SnackBar(content: Text('Please select a category')),
       );
       _showCategorySheet();
       return;
@@ -630,7 +625,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
       if (mounted) {
         Navigator.pop(context);
          ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Transaction saved'),
             backgroundColor: AnalysisColors.accentSecondary,
           ),

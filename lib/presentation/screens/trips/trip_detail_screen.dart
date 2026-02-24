@@ -52,7 +52,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             pinned: true,
             backgroundColor: AppTheme.primaryDark,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text(trip.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(trip.name, style: TextStyle(fontWeight: FontWeight.bold)),
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -71,32 +71,32 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.edit_rounded, size: 20),
+                icon: Icon(Icons.edit_rounded, size: 20),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => AddTripScreen(initialData: trip.toMap())),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.accentRed, size: 20),
+                icon: Icon(Icons.delete_outline_rounded, color: AppTheme.accentRed, size: 20),
                 onPressed: () => _showDeleteConfirmation(context, state, trip.id),
               ),
             ],
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildBudgetCard(trip),
-                  const SizedBox(height: 20),
-                  const Text('Expenses', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                  SizedBox(height: 20),
+                  Text('Expenses', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                 ],
               ),
             ),
           ),
           if (_isLoading)
-            const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
+            SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
           else if (_events.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
@@ -105,8 +105,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.receipt_long_outlined, size: 64, color: AppTheme.textMuted.withOpacity(0.5)),
-                    const SizedBox(height: 16),
-                    const Text('No expenses yet', style: TextStyle(color: AppTheme.textMuted)),
+                    SizedBox(height: 16),
+                    Text('No expenses yet', style: TextStyle(color: AppTheme.textMuted)),
                   ],
                 ),
               ),
@@ -118,7 +118,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 childCount: _events.length,
               ),
             ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
+          SliverPadding(padding: EdgeInsets.only(bottom: 80)),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -132,8 +132,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           _loadEvents(); // Reload after return
         },
         backgroundColor: AppTheme.accentPurple,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Expense'),
+        icon: Icon(Icons.add),
+        label: Text('Add Expense'),
       ),
     );
   }
@@ -145,7 +145,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     final remaining = (trip.budget != null) ? trip.budget! - trip.totalSpent : 0.0;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppTheme.cardDark,
         borderRadius: BorderRadius.circular(20),
@@ -159,11 +159,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   const Text('Total Spent', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
-                   const SizedBox(height: 4),
+                   Text('Total Spent', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+                   SizedBox(height: 4),
                    Text(
                      NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent),
-                     style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
                    ),
                 ],
               ),
@@ -171,8 +171,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                     const Text('Remaining', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
-                     const SizedBox(height: 4),
+                     Text('Remaining', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+                     SizedBox(height: 4),
                      Text(
                        NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(remaining),
                        style: TextStyle(
@@ -186,7 +186,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             ],
           ),
           if (trip.budget != null) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
@@ -199,10 +199,10 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               '${(progress * 100).toInt()}% of budget used',
-              style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
             ),
           ],
         ],
@@ -214,8 +214,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     final amount = event.financialDetail?.amount ?? 0;
     
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.cardDark,
         borderRadius: BorderRadius.circular(12),
@@ -224,32 +224,32 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppTheme.surfaceDark,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               _getCategoryEmoji(event.category),
-              style: const TextStyle(fontSize: 20),
+              style: TextStyle(fontSize: 20),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(event.title, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white)),
+                Text(event.title, style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white)),
                 Text(
                   DateFormat('MMM d, h:mm a').format(event.eventDateTime),
-                  style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                 ),
               ],
             ),
           ),
           Text(
             '-${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(amount)}',
-            style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.accentRed),
+            style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.accentRed),
           ),
         ],
       ),
@@ -274,12 +274,12 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.cardDark,
-        title: const Text('Delete Trip?'),
-        content: const Text('This will remove the trip. Expenses linked to this trip will NOT be deleted.'),
+        title: Text('Delete Trip?'),
+        content: Text('This will remove the trip. Expenses linked to this trip will NOT be deleted.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -289,7 +289,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 Navigator.pop(context); // Exit detail screen
               }
             },
-            child: const Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
+            child: Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
           ),
         ],
       ),

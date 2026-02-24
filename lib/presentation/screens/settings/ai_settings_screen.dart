@@ -81,7 +81,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('AI Settings updated successfully!'),
             backgroundColor: AnalysisColors.accentSecondary,
             behavior: SnackBarBehavior.floating,
@@ -96,7 +96,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
             content: Text('Error saving settings: $e'),
             backgroundColor: AnalysisColors.expense,
             behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.all(SpacingTokens.p4),
+            margin: EdgeInsets.all(SpacingTokens.p4),
           ),
         );
       }
@@ -140,7 +140,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
         title: Text('Add Custom Model', style: TextTokens.textTheme.titleMedium),
         content: TextField(
           controller: controller,
-          style: const TextStyle(color: AnalysisColors.textPrimary),
+          style: TextStyle(color: AnalysisColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'e.g. gemini-1.5-pro-vision',
             filled: true,
@@ -151,7 +151,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: AnalysisColors.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: AnalysisColors.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.accentPrimary),
@@ -162,7 +162,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               }
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Add', style: TextStyle(color: AnalysisColors.textInverse)),
+            child: Text('Add', style: TextStyle(color: AnalysisColors.textInverse)),
           ),
         ],
       ),
@@ -179,14 +179,14 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: AnalysisColors.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: AnalysisColors.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
               await appState.deleteAIModel(model.id);
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Delete', style: TextStyle(color: AnalysisColors.expense)),
+            child: Text('Delete', style: TextStyle(color: AnalysisColors.expense)),
           ),
         ],
       ),
@@ -201,28 +201,28 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
         title: Text('AI Configuration', style: TextTokens.textTheme.headlineMedium),
         backgroundColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AnalysisColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AnalysisColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(SpacingTokens.p4),
+        padding: EdgeInsets.all(SpacingTokens.p4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GlassCard(
               child: Padding(
-                padding: const EdgeInsets.all(SpacingTokens.p4),
+                padding: EdgeInsets.all(SpacingTokens.p4),
                 child: Column(
                   children: [
-                    const Icon(Icons.auto_awesome, size: 48, color: AnalysisColors.accentPrimary),
-                    const SizedBox(height: SpacingTokens.p4),
+                    Icon(Icons.auto_awesome, size: 48, color: AnalysisColors.accentPrimary),
+                    SizedBox(height: SpacingTokens.p4),
                     Text(
                       'Power up Life Ledger',
                       style: TextTokens.textTheme.titleLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: SpacingTokens.p2),
+                    SizedBox(height: SpacingTokens.p2),
                     Text(
                       'Enable intelligent features like Smart Entry, Spending Insights, and Auto-Categorization using Google Gemini.',
                       style: TextTokens.textTheme.bodyMedium?.copyWith(
@@ -230,9 +230,9 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: SpacingTokens.p4),
+                    SizedBox(height: SpacingTokens.p4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
                         color: AnalysisColors.layer2,
                         borderRadius: BorderRadius.circular(16),
@@ -241,7 +241,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.data_usage_rounded, size: 16, color: _apiCallsToday >= _apiLimit ? AnalysisColors.expense : AnalysisColors.accentPrimary),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             'API Limit Used: $_apiCallsToday / $_apiLimit (Custom Limit)',
                             style: TextTokens.textTheme.labelSmall?.copyWith(
@@ -256,7 +256,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               ),
             ),
             
-            const SizedBox(height: SpacingTokens.p6),
+            SizedBox(height: SpacingTokens.p6),
             
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -264,34 +264,34 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                 Text('AVAILABLE AI MODELS', style: TextTokens.textTheme.labelSmall),
                 TextButton.icon(
                   onPressed: _showAddModelDialog,
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add Model'),
+                  icon: Icon(Icons.add, size: 16),
+                  label: Text('Add Model'),
                   style: TextButton.styleFrom(
                     foregroundColor: AnalysisColors.accentPrimary,
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 0),
+                    minimumSize: Size(0, 0),
                     alignment: Alignment.centerRight,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             Consumer<AppState>(
               builder: (context, appState, child) {
                 if (appState.aiModels.isEmpty) {
-                   return const Text('No models available. Add one above.', style: TextStyle(color: AnalysisColors.textSecondary));
+                   return Text('No models available. Add one above.', style: TextStyle(color: AnalysisColors.textSecondary));
                 }
 
                 return ListView.builder(
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   itemCount: appState.aiModels.length,
                   itemBuilder: (context, index) {
                     final model = appState.aiModels[index];
                     final isSelected = model.name == _selectedModel;
                     
                     return Container(
-                      margin: const EdgeInsets.only(bottom: SpacingTokens.p2),
+                      margin: EdgeInsets.only(bottom: SpacingTokens.p2),
                       decoration: BoxDecoration(
                         color: isSelected ? AnalysisColors.accentPrimary.withOpacity(0.1) : AnalysisColors.layer2,
                         borderRadius: BorderRadius.circular(SpacingTokens.r3),
@@ -312,7 +312,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                           ),
                         ),
                         trailing: appState.aiModels.length > 1 ? IconButton(
-                          icon: const Icon(Icons.delete_outline, color: AnalysisColors.expense, size: 20),
+                          icon: Icon(Icons.delete_outline, color: AnalysisColors.expense, size: 20),
                           onPressed: () => _confirmDeleteModel(context, appState, model),
                         ) : null,
                         onTap: () => _saveModelSelection(model.name),
@@ -323,21 +323,21 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               },
             ),
 
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             Text(
               'Select "flash" for faster responses or "pro" for higher intelligence. You can add your own model tags if supported by the gemini API.',
               style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary),
             ),
 
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
             
             Text('GEMINI API KEY', style: TextTokens.textTheme.labelSmall),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             
             TextField(
               controller: _apiKeyController,
               obscureText: _isObscured,
-              style: const TextStyle(color: AnalysisColors.textPrimary),
+              style: TextStyle(color: AnalysisColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Enter your API Key',
                 filled: true,
@@ -356,15 +356,15 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               ),
             ),
             
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
 
             Text('DAILY REQUEST LIMIT', style: TextTokens.textTheme.labelSmall),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             
             TextField(
               controller: _apiLimitController,
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: AnalysisColors.textPrimary),
+              style: TextStyle(color: AnalysisColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'e.g. 1500',
                 filled: true,
@@ -376,10 +376,10 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               ),
             ),
 
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
             
             if (_isLoading)
-              const Center(child: CircularProgressIndicator(color: AnalysisColors.accentPrimary))
+              Center(child: CircularProgressIndicator(color: AnalysisColors.accentPrimary))
             else
               Row(
                 children: [
@@ -391,9 +391,9 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                     ),
                   ),
                   if (_savedKey != null) ...[
-                    const SizedBox(width: SpacingTokens.p3),
+                    SizedBox(width: SpacingTokens.p3),
                     IconButton(
-                      icon: const Icon(Icons.delete, color: AnalysisColors.expense),
+                      icon: Icon(Icons.delete, color: AnalysisColors.expense),
                       onPressed: _deleteApiKey,
                       tooltip: 'Remove Key',
                     ),
@@ -402,7 +402,7 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
               ),
 // ... remnants of previous logic sanitized below
 
-             const SizedBox(height: SpacingTokens.p6),
+             SizedBox(height: SpacingTokens.p6),
              
              Center(
                child: TextButton(
@@ -417,10 +417,10 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                ),
              ),
              
-             const SizedBox(height: SpacingTokens.p4),
+             SizedBox(height: SpacingTokens.p4),
              if (_savedKey != null)
                 Container(
-                  padding: const EdgeInsets.all(SpacingTokens.p3),
+                  padding: EdgeInsets.all(SpacingTokens.p3),
                   decoration: BoxDecoration(
                     color: AnalysisColors.income.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(SpacingTokens.r3),
@@ -428,8 +428,8 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle, color: AnalysisColors.income, size: 20),
-                      const SizedBox(width: SpacingTokens.p3),
+                      Icon(Icons.check_circle, color: AnalysisColors.income, size: 20),
+                      SizedBox(width: SpacingTokens.p3),
                       Expanded(
                         child: Text(
                           'AI Features are active', 

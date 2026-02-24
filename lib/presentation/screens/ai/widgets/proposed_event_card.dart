@@ -65,6 +65,14 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
           name: widget.event.title,
           destination: widget.event.category,
         );
+      } else if (widget.event.type == 'subscription') {
+        await state.saveBillReminder(
+          title: widget.event.title,
+          amount: widget.event.amount,
+          category: categoryPath ?? 'Subscriptions',
+          dueDay: date.day,
+          notes: widget.event.description ?? 'AI detected subscription',
+        );
       } else if (isExpense) {
         await state.addExpense(
           title: widget.event.title,
@@ -107,11 +115,11 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
         backgroundColor: AnalysisColors.income.withOpacity(0.1),
         border: Border.all(color: AnalysisColors.income.withOpacity(0.3)),
         child: Padding(
-          padding: const EdgeInsets.all(SpacingTokens.p3),
+          padding: EdgeInsets.all(SpacingTokens.p3),
           child: Row(
             children: [
-              const Icon(Icons.check_circle, color: AnalysisColors.income, size: 20),
-              const SizedBox(width: SpacingTokens.p2),
+              Icon(Icons.check_circle, color: AnalysisColors.income, size: 20),
+              SizedBox(width: SpacingTokens.p2),
               Text("Saved: ${widget.event.title}", style: TextTokens.textTheme.bodyMedium),
             ],
           ),
@@ -132,29 +140,30 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
     else if (widget.event.type == 'savings_goal') { color = AppTheme.accentBlue; icon = Icons.savings_rounded; label = 'SAVINGS GOAL'; }
     else if (widget.event.type == 'debt') { color = AppTheme.accentOrange; icon = Icons.handshake_rounded; }
     else if (widget.event.type == 'trip') { color = AppTheme.accentGreen; icon = Icons.flight_takeoff_rounded; }
+    else if (widget.event.type == 'subscription') { color = AppTheme.accentPurple; icon = Icons.event_repeat_rounded; }
 
     return GlassCard(
       child: Padding(
-        padding: const EdgeInsets.all(SpacingTokens.p4),
+        padding: EdgeInsets.all(SpacingTokens.p4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(icon, color: color, size: 16),
-                const SizedBox(width: SpacingTokens.p2),
+                SizedBox(width: SpacingTokens.p2),
                 Text(
                   label,
                   style: TextTokens.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
                 ),
-                const Spacer(),
+                Spacer(),
                 Text(
                   "${(widget.event.confidence * 100).toInt()}% match",
                   style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary),
                 ),
               ],
             ),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -171,18 +180,18 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                 ),
               ],
             ),
-            const SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: SpacingTokens.p2),
              Row(
               children: [
                 Icon(Icons.category_outlined, size: 14, color: AnalysisColors.textSecondary),
-                const SizedBox(width: 4),
+                SizedBox(width: 4),
                 Text(
                   widget.event.category + (widget.event.subcategory != null ? " > ${widget.event.subcategory}" : ""),
                   style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textSecondary),
                 ),
               ],
             ),
-            const SizedBox(height: SpacingTokens.p4),
+            SizedBox(height: SpacingTokens.p4),
             Row(
               children: [
                 Expanded(
@@ -190,12 +199,12 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                     onPressed: widget.onDiscard,
                      style: OutlinedButton.styleFrom(
                       foregroundColor: AnalysisColors.textSecondary,
-                      side: const BorderSide(color: AnalysisColors.borderDefault),
+                      side: BorderSide(color: AnalysisColors.borderDefault),
                     ),
-                    child: const Text('Discard'),
+                    child: Text('Discard'),
                   ),
                 ),
-                const SizedBox(width: SpacingTokens.p3),
+                SizedBox(width: SpacingTokens.p3),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: _isSaving ? null : _handleSave,
@@ -204,8 +213,8 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                       foregroundColor: AnalysisColors.textInverse,
                     ),
                     child: _isSaving 
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('Confirm'),
+                        ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Text('Confirm'),
                   ),
                 ),
               ],
