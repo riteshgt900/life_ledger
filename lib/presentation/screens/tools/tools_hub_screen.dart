@@ -15,6 +15,11 @@ import '../analytics/analytics_screen.dart'; // Ensure this import is correct
 import 'export_screen.dart';
 import 'subscription_screen.dart';
 import 'category_builder_screen.dart';
+import '../recurring/recurring_manager_screen.dart';
+import '../wealth/wealth_dashboard_screen.dart';
+import '../wealth/investment_manager_screen.dart';
+import '../wealth/fire_calculator_screen.dart';
+import '../health/health_dashboard_screen.dart';
 
 class ToolsHubScreen extends StatelessWidget {
   const ToolsHubScreen({super.key});
@@ -80,6 +85,46 @@ class ToolsHubScreen extends StatelessWidget {
                     icon: Icons.autorenew_rounded,
                     color: AnalysisColors.expenseDim,
                     onTap: () => _nav(context, SubscriptionScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Recurring',
+                    icon: Icons.repeat_rounded,
+                    color: AnalysisColors.accentPrimary,
+                    onTap: () => _nav(context, RecurringManagerScreen()),
+                  ),
+                ]),
+                SizedBox(height: SpacingTokens.p6),
+                _buildSectionTitle('Life OS Pillars'),
+                SizedBox(height: SpacingTokens.p3),
+                _buildGrid(context, [
+                  _ToolItem(
+                    title: 'Health',
+                    icon: Icons.monitor_heart_rounded,
+                    color: AnalysisColors.accentSecondary,
+                    onTap: () => _nav(context, const HealthDashboardScreen()),
+                  ),
+                ]),
+                SizedBox(height: SpacingTokens.p6),
+                _buildSectionTitle('Wealth & Net Worth'),
+                SizedBox(height: SpacingTokens.p3),
+                _buildGrid(context, [
+                  _ToolItem(
+                    title: 'Dashboard',
+                    icon: Icons.account_balance_rounded,
+                    color: AnalysisColors.accentPrimary,
+                    onTap: () => _nav(context, const WealthDashboardScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Investments',
+                    icon: Icons.trending_up_rounded,
+                    color: AnalysisColors.income,
+                    onTap: () => _nav(context, const InvestmentManagerScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'FIRE Calc',
+                    icon: Icons.local_fire_department_rounded,
+                    color: AnalysisColors.expense,
+                    onTap: () => _nav(context, const FireCalculatorScreen()),
                   ),
                 ]),
                 SizedBox(height: SpacingTokens.p6),

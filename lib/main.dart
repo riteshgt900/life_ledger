@@ -1,8 +1,10 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:ui';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/color_tokens.dart';
 import 'core/theme/spacing.dart';
@@ -17,8 +19,17 @@ import 'presentation/screens/tools/tools_hub_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/settings/custom_theme_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  if (Platform.isAndroid) {
+    try {
+      await FlutterDisplayMode.setHighRefreshRate();
+    } catch (e) {
+      debugPrint('Failed to set high refresh rate: $e');
+    }
+  }
+
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppState()..initialize(),
@@ -30,16 +41,20 @@ void main() {
 class LifeLedgerApp extends StatelessWidget {
   const LifeLedgerApp({super.key});
 
-  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Life Ledger',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme, // Ensure this uses new tokens internally
-      home: const SplashScreen(),
-      routes: {
-        '/custom_theme': (context) => const CustomThemeScreen(),
-      },
+    return Consumer<AppState>(
+      builder: (context, state, _) {
+        return MaterialApp(
+          title: 'Life Ledger',
+          debugShowCheckedModeBanner: false,
+          showPerformanceOverlay: state.showPerformanceOverlay,
+          theme: AppTheme.darkTheme, // Ensure this uses new tokens internally
+          home: const SplashScreen(),
+          routes: {
+            '/custom_theme': (context) => const CustomThemeScreen(),
+          },
+        );
+      }
     );
   }
 }
@@ -93,8 +108,9 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppState>(
-      builder: (context, state, _) {
+    return Selector<AppState, int>(
+      selector: (context, state) => state.currentTabIndex,
+      builder: (context, currentTabIndex, _) {
         final screens = const [
           HomeScreen(),
           TimelineScreen(),
@@ -110,7 +126,7 @@ class MainShell extends StatelessWidget {
             children: [
               // 1. Main Content
               IndexedStack(
-                index: state.currentTabIndex,
+                index: currentTabIndex,
                 children: screens,
               ),
               
@@ -119,7 +135,7 @@ class MainShell extends StatelessWidget {
                 left: SpacingTokens.p4,
                 right: SpacingTokens.p4,
                 bottom: SpacingTokens.p4,
-                child: _buildFloatingNavBar(context, state),
+                child: _buildFloatingNavBar(context, currentTabIndex),
               ),
             ],
           ),
@@ -128,7 +144,7 @@ class MainShell extends StatelessWidget {
     );
   }
 
-  Widget _buildFloatingNavBar(BuildContext context, AppState state) {
+  Widget _buildFloatingNavBar(BuildContext context, int currentTabIndex) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(SpacingTokens.r5), // 24
       child: BackdropFilter(
@@ -152,8 +168,8 @@ class MainShell extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _navItem(Icons.grid_view_rounded, 0, state),
-              _navItem(Icons.list_alt_rounded, 1, state),
+              _navItem(context, Icons.grid_view_rounded, 0, currentTabIndex),
+              _navItem(context, Icons.list_alt_rounded, 1, currentTabIndex),
               
               // Center FAB (Add)
               Padding(
@@ -190,8 +206,8 @@ class MainShell extends StatelessWidget {
                 ),
               ),
               
-              _navItem(Icons.explore_rounded, 3, state),
-              _navItem(Icons.person_rounded, 4, state),
+              _navItem(context, Icons.explore_rounded, 3, currentTabIndex),
+              _navItem(context, Icons.person_rounded, 4, currentTabIndex),
             ],
           ),
         ),
@@ -199,13 +215,13 @@ class MainShell extends StatelessWidget {
     );
   }
 
-  Widget _navItem(IconData icon, int index, AppState state) {
-    final isActive = state.currentTabIndex == index;
+  Widget _navItem(BuildContext context, IconData icon, int index, int currentTabIndex) {
+    final isActive = currentTabIndex == index;
     final color = isActive ? AnalysisColors.accentPrimary : AnalysisColors.textTertiary;
     
     return Expanded(
       child: GestureDetector(
-        onTap: () => state.setTabIndex(index),
+        onTap: () => context.read<AppState>().setTabIndex(index),
         behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

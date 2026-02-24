@@ -104,3 +104,22 @@ enum EventLinkType {
     }
   }
 }
+
+/// Frequency types for recurring transactions
+enum Frequency {
+  daily,
+  weekly,
+  monthly,
+  yearly,
+  custom;
+
+  String get label {
+    switch (this) {
+      case Frequency.daily: return 'Daily';
+      case Frequency.weekly: return 'Weekly';
+      case Frequency.monthly: return 'Monthly';
+      case Frequency.yearly: return 'Yearly';
+      case Frequency.custom: return 'Custom';
+    }
+  }
+}

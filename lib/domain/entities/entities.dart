@@ -408,6 +408,7 @@ class Account {
   final double currentBalance;
   final String currency;
   final bool isActive;
+  final double? creditLimit; // Added for Credit Cards in Phase 10C
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -420,6 +421,7 @@ class Account {
     this.currentBalance = 0,
     this.currency = 'INR',
     this.isActive = true,
+    this.creditLimit,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -429,6 +431,7 @@ class Account {
     required String accountType,
     String? bankName,
     double initialBalance = 0,
+    double? creditLimit,
   }) {
     final now = DateTime.now();
     return Account(
@@ -438,6 +441,7 @@ class Account {
       bankName: bankName,
       initialBalance: initialBalance,
       currentBalance: initialBalance,
+      creditLimit: creditLimit,
       createdAt: now,
       updatedAt: now,
     );
@@ -452,6 +456,7 @@ class Account {
     'current_balance': currentBalance,
     'currency': currency,
     'is_active': isActive ? 1 : 0,
+    'credit_limit': creditLimit,
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
   };
@@ -464,7 +469,8 @@ class Account {
     initialBalance: (map['initial_balance'] as num?)?.toDouble() ?? 0,
     currentBalance: (map['current_balance'] as num?)?.toDouble() ?? 0,
     currency: map['currency'] as String? ?? 'INR',
-    isActive: (map['is_active'] as int?) == 1,
+    isActive: (map['is_active'] as int?) != 0, // Defaults to true
+    creditLimit: (map['credit_limit'] as num?)?.toDouble(),
     createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
   );
@@ -752,4 +758,255 @@ class Subscription {
       updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at']),
     );
   }
+}
+
+/// Represents a recurring expense or income rule
+class RecurringTransaction {
+  final String id;
+  final String title;
+  final double amount;
+  final String category;
+  final Frequency frequency;
+  final DateTime nextDueDate;
+  final bool isActive;
+
+  RecurringTransaction({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.category,
+    required this.frequency,
+    required this.nextDueDate,
+    this.isActive = true,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'amount': amount,
+      'category': category,
+      'frequency': frequency.name,
+      'next_due_date': nextDueDate.millisecondsSinceEpoch,
+      'is_active': isActive ? 1 : 0,
+    };
+  }
+
+  factory RecurringTransaction.fromMap(Map<String, dynamic> map) {
+    return RecurringTransaction(
+      id: map['id'],
+      title: map['title'],
+      amount: (map['amount'] as num).toDouble(),
+      category: map['category'],
+      frequency: Frequency.values.firstWhere(
+        (e) => e.name == map['frequency'],
+        orElse: () => Frequency.monthly,
+      ),
+      nextDueDate: DateTime.fromMillisecondsSinceEpoch(map['next_due_date']),
+      isActive: map['is_active'] == 1,
+    );
+  }
+}
+
+/// Represents a bill split transaction
+class SplitTransaction {
+  final String id;
+  final String transactionId;
+  final String personName;
+  final double shareAmount;
+  final bool isSettled;
+
+  SplitTransaction({
+    required this.id,
+    required this.transactionId,
+    required this.personName,
+    required this.shareAmount,
+    this.isSettled = false,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'transaction_id': transactionId,
+      'person_name': personName,
+      'share_amount': shareAmount,
+      'is_settled': isSettled ? 1 : 0,
+    };
+  }
+
+  factory SplitTransaction.fromMap(Map<String, dynamic> map) => SplitTransaction(
+    id: map['id'] as String,
+    transactionId: map['transaction_id'] as String,
+    personName: map['person_name'] as String,
+    shareAmount: (map['share_amount'] as num).toDouble(),
+    isSettled: (map['is_settled'] as int) == 1,
+  );
+}
+
+/// Wealth & Investments Entity
+class Investment {
+  final String id;
+  final String name;
+  final String assetClass; // mutual_fund, stock, fd, crypto, real_estate, etc.
+  final double investedAmount;
+  final double currentValue;
+  final DateTime? maturityDate;
+  final String? notes;
+
+  Investment({
+    required this.id,
+    required this.name,
+    required this.assetClass,
+    required this.investedAmount,
+    required this.currentValue,
+    this.maturityDate,
+    this.notes,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'asset_class': assetClass,
+    'invested_amount': investedAmount,
+    'current_value': currentValue,
+    'maturity_date': maturityDate?.millisecondsSinceEpoch,
+    'notes': notes,
+  };
+
+  factory Investment.fromMap(Map<String, dynamic> map) => Investment(
+    id: map['id'] as String,
+    name: map['name'] as String,
+    assetClass: map['asset_class'] as String,
+    investedAmount: (map['invested_amount'] as num).toDouble(),
+    currentValue: (map['current_value'] as num).toDouble(),
+    maturityDate: map['maturity_date'] != null ? DateTime.fromMillisecondsSinceEpoch(map['maturity_date'] as int) : null,
+    notes: map['notes'] as String?,
+  );
+}
+
+// ==========================================
+// PHASE 11: HEALTH, FITNESS & NUTRITION
+// ==========================================
+
+/// Health Metric Entity
+class HealthMetric {
+  final String id;
+  final DateTime date;
+  final double? weight;
+  final double? bodyFat;
+  final int? waterIntake; // in ml
+
+  HealthMetric({
+    required this.id,
+    required this.date,
+    this.weight,
+    this.bodyFat,
+    this.waterIntake,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'weight': weight,
+    'body_fat': bodyFat,
+    'water_intake': waterIntake,
+  };
+
+  factory HealthMetric.fromMap(Map<String, dynamic> map) => HealthMetric(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    weight: (map['weight'] as num?)?.toDouble(),
+    bodyFat: (map['body_fat'] as num?)?.toDouble(),
+    waterIntake: map['water_intake'] as int?,
+  );
+}
+
+/// Fitness Log Entity
+class FitnessLog {
+  final String id;
+  final DateTime date;
+  final String activityType; 
+  final int durationMins;
+  final int? caloriesBurned;
+  final String? intensity; // Low, Medium, High
+  final String? notes;
+
+  FitnessLog({
+    required this.id,
+    required this.date,
+    required this.activityType,
+    required this.durationMins,
+    this.caloriesBurned,
+    this.intensity,
+    this.notes,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'activity_type': activityType,
+    'duration_mins': durationMins,
+    'calories_burned': caloriesBurned,
+    'intensity': intensity,
+    'notes': notes,
+  };
+
+  factory FitnessLog.fromMap(Map<String, dynamic> map) => FitnessLog(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    activityType: map['activity_type'] as String,
+    durationMins: map['duration_mins'] as int,
+    caloriesBurned: map['calories_burned'] as int?,
+    intensity: map['intensity'] as String?,
+    notes: map['notes'] as String?,
+  );
+}
+
+/// Nutrition Log Entity
+class NutritionLog {
+  final String id;
+  final DateTime date;
+  final String mealType; // Breakfast, Lunch, Dinner, Snack
+  final String foodName;
+  final int calories;
+  final double? protein;
+  final double? carbs;
+  final double? fat;
+  final String? barcode;
+
+  NutritionLog({
+    required this.id,
+    required this.date,
+    required this.mealType,
+    required this.foodName,
+    required this.calories,
+    this.protein,
+    this.carbs,
+    this.fat,
+    this.barcode,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'meal_type': mealType,
+    'food_name': foodName,
+    'calories': calories,
+    'protein': protein,
+    'carbs': carbs,
+    'fat': fat,
+    'barcode': barcode,
+  };
+
+  factory NutritionLog.fromMap(Map<String, dynamic> map) => NutritionLog(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    mealType: map['meal_type'] as String,
+    foodName: map['food_name'] as String,
+    calories: map['calories'] as int,
+    protein: (map['protein'] as num?)?.toDouble(),
+    carbs: (map['carbs'] as num?)?.toDouble(),
+    fat: (map['fat'] as num?)?.toDouble(),
+    barcode: map['barcode'] as String?,
+  );
 }

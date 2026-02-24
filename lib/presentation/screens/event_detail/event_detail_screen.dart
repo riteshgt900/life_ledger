@@ -7,6 +7,7 @@ import '../../../core/utils/app_state.dart';
 import '../../../core/enums/app_enums.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../core/constants/category_constants.dart';
+import '../debt/split_expense_sheet.dart';
 
 class EventDetailScreen extends StatelessWidget {
   final LifeEvent event;
@@ -62,6 +63,23 @@ class EventDetailScreen extends StatelessWidget {
               ),
             ),
             actions: [
+              if (fd != null && fd.transactionType == TransactionType.debit)
+                IconButton(
+                  icon: Icon(Icons.call_split_rounded, color: AnalysisColors.textPrimary),
+                  onPressed: () async {
+                    final result = await showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (ctx) => SplitExpenseSheet(originalEvent: event),
+                    );
+                    if (result == true && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Expense splitted! Details added to Debt manager.')),
+                      );
+                    }
+                  },
+                ),
               IconButton(
                 icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.expense),
                 onPressed: () async {

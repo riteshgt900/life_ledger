@@ -228,7 +228,8 @@ class AnalyticsScreen extends StatelessWidget {
             SizedBox(height: 20),
             SizedBox(
               height: 200,
-              child: PieChart(
+              child: RepaintBoundary(
+                child: PieChart(
                 PieChartData(
                   sectionsSpace: 2,
                   centerSpaceRadius: 50,
@@ -246,6 +247,7 @@ class AnalyticsScreen extends StatelessWidget {
                       radius: 35,
                     );
                   }).toList(),
+                ),
                 ),
               ),
             ),
@@ -373,7 +375,8 @@ class AnalyticsScreen extends StatelessWidget {
             SizedBox(height: 20),
             SizedBox(
               height: 180,
-              child: BarChart(
+              child: RepaintBoundary(
+                child: BarChart(
                 BarChartData(
                   alignment: BarChartAlignment.spaceAround,
                   maxY: maxVal > 0 ? maxVal * 1.2 : 1000,
@@ -426,6 +429,7 @@ class AnalyticsScreen extends StatelessWidget {
                       barsSpace: 3,
                     );
                   }),
+                ),
                 ),
               ),
             ),
@@ -588,7 +592,9 @@ class AnalyticsScreen extends StatelessWidget {
           children: [
             Text('Mood vs Spending', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AnalysisColors.textPrimary)),
             SizedBox(height: 16),
-            MoodSpendingChart(),
+            RepaintBoundary(
+              child: MoodSpendingChart(),
+            ),
           ],
         ),
       ),

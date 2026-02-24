@@ -244,6 +244,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Zero cloud, zero analytics, 100% offline',
             onTap: () {},
           ),
+          Divider(color: AnalysisColors.divider, height: 24),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('Developer Options', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary, fontWeight: FontWeight.w600)),
+          ),
+          SwitchListTile(
+            value: Provider.of<AppState>(context).showPerformanceOverlay,
+            onChanged: (val) => Provider.of<AppState>(context, listen: false).togglePerformanceOverlay(),
+            activeThumbColor: AnalysisColors.income,
+            contentPadding: EdgeInsets.zero,
+            title: Text('Performance Overlay', style: TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w500)),
+            subtitle: Text('Show Flutter rendering & GPU stats', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 12)),
+            secondary: Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AnalysisColors.income.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.speed_rounded, color: AnalysisColors.income, size: 20),
+            ),
+          ),
         ],
       ),
     );

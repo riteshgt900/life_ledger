@@ -41,6 +41,11 @@ class AppState extends ChangeNotifier {
   String _currentThemePreset = 'midnight';
   int _currentStreak = 0;
   int _bestStreak = 0;
+  bool _showPerformanceOverlay = false;
+  List<Investment> _investments = [];
+  HealthMetric? _todayHealthMetric;
+  List<FitnessLog> _todayFitnessLogs = [];
+  List<NutritionLog> _todayNutritionLogs = [];
 
   // Getters
   DateTime get selectedDate => _selectedDate;
@@ -71,12 +76,35 @@ class AppState extends ChangeNotifier {
   String get currentThemePreset => _currentThemePreset;
   int get currentStreak => _currentStreak;
   int get bestStreak => _bestStreak;
+  bool get showPerformanceOverlay => _showPerformanceOverlay;
+  List<Investment> get investments => _investments;
+  HealthMetric? get todayHealthMetric => _todayHealthMetric;
+  List<FitnessLog> get todayFitnessLogs => _todayFitnessLogs;
+  List<NutritionLog> get todayNutritionLogs => _todayNutritionLogs;
+  double get netWorth => _calculateNetWorth();
 
   String get deviceId => 'device_${Platform.operatingSystem}';
 
   double get monthlyIncome => _monthlySummary['income'] ?? 0;
   double get monthlyExpense => _monthlySummary['expense'] ?? 0;
   double get monthlySavings => monthlyIncome - monthlyExpense;
+
+  double _calculateNetWorth() {
+    double nw = 0;
+    // Positive accounts
+    for (var acc in _accounts) {
+      if (acc.accountType == 'credit_card' || acc.accountType == 'loan') {
+        nw -= acc.currentBalance.abs();
+      } else {
+        nw += acc.currentBalance;
+      }
+    }
+    // Investments
+    for (var inv in _investments) {
+      nw += inv.currentValue;
+    }
+    return nw;
+  }
 
   /// Initialize the app state
   Future<void> initialize() async {
@@ -110,6 +138,8 @@ class AppState extends ChangeNotifier {
     await _loadBillReminders();
     await _loadDailySpending();
     await _loadAIModels();
+    await _loadInvestments();
+    await _loadHealthData();
     _totalEventCount = await _db.getTotalEventCount();
 
     _isLoading = false;
@@ -124,6 +154,7 @@ class AppState extends ChangeNotifier {
     if (monthChanged) {
       await _loadMonthData();
     }
+    await _loadHealthData();
     notifyListeners();
   }
 
@@ -162,6 +193,11 @@ class AppState extends ChangeNotifier {
       AnalysisColors.applyPreset(preset);
     }
     await SecureStorageService.instance.saveThemePreset(preset);
+    notifyListeners();
+  }
+
+  void togglePerformanceOverlay() {
+    _showPerformanceOverlay = !_showPerformanceOverlay;
     notifyListeners();
   }
 
@@ -490,15 +526,43 @@ class AppState extends ChangeNotifier {
     await _loadBudgets();
     await _loadSavingsGoals();
     await _loadLast6Months();
+    await _loadInvestments();
     await _loadBillReminders();
     await _loadDailySpending();
     await _loadAIModels();
+    await _loadHealthData();
     _totalEventCount = await _db.getTotalEventCount();
     notifyListeners();
   }
 
   Future<void> _loadAIModels() async {
     _aiModels = await _db.getAIModels();
+  }
+
+  // ========================
+  // INVESTMENTS 
+  // ========================
+  
+  Future<void> _loadInvestments() async {
+    _investments = await _db.getInvestments();
+  }
+
+  Future<void> addInvestment(Investment investment) async {
+    await _db.insertInvestment(investment);
+    await _loadInvestments();
+    notifyListeners();
+  }
+
+  Future<void> updateInvestment(Investment investment) async {
+    await _db.updateInvestment(investment);
+    await _loadInvestments();
+    notifyListeners();
+  }
+
+  Future<void> deleteInvestment(String id) async {
+    await _db.deleteInvestment(id);
+    await _loadInvestments();
+    notifyListeners();
   }
 
   // ========================
@@ -708,6 +772,16 @@ class AppState extends ChangeNotifier {
       buffer.writeln("- ${cat['category']}: ${cat['total']}");
     }
     
+    // Add Wealth & Net Worth
+    buffer.writeln("\nWealth & Net Worth:");
+    buffer.writeln("Total Net Worth: $netWorth");
+    if (_investments.isNotEmpty) {
+      buffer.writeln("Investments:");
+      for (var inv in _investments) {
+        buffer.writeln("- ${inv.name} (${inv.assetClass}): ${inv.currentValue} (Invested: ${inv.investedAmount})");
+      }
+    }
+    
     if (_budgets.isNotEmpty) {
        buffer.writeln("\nBudgets:");
        for (var b in _budgets) {
@@ -735,5 +809,82 @@ class AppState extends ChangeNotifier {
     }
 
     return buffer.toString();
+  }
+
+  // ========================
+  // PHASE 11: HEALTH, FITNESS & NUTRITION CRUD
+  // ========================
+
+  Future<void> _loadHealthData() async {
+    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final end = start.add(const Duration(days: 1));
+
+    // Load Metrics
+    final metrics = await _db.getHealthMetricsForDateRange(start, end);
+    if (metrics.isNotEmpty) {
+      _todayHealthMetric = metrics.first;
+    } else {
+      // If we don't have today's metric, see if we can get the latest to show previous weight
+      final latest = await _db.getLatestHealthMetric();
+      if (latest != null) {
+        _todayHealthMetric = HealthMetric(id: const Uuid().v4(), date: start, weight: latest.weight, bodyFat: latest.bodyFat, waterIntake: 0);
+      } else {
+        _todayHealthMetric = null;
+      }
+    }
+
+    // Load Fitness & Nutrition
+    _todayFitnessLogs = await _db.getFitnessLogsForDateRange(start, end);
+    _todayNutritionLogs = await _db.getNutritionLogsForDate(_selectedDate);
+  }
+
+  Future<void> saveHealthMetric({
+    double? weight,
+    double? bodyFat,
+    int? waterIntake,
+  }) async {
+    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final metricId = _todayHealthMetric?.id ?? const Uuid().v4();
+    
+    final metric = HealthMetric(
+      id: metricId,
+      date: start,
+      weight: weight ?? _todayHealthMetric?.weight,
+      bodyFat: bodyFat ?? _todayHealthMetric?.bodyFat,
+      waterIntake: waterIntake ?? _todayHealthMetric?.waterIntake ?? 0,
+    );
+
+    await _db.insertHealthMetric(metric);
+    await _loadHealthData();
+    notifyListeners();
+  }
+
+  Future<void> addWaterIntake(int amountMl) async {
+    final currentWater = _todayHealthMetric?.waterIntake ?? 0;
+    await saveHealthMetric(waterIntake: currentWater + amountMl);
+  }
+
+  Future<void> saveFitnessLog(FitnessLog log) async {
+    await _db.insertFitnessLog(log);
+    await _loadHealthData();
+    notifyListeners();
+  }
+
+  Future<void> deleteFitnessLog(String id) async {
+    await _db.deleteFitnessLog(id);
+    await _loadHealthData();
+    notifyListeners();
+  }
+
+  Future<void> saveNutritionLog(NutritionLog log) async {
+    await _db.insertNutritionLog(log);
+    await _loadHealthData();
+    notifyListeners();
+  }
+
+  Future<void> deleteNutritionLog(String id) async {
+    await _db.deleteNutritionLog(id);
+    await _loadHealthData();
+    notifyListeners();
   }
 }

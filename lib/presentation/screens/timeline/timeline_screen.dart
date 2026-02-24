@@ -110,16 +110,18 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final event = monthEvents[index];
-                            return TimelineEventCard(
-                              event: event,
-                              onTap: () {
-                                // Navigate to edit/detail
-                              },
-                              onDelete: () => state.deleteEvent(event.id),
-                            )
-                            .animate()
-                            .fade(duration: 500.ms)
-                            .slideX(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
+                            return RepaintBoundary(
+                              child: TimelineEventCard(
+                                event: event,
+                                onTap: () {
+                                  // Navigate to edit/detail
+                                },
+                                onDelete: () => state.deleteEvent(event.id),
+                              )
+                              .animate()
+                              .fade(duration: 500.ms)
+                              .slideX(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
+                            );
                           },
                           childCount: monthEvents.length,
                         ),

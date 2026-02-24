@@ -1,7 +1,12 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/entities.dart';
+
+List<LifeEvent> _parseLifeEvents(List<Map<String, dynamic>> results) {
+  return results.map((r) => LifeEvent.fromMap(r)).toList();
+}
 
 
 class AppDatabase {
@@ -23,7 +28,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 7,
+      version: 11,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -91,6 +96,7 @@ class AppDatabase {
         current_balance REAL NOT NULL DEFAULT 0,
         currency TEXT NOT NULL DEFAULT 'INR',
         is_active INTEGER NOT NULL DEFAULT 1,
+        credit_limit REAL,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       )
@@ -267,6 +273,76 @@ class AppDatabase {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE recurring_transactions (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        amount REAL NOT NULL,
+        category TEXT NOT NULL,
+        frequency TEXT NOT NULL,
+        next_due_date INTEGER NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE split_transactions (
+        id TEXT PRIMARY KEY,
+        transaction_id TEXT NOT NULL,
+        person_name TEXT NOT NULL,
+        share_amount REAL NOT NULL,
+        is_settled INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE investments (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        asset_class TEXT NOT NULL,
+        invested_amount REAL NOT NULL,
+        current_value REAL NOT NULL,
+        maturity_date INTEGER,
+        notes TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE health_metrics (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        weight REAL,
+        body_fat REAL,
+        water_intake INTEGER
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE fitness_logs (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        activity_type TEXT NOT NULL,
+        duration_mins INTEGER NOT NULL,
+        calories_burned INTEGER,
+        intensity TEXT,
+        notes TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE nutrition_logs (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        meal_type TEXT NOT NULL,
+        food_name TEXT NOT NULL,
+        calories INTEGER NOT NULL,
+        protein REAL,
+        carbs REAL,
+        fat REAL,
+        barcode TEXT
+      )
+    ''');
+
     // Seed default metadata
 
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -360,6 +436,138 @@ class AppDatabase {
       await db.insert('ai_models', {'id': 'model_1', 'name': 'gemini-1.5-flash', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
       await db.insert('ai_models', {'id': 'model_2', 'name': 'gemini-1.5-pro', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
+
+    if (oldVersion < 9) { // Bumped from < 8 to < 9
+      // Phase 10A: Recurring & Split Expenses
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS recurring_transactions (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          amount REAL NOT NULL,
+          category TEXT NOT NULL,
+          frequency TEXT NOT NULL,
+          next_due_date INTEGER NOT NULL,
+          is_active INTEGER NOT NULL DEFAULT 1
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS split_transactions (
+          id TEXT PRIMARY KEY,
+          transaction_id TEXT NOT NULL,
+          person_name TEXT NOT NULL,
+          share_amount REAL NOT NULL,
+          is_settled INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+    }
+
+    if (oldVersion < 10) {
+      // Phase 10C: Wealth & Investments
+      
+      // Add credit_limit to accounts table
+      final tableInfo = await db.rawQuery("PRAGMA table_info(accounts)");
+      final hasCreditLimit = tableInfo.any((column) => column['name'] == 'credit_limit');
+      if (!hasCreditLimit) {
+        await db.execute("ALTER TABLE accounts ADD COLUMN credit_limit REAL");
+      }
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS investments (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          asset_class TEXT NOT NULL,
+          invested_amount REAL NOT NULL,
+          current_value REAL NOT NULL,
+          maturity_date INTEGER,
+          notes TEXT
+        )
+      ''');
+    }
+
+    if (oldVersion < 11) {
+      // Phase 11: Health & Fitness
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS health_metrics (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          weight REAL,
+          body_fat REAL,
+          water_intake INTEGER
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS fitness_logs (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          activity_type TEXT NOT NULL,
+          duration_mins INTEGER NOT NULL,
+          calories_burned INTEGER,
+          intensity TEXT,
+          notes TEXT
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS nutrition_logs (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          meal_type TEXT NOT NULL,
+          food_name TEXT NOT NULL,
+          calories INTEGER NOT NULL,
+          protein REAL,
+          carbs REAL,
+          fat REAL,
+          barcode TEXT
+        )
+      ''');
+    }
+  }
+
+  // ========================
+  // RECURRING EXPENSE OPERATIONS
+  // ========================
+
+  Future<void> insertRecurringTransaction(RecurringTransaction tx) async {
+    final db = await database;
+    await db.insert('recurring_transactions', tx.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> updateRecurringTransaction(RecurringTransaction tx) async {
+    final db = await database;
+    await db.update('recurring_transactions', tx.toMap(), where: 'id = ?', whereArgs: [tx.id]);
+  }
+
+  Future<void> deleteRecurringTransaction(String id) async {
+    final db = await database;
+    await db.delete('recurring_transactions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<RecurringTransaction>> getActiveRecurringTransactions() async {
+    final db = await database;
+    final results = await db.query('recurring_transactions', where: 'is_active = 1', orderBy: 'next_due_date ASC');
+    return results.map((r) => RecurringTransaction.fromMap(r)).toList();
+  }
+
+  // ========================
+  // SPLIT TRANSACTION OPERATIONS
+  // ========================
+
+  Future<void> insertSplitTransaction(SplitTransaction split) async {
+    final db = await database;
+    await db.insert('split_transactions', split.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<SplitTransaction>> getSplitsForTransaction(String transactionId) async {
+    final db = await database;
+    final results = await db.query('split_transactions', where: 'transaction_id = ?', whereArgs: [transactionId]);
+    return results.map((r) => SplitTransaction.fromMap(r)).toList();
+  }
+
+  Future<void> markSplitAsSettled(String splitId) async {
+    final db = await database;
+    await db.update('split_transactions', {'is_settled': 1}, where: 'id = ?', whereArgs: [splitId]);
   }
 
   // ========================
@@ -444,7 +652,7 @@ class AppDatabase {
       orderBy: 'event_datetime DESC',
     );
 
-    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+    final events = await compute(_parseLifeEvents, results);
     
     // Load financial details for all events
     for (final event in events) {
@@ -469,7 +677,7 @@ class AppDatabase {
       orderBy: 'event_datetime DESC',
     );
 
-    final events = results.map((r) => LifeEvent.fromMap(r)).toList();
+    final events = await compute(_parseLifeEvents, results);
     
     for (final event in events) {
       final financials = await db.query(
@@ -1178,6 +1386,31 @@ class AppDatabase {
 
 
   // ========================
+  // INVESTMENTS (PHASE 10C)
+  // ========================
+
+  Future<void> insertInvestment(Investment investment) async {
+    final db = await database;
+    await db.insert('investments', investment.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> updateInvestment(Investment investment) async {
+    final db = await database;
+    await db.update('investments', investment.toMap(), where: 'id = ?', whereArgs: [investment.id]);
+  }
+
+  Future<void> deleteInvestment(String id) async {
+    final db = await database;
+    await db.delete('investments', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<Investment>> getInvestments() async {
+    final db = await database;
+    final results = await db.query('investments', orderBy: 'name ASC');
+    return results.map((r) => Investment.fromMap(r)).toList();
+  }
+
+  // ========================
   // SUBSCRIPTIONS
   // ========================
 
@@ -1216,4 +1449,78 @@ class AppDatabase {
     await db.delete('custom_categories', where: 'id = ?', whereArgs: [id]);
   }
 
+  // ========================
+  // HEALTH & FITNESS (PHASE 11)
+  // ========================
+
+  Future<void> insertHealthMetric(HealthMetric metric) async {
+    final db = await database;
+    await db.insert('health_metrics', metric.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<HealthMetric>> getHealthMetricsForDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'health_metrics',
+      where: 'date_ms >= ? AND date_ms <= ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms ASC',
+    );
+    return results.map((r) => HealthMetric.fromMap(r)).toList();
+  }
+
+  Future<HealthMetric?> getLatestHealthMetric() async {
+    final db = await database;
+    final results = await db.query(
+      'health_metrics',
+      orderBy: 'date_ms DESC',
+      limit: 1,
+    );
+    if (results.isEmpty) return null;
+    return HealthMetric.fromMap(results.first);
+  }
+
+  Future<void> insertFitnessLog(FitnessLog log) async {
+    final db = await database;
+    await db.insert('fitness_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<FitnessLog>> getFitnessLogsForDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'fitness_logs',
+      where: 'date_ms >= ? AND date_ms <= ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => FitnessLog.fromMap(r)).toList();
+  }
+
+  Future<void> deleteFitnessLog(String id) async {
+    final db = await database;
+    await db.delete('fitness_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> insertNutritionLog(NutritionLog log) async {
+    final db = await database;
+    await db.insert('nutrition_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<NutritionLog>> getNutritionLogsForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'nutrition_logs',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => NutritionLog.fromMap(r)).toList();
+  }
+
+  Future<void> deleteNutritionLog(String id) async {
+    final db = await database;
+    await db.delete('nutrition_logs', where: 'id = ?', whereArgs: [id]);
+  }
 }
