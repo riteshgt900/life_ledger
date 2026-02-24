@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorageService {
@@ -8,6 +9,7 @@ class SecureStorageService {
   static const _callsDateKey = 'gemini_api_calls_date';
   static const _limitKey = 'gemini_api_limit';
   static const _themePresetKey = 'theme_preset';
+  static const _customThemeKey = 'custom_theme_colors';
 
   // Private constructor
   SecureStorageService._();
@@ -79,5 +81,21 @@ class SecureStorageService {
   Future<String> getThemePreset() async {
     final preset = await _storage.read(key: _themePresetKey);
     return preset ?? 'midnight';
+  }
+
+  Future<void> saveCustomThemeColors(Map<String, int> colors) async {
+    final jsonStr = jsonEncode(colors);
+    await _storage.write(key: _customThemeKey, value: jsonStr);
+  }
+
+  Future<Map<String, int>?> getCustomThemeColors() async {
+    final jsonStr = await _storage.read(key: _customThemeKey);
+    if (jsonStr == null) return null;
+    try {
+      final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
+      return decoded.map((key, value) => MapEntry(key, value as int));
+    } catch (e) {
+      return null;
+    }
   }
 }

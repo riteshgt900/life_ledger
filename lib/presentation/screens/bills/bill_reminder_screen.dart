@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -9,9 +10,9 @@ class BillReminderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         title: Text('Bill Reminders'),
         actions: [
           IconButton(
@@ -31,23 +32,23 @@ class BillReminderScreen extends StatelessWidget {
                   Container(
                     width: 80, height: 80,
                     decoration: BoxDecoration(
-                      color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                      color: AnalysisColors.accentPrimary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Icon(Icons.notifications_active_rounded, size: 40, color: AppTheme.accentBlue),
+                    child: Icon(Icons.notifications_active_rounded, size: 40, color: AnalysisColors.accentPrimary),
                   ),
                   SizedBox(height: 16),
-                  Text('No Reminders', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  Text('No Reminders', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   SizedBox(height: 8),
-                  Text('Add recurring bills and\nnever miss a payment', style: TextStyle(color: AppTheme.textMuted, height: 1.5), textAlign: TextAlign.center),
+                  Text('Add recurring bills and\nnever miss a payment', style: TextStyle(color: AnalysisColors.textTertiary, height: 1.5), textAlign: TextAlign.center),
                   SizedBox(height: 24),
                   ElevatedButton.icon(
                     onPressed: () => _showBillDialog(context),
                     icon: Icon(Icons.add_rounded),
                     label: Text('Add Reminder'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentBlue,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AnalysisColors.accentPrimary,
+                      foregroundColor: AnalysisColors.textPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                     ),
@@ -89,17 +90,17 @@ class BillReminderScreen extends StatelessWidget {
               SizedBox(height: 20),
 
               if (overdue.isNotEmpty) ...[
-                _sectionLabel('⚠️ OVERDUE', AppTheme.accentRed),
+                _sectionLabel('âš ï¸ OVERDUE', AnalysisColors.expense),
                 ...overdue.map((b) => _buildBillCard(context, b, isOverdue: true)),
                 SizedBox(height: 16),
               ],
               if (upcoming.isNotEmpty) ...[
-                _sectionLabel('📅 UPCOMING', AppTheme.accentBlue),
+                _sectionLabel('ðŸ“… UPCOMING', AnalysisColors.accentPrimary),
                 ...upcoming.map((b) => _buildBillCard(context, b)),
                 SizedBox(height: 16),
               ],
               if (paid.isNotEmpty) ...[
-                _sectionLabel('✅ PAID THIS MONTH', AppTheme.accentGreen),
+                _sectionLabel('âœ… PAID THIS MONTH', AnalysisColors.income),
                 ...paid.map((b) => _buildBillCard(context, b, isPaid: true)),
               ],
             ],
@@ -118,12 +119,12 @@ class BillReminderScreen extends StatelessWidget {
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppTheme.accentBlue.withValues(alpha: 0.2), AppTheme.cardDark],
+          colors: [AnalysisColors.accentPrimary.withValues(alpha: 0.2), AnalysisColors.layer2],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: AnalysisColors.divider),
       ),
       child: Row(
         children: [
@@ -131,19 +132,19 @@ class BillReminderScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Monthly Bills', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                Text('Monthly Bills', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 4),
-                Text('₹${_fmt(totalMonthly)}', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                Text('â‚¹${_fmt(totalMonthly)}', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
               ],
             ),
           ),
           Column(
             children: [
-              _miniStat('${bills.length}', 'Total', AppTheme.accentBlue),
+              _miniStat('${bills.length}', 'Total', AnalysisColors.accentPrimary),
               SizedBox(height: 8),
-              _miniStat('$overdueCount', 'Overdue', overdueCount > 0 ? AppTheme.accentRed : AppTheme.textMuted),
+              _miniStat('$overdueCount', 'Overdue', overdueCount > 0 ? AnalysisColors.expense : AnalysisColors.textTertiary),
               SizedBox(height: 8),
-              _miniStat('$paidCount', 'Paid', AppTheme.accentGreen),
+              _miniStat('$paidCount', 'Paid', AnalysisColors.income),
             ],
           ),
         ],
@@ -178,17 +179,17 @@ class BillReminderScreen extends StatelessWidget {
     final notes = bill['notes'] as String?;
 
     final borderColor = isOverdue
-        ? AppTheme.accentRed.withValues(alpha: 0.6)
+        ? AnalysisColors.expense.withValues(alpha: 0.6)
         : isPaid
-            ? AppTheme.accentGreen.withValues(alpha: 0.4)
-            : AppTheme.dividerColor;
+            ? AnalysisColors.income.withValues(alpha: 0.4)
+            : AnalysisColors.divider;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10),
       child: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.cardDark,
+          color: AnalysisColors.layer2,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: borderColor),
         ),
@@ -197,12 +198,12 @@ class BillReminderScreen extends StatelessWidget {
             Container(
               width: 44, height: 44,
               decoration: BoxDecoration(
-                color: (isOverdue ? AppTheme.accentRed : AppTheme.accentBlue).withValues(alpha: 0.12),
+                color: (isOverdue ? AnalysisColors.expense : AnalysisColors.accentPrimary).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 _categoryIcon(category),
-                color: isOverdue ? AppTheme.accentRed : AppTheme.accentBlue,
+                color: isOverdue ? AnalysisColors.expense : AnalysisColors.accentPrimary,
                 size: 22,
               ),
             ),
@@ -212,16 +213,16 @@ class BillReminderScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                     if (isPaid) ...[
                       SizedBox(width: 8),
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.accentGreen.withValues(alpha: 0.15),
+                          color: AnalysisColors.income.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text('PAID', style: TextStyle(fontSize: 9, color: AppTheme.accentGreen, fontWeight: FontWeight.w800)),
+                        child: Text('PAID', style: TextStyle(fontSize: 9, color: AnalysisColors.income, fontWeight: FontWeight.w800)),
                       ),
                     ],
                     if (isOverdue) ...[
@@ -229,17 +230,17 @@ class BillReminderScreen extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.accentRed.withValues(alpha: 0.15),
+                          color: AnalysisColors.expense.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text('OVERDUE', style: TextStyle(fontSize: 9, color: AppTheme.accentRed, fontWeight: FontWeight.w800)),
+                        child: Text('OVERDUE', style: TextStyle(fontSize: 9, color: AnalysisColors.expense, fontWeight: FontWeight.w800)),
                       ),
                     ],
                   ]),
                   SizedBox(height: 2),
                   Text(
-                    'Due on ${_ordinal(dueDay)} of every month${notes != null && notes.isNotEmpty ? ' · $notes' : ''}',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    'Due on ${_ordinal(dueDay)} of every month${notes != null && notes.isNotEmpty ? ' Â· $notes' : ''}',
+                    style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -248,7 +249,7 @@ class BillReminderScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('₹${_fmt(amount)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                Text('â‚¹${_fmt(amount)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 4),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -259,24 +260,24 @@ class BillReminderScreen extends StatelessWidget {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppTheme.accentGreen.withValues(alpha: 0.15),
+                            color: AnalysisColors.income.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text('Pay', style: TextStyle(fontSize: 11, color: AppTheme.accentGreen, fontWeight: FontWeight.w700)),
+                          child: Text('Pay', style: TextStyle(fontSize: 11, color: AnalysisColors.income, fontWeight: FontWeight.w700)),
                         ),
                       ),
                     SizedBox(width: 4),
                     PopupMenuButton<String>(
                       padding: EdgeInsets.zero,
                       iconSize: 18,
-                      color: AppTheme.cardDark,
+                      color: AnalysisColors.layer2,
                       onSelected: (v) {
                         if (v == 'edit') _showBillDialog(context, existing: bill);
                         if (v == 'delete') Provider.of<AppState>(context, listen: false).deleteBillReminder(id);
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AppTheme.accentRed))),
+                        PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AnalysisColors.expense))),
                       ],
                     ),
                   ],
@@ -315,7 +316,7 @@ class BillReminderScreen extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: AnalysisColors.layer3,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => StatefulBuilder(
@@ -328,30 +329,30 @@ class BillReminderScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(isEdit ? 'Edit Reminder' : 'New Bill Reminder',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 20),
                 TextField(
                   controller: titleCtrl,
                   autofocus: true,
-                  style: TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(labelText: 'Bill Name', hintText: 'e.g., Netflix, Rent, WiFi'),
                 ),
                 SizedBox(height: 16),
                 TextField(
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
-                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
-                  decoration: InputDecoration(labelText: 'Amount (₹)', prefixText: '₹ '),
+                  style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                  decoration: InputDecoration(labelText: 'Amount (â‚¹)', prefixText: 'â‚¹ '),
                 ),
                 SizedBox(height: 16),
                 TextField(
                   controller: dueDayCtrl,
                   keyboardType: TextInputType.number,
-                  style: TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(labelText: 'Due Day (1-31)', hintText: 'e.g., 5'),
                 ),
                 SizedBox(height: 16),
-                Text('Category', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                Text('Category', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
@@ -360,17 +361,17 @@ class BillReminderScreen extends StatelessWidget {
                     label: Text(c, style: TextStyle(fontSize: 12)),
                     selected: selectedCategory == c,
                     onSelected: (s) => setModal(() => selectedCategory = c),
-                    selectedColor: AppTheme.accentBlue.withValues(alpha: 0.2),
-                    backgroundColor: AppTheme.cardDark,
-                    labelStyle: TextStyle(color: selectedCategory == c ? AppTheme.accentBlue : AppTheme.textMuted),
+                    selectedColor: AnalysisColors.accentPrimary.withValues(alpha: 0.2),
+                    backgroundColor: AnalysisColors.layer2,
+                    labelStyle: TextStyle(color: selectedCategory == c ? AnalysisColors.accentPrimary : AnalysisColors.textTertiary),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    side: BorderSide(color: selectedCategory == c ? AppTheme.accentBlue : AppTheme.dividerColor),
+                    side: BorderSide(color: selectedCategory == c ? AnalysisColors.accentPrimary : AnalysisColors.divider),
                   )).toList(),
                 ),
                 SizedBox(height: 16),
                 TextField(
                   controller: notesCtrl,
-                  style: TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(labelText: 'Notes (optional)'),
                 ),
                 SizedBox(height: 24),
@@ -379,7 +380,7 @@ class BillReminderScreen extends StatelessWidget {
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentBlue,
+                      backgroundColor: AnalysisColors.accentPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () async {
@@ -398,7 +399,7 @@ class BillReminderScreen extends StatelessWidget {
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
                     child: Text(isEdit ? 'Save Changes' : 'Add Reminder',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   ),
                 ),
                 SizedBox(height: 8),

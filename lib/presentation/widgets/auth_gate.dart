@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../infrastructure/services/biometric_service.dart';
@@ -66,21 +67,21 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(backgroundColor: AppTheme.primaryDark);
+      return Scaffold(backgroundColor: AnalysisColors.layer0);
     }
 
     if (_isLocked && _isEnabled) {
       return Scaffold(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock_outline_rounded, size: 80, color: AppTheme.accentPurple),
+              Icon(Icons.lock_outline_rounded, size: 80, color: AnalysisColors.accentPurple),
               SizedBox(height: 24),
               Text(
                 'Life Ledger Locked',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AnalysisColors.textPrimary),
               ),
               SizedBox(height: 16),
               ElevatedButton.icon(
@@ -88,8 +89,8 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
                 icon: Icon(Icons.fingerprint),
                 label: Text('Unlock'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentPurple,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AnalysisColors.accentPurple,
+                  foregroundColor: AnalysisColors.textPrimary,
                   padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 ),
               ),

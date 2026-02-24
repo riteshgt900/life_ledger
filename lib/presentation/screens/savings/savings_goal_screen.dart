@@ -1,15 +1,17 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/app_state.dart';
 
 class SavingsGoalScreen extends StatelessWidget {
   const SavingsGoalScreen({super.key});
 
-  static const _goalColors = [
-    Color(0xFF4CAF50), Color(0xFF2196F3), Color(0xFF9C27B0),
-    Color(0xFFFF9800), Color(0xFFF44336), Color(0xFF00BCD4),
+  static List<Color> get _goalColors => [
+    AnalysisColors.income, AnalysisColors.accentPrimary, AnalysisColors.accentPurple,
+    AnalysisColors.accentTertiary, AnalysisColors.expense, AnalysisColors.catEducation,
   ];
 
   static const _goalIcons = [
@@ -25,9 +27,9 @@ class SavingsGoalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         title: Text('Savings Goals'),
         actions: [
           IconButton(
@@ -48,23 +50,23 @@ class SavingsGoalScreen extends StatelessWidget {
                   Container(
                     width: 80, height: 80,
                     decoration: BoxDecoration(
-                      color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                      color: AnalysisColors.accentPrimary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Icon(Icons.savings_rounded, size: 40, color: AppTheme.accentBlue),
+                    child: Icon(Icons.savings_rounded, size: 40, color: AnalysisColors.accentPrimary),
                   ),
                   SizedBox(height: 16),
-                  Text('No Goals Yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  Text('No Goals Yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   SizedBox(height: 8),
-                  Text('Set savings goals and\ntrack your progress', style: TextStyle(color: AppTheme.textMuted, height: 1.5), textAlign: TextAlign.center),
+                  Text('Set savings goals and\ntrack your progress', style: TextStyle(color: AnalysisColors.textTertiary, height: 1.5), textAlign: TextAlign.center),
                   SizedBox(height: 24),
                   ElevatedButton.icon(
                     onPressed: () => _showGoalDialog(context),
                     icon: Icon(Icons.add_rounded),
                     label: Text('Create Goal'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentBlue,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AnalysisColors.accentPrimary,
+                      foregroundColor: AnalysisColors.textPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                     ),
@@ -97,10 +99,10 @@ class SavingsGoalScreen extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 16),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.cardDark,
+                    color: AnalysisColors.layer2,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDone ? color.withValues(alpha: 0.6) : AppTheme.dividerColor,
+                      color: isDone ? color.withValues(alpha: 0.6) : AnalysisColors.divider,
                     ),
                   ),
                   child: Column(
@@ -124,7 +126,7 @@ class SavingsGoalScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(children: [
-                                    Text(name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                                    Text(name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                                     if (isDone) ...[
                                       SizedBox(width: 8),
                                       Container(
@@ -137,13 +139,13 @@ class SavingsGoalScreen extends StatelessWidget {
                                   if (targetDateMs != null)
                                     Text(
                                       'Target: ${DateFormat('dd MMM yyyy').format(DateTime.fromMillisecondsSinceEpoch(targetDateMs))}',
-                                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                      style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
                                     ),
                                 ],
                               ),
                             ),
                             PopupMenuButton<String>(
-                              color: AppTheme.cardDark,
+                              color: AnalysisColors.layer2,
                               onSelected: (v) {
                                 if (v == 'add') _showAddMoneyDialog(context, id, current, target);
                                 if (v == 'edit') _showGoalDialog(context, existing: g);
@@ -152,7 +154,7 @@ class SavingsGoalScreen extends StatelessWidget {
                               itemBuilder: (_) => [
                                 PopupMenuItem(value: 'add', child: Text('Add Money')),
                                 PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AppTheme.accentRed))),
+                                PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AnalysisColors.expense))),
                               ],
                             ),
                           ],
@@ -172,7 +174,7 @@ class SavingsGoalScreen extends StatelessWidget {
                                   child: Stack(children: [
                                     CircularProgressIndicator(
                                       value: ratio,
-                                      backgroundColor: AppTheme.dividerColor,
+                                      backgroundColor: AnalysisColors.divider,
                                       valueColor: AlwaysStoppedAnimation(color),
                                       strokeWidth: 5,
                                       strokeCap: StrokeCap.round,
@@ -188,13 +190,13 @@ class SavingsGoalScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(children: [
-                                        Text('₹${_fmt(current)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
-                                        Text(' / ₹${_fmt(target)}', style: TextStyle(fontSize: 13, color: AppTheme.textMuted)),
+                                        Text('â‚¹${_fmt(current)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
+                                        Text(' / â‚¹${_fmt(target)}', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary)),
                                       ]),
                                       SizedBox(height: 4),
                                       Text(
-                                        isDone ? '🎉 Goal reached!' : '₹${_fmt(remaining)} remaining',
-                                        style: TextStyle(fontSize: 12, color: isDone ? color : AppTheme.textMuted),
+                                        isDone ? 'ðŸŽ‰ Goal reached!' : 'â‚¹${_fmt(remaining)} remaining',
+                                        style: TextStyle(fontSize: 12, color: isDone ? color : AnalysisColors.textTertiary),
                                       ),
                                     ],
                                   ),
@@ -218,7 +220,7 @@ class SavingsGoalScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                               child: LinearProgressIndicator(
                                 value: ratio,
-                                backgroundColor: AppTheme.dividerColor,
+                                backgroundColor: AnalysisColors.divider,
                                 valueColor: AlwaysStoppedAnimation(color),
                                 minHeight: 8,
                               ),
@@ -248,14 +250,14 @@ class SavingsGoalScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardDark,
+        backgroundColor: AnalysisColors.layer2,
         title: Text('Add Money'),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(prefixText: '₹ ', hintText: '0'),
-          style: TextStyle(color: AppTheme.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+          decoration: InputDecoration(prefixText: 'â‚¹ ', hintText: '0'),
+          style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
@@ -268,7 +270,7 @@ class SavingsGoalScreen extends StatelessWidget {
                 Navigator.pop(ctx);
               }
             },
-            child: Text('Add', style: TextStyle(color: AppTheme.accentBlue)),
+            child: Text('Add', style: TextStyle(color: AnalysisColors.accentPrimary)),
           ),
         ],
       ),
@@ -287,7 +289,7 @@ class SavingsGoalScreen extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceDark,
+      backgroundColor: AnalysisColors.layer3,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => StatefulBuilder(
@@ -300,23 +302,23 @@ class SavingsGoalScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(isEdit ? 'Edit Goal' : 'New Savings Goal',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 20),
                 TextField(
                   controller: nameCtrl,
                   autofocus: true,
-                  style: TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(labelText: 'Goal Name', hintText: 'e.g., Emergency Fund, New Car'),
                 ),
                 SizedBox(height: 16),
                 TextField(
                   controller: targetCtrl,
                   keyboardType: TextInputType.number,
-                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
-                  decoration: InputDecoration(labelText: 'Target Amount (₹)', prefixText: '₹ '),
+                  style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                  decoration: InputDecoration(labelText: 'Target Amount (â‚¹)', prefixText: 'â‚¹ '),
                 ),
                 SizedBox(height: 20),
-                Text('Pick a Color', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                Text('Pick a Color', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 8),
                 Wrap(spacing: 8, children: _goalColors.map((c) => GestureDetector(
                   onTap: () => setModal(() => selectedColor = c),
@@ -325,23 +327,23 @@ class SavingsGoalScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: c,
                       shape: BoxShape.circle,
-                      border: selectedColor == c ? Border.all(color: Colors.white, width: 3) : null,
+                      border: selectedColor == c ? Border.all(color: AnalysisColors.textPrimary, width: 3) : null,
                     ),
                   ),
                 )).toList()),
                 SizedBox(height: 16),
-                Text('Pick an Icon', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                Text('Pick an Icon', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 8),
                 Wrap(spacing: 8, children: _goalIcons.map((ic) => GestureDetector(
                   onTap: () => setModal(() => selectedIcon = ic),
                   child: Container(
                     width: 40, height: 40,
                     decoration: BoxDecoration(
-                      color: selectedIcon == ic ? selectedColor.withValues(alpha: 0.2) : AppTheme.cardDark,
+                      color: selectedIcon == ic ? selectedColor.withValues(alpha: 0.2) : AnalysisColors.layer2,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: selectedIcon == ic ? selectedColor : AppTheme.dividerColor),
+                      border: Border.all(color: selectedIcon == ic ? selectedColor : AnalysisColors.divider),
                     ),
-                    child: Icon(ic, size: 20, color: selectedIcon == ic ? selectedColor : AppTheme.textMuted),
+                    child: Icon(ic, size: 20, color: selectedIcon == ic ? selectedColor : AnalysisColors.textTertiary),
                   ),
                 )).toList()),
                 SizedBox(height: 24),
@@ -350,7 +352,7 @@ class SavingsGoalScreen extends StatelessWidget {
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentBlue,
+                      backgroundColor: AnalysisColors.accentPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () async {
@@ -369,7 +371,7 @@ class SavingsGoalScreen extends StatelessWidget {
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
                     child: Text(isEdit ? 'Save Changes' : 'Create Goal',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   ),
                 ),
                 SizedBox(height: 8),

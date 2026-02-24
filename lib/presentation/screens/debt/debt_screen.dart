@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -27,20 +28,20 @@ class _DebtScreenState extends State<DebtScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardDark,
-        title: Text('Add Person', style: TextStyle(color: Colors.white)),
+        backgroundColor: AnalysisColors.layer2,
+        title: Text('Add Person', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: InputDecoration(labelText: 'Name', labelStyle: TextStyle(color: AppTheme.textSecondary)),
-              style: TextStyle(color: Colors.white),
+              decoration: InputDecoration(labelText: 'Name', labelStyle: TextStyle(color: AnalysisColors.textSecondary)),
+              style: TextStyle(color: AnalysisColors.textPrimary),
             ),
             TextField(
               controller: phoneController,
-              decoration: InputDecoration(labelText: 'Phone (Optional)', labelStyle: TextStyle(color: AppTheme.textSecondary)),
-              style: TextStyle(color: Colors.white),
+              decoration: InputDecoration(labelText: 'Phone (Optional)', labelStyle: TextStyle(color: AnalysisColors.textSecondary)),
+              style: TextStyle(color: AnalysisColors.textPrimary),
             ),
           ],
         ),
@@ -56,7 +57,7 @@ class _DebtScreenState extends State<DebtScreen> {
                 Navigator.pop(ctx);
               }
             },
-            child: Text('Add', style: TextStyle(color: AppTheme.accentPurple, fontWeight: FontWeight.bold)),
+            child: Text('Add', style: TextStyle(color: AnalysisColors.accentPurple, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -67,17 +68,17 @@ class _DebtScreenState extends State<DebtScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardDark,
-        title: Text('Settle with $name?', style: TextStyle(color: Colors.white)),
+        backgroundColor: AnalysisColors.layer2,
+        title: Text('Settle with $name?', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Text(
           'Mark ${NumberFormat.simpleCurrency(name: 'INR').format(amount)} as paid?',
-          style: TextStyle(color: AppTheme.textPrimary),
+          style: TextStyle(color: AnalysisColors.textPrimary),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Settle', style: TextStyle(color: AppTheme.accentGreen, fontWeight: FontWeight.bold)),
+            child: Text('Settle', style: TextStyle(color: AnalysisColors.income, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -86,7 +87,7 @@ class _DebtScreenState extends State<DebtScreen> {
     if (confirm == true && mounted) {
       await Provider.of<AppState>(context, listen: false).settleDebt(personId);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Settled with $name'), backgroundColor: AppTheme.accentGreen),
+        SnackBar(content: Text('Settled with $name'), backgroundColor: AnalysisColors.income),
       );
       setState(() {}); // Refresh list
     }
@@ -96,17 +97,17 @@ class _DebtScreenState extends State<DebtScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardDark,
-        title: Text('Delete $name?', style: TextStyle(color: Colors.white)),
+        backgroundColor: AnalysisColors.layer2,
+        title: Text('Delete $name?', style: TextStyle(color: AnalysisColors.textPrimary)),
         content: Text(
           'This will permanently remove this person and hide their debts. This cannot be undone.',
-          style: TextStyle(color: AppTheme.textPrimary),
+          style: TextStyle(color: AnalysisColors.textPrimary),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Delete', style: TextStyle(color: AppTheme.accentRed, fontWeight: FontWeight.bold)),
+            child: Text('Delete', style: TextStyle(color: AnalysisColors.expense, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -115,7 +116,7 @@ class _DebtScreenState extends State<DebtScreen> {
     if (confirm == true && mounted) {
       await Provider.of<AppState>(context, listen: false).deletePerson(personId);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted $name'), backgroundColor: AppTheme.accentRed),
+        SnackBar(content: Text('Deleted $name'), backgroundColor: AnalysisColors.expense),
       );
       setState(() {}); 
     }
@@ -124,9 +125,9 @@ class _DebtScreenState extends State<DebtScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         title: Text('Debt Manager', style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(onPressed: _showAddPersonDialog, icon: Icon(Icons.person_add_rounded)),
@@ -136,7 +137,7 @@ class _DebtScreenState extends State<DebtScreen> {
         future: Provider.of<AppState>(context).getDebts(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: AppTheme.accentPurple));
+            return Center(child: CircularProgressIndicator(color: AnalysisColors.accentPurple));
           }
 
           final debts = snapshot.data ?? [];
@@ -146,9 +147,9 @@ class _DebtScreenState extends State<DebtScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.thumb_up_alt_rounded, size: 60, color: AppTheme.textMuted),
+                  Icon(Icons.thumb_up_alt_rounded, size: 60, color: AnalysisColors.textTertiary),
                   SizedBox(height: 16),
-                  Text('No outstanding debts!', style: TextStyle(color: AppTheme.textMuted, fontSize: 16)),
+                  Text('No outstanding debts!', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 16)),
                 ],
               ),
             );
@@ -161,35 +162,35 @@ class _DebtScreenState extends State<DebtScreen> {
               final debt = debts[index];
               final amount = (debt['total_owed'] as num).toDouble();
               return Card(
-                color: AppTheme.cardDark,
+                color: AnalysisColors.layer2,
                 margin: EdgeInsets.only(bottom: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 child: ListTile(
                   contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: CircleAvatar(
-                    backgroundColor: AppTheme.accentPurple.withValues(alpha: 0.2),
+                    backgroundColor: AnalysisColors.accentPurple.withValues(alpha: 0.2),
                     child: Text(
                       (debt['person_name'] as String)[0].toUpperCase(),
-                      style: TextStyle(color: AppTheme.accentPurple, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: AnalysisColors.accentPurple, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  title: Text(debt['person_name'] as String, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                  subtitle: Text('${debt['transaction_count']} transactions', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+                  title: Text(debt['person_name'] as String, style: TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600)),
+                  subtitle: Text('${debt['transaction_count']} transactions', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 12)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         NumberFormat.simpleCurrency(name: 'INR').format(amount),
-                        style: TextStyle(color: AppTheme.accentRed, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: TextStyle(color: AnalysisColors.expense, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       SizedBox(width: 8),
                       IconButton(
-                        icon: Icon(Icons.check_circle_outline_rounded, color: AppTheme.accentGreen),
+                        icon: Icon(Icons.check_circle_outline_rounded, color: AnalysisColors.income),
                         onPressed: () => _settleDebt(debt['person_id'], debt['person_name'], amount),
                         tooltip: 'Settle Up',
                       ),
                       IconButton(
-                        icon: Icon(Icons.delete_outline_rounded, color: AppTheme.textMuted),
+                        icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.textTertiary),
                         onPressed: () => _deleteData(debt['person_id'], debt['person_name']),
                         tooltip: 'Delete Person',
                       ),

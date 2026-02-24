@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -60,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ],
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: AnalysisColors.textPrimary.withValues(alpha: 0.1),
                   width: 1.5,
                 ),
               ),
@@ -87,13 +88,13 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontSize: 32,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 2.0,
-                color: Colors.white,
+                color: AnalysisColors.textPrimary,
               ),
             )
             .animate()
             .slideY(begin: 0.5, end: 0, duration: 800.ms, delay: 300.ms, curve: Curves.easeOutCubic)
             .fade(duration: 800.ms, delay: 300.ms)
-            .shimmer(delay: 1100.ms, duration: 1200.ms, color: Color(0xFF4F8EF7).withValues(alpha: 0.5)),
+            .shimmer(delay: 1100.ms, duration: 1200.ms, color: AnalysisColors.accentPrimary.withValues(alpha: 0.5)),
             
             SizedBox(height: 8),
 

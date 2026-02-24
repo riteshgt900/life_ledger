@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -350,8 +351,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
                       GestureDetector(
                         onTap: () => setState(() => _selectedImage = null),
                         child: Container(
-                          decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                          child: Icon(Icons.close, size: 16, color: Colors.white),
+                          decoration: BoxDecoration(color: AnalysisColors.layer0.withOpacity(0.54), shape: BoxShape.circle),
+                          child: Icon(Icons.close, size: 16, color: AnalysisColors.textPrimary),
                         ),
                       )
                     ],

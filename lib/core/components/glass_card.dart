@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import '../theme/color_tokens.dart';
 import '../theme/spacing.dart';
@@ -39,7 +40,7 @@ class GlassCard extends StatelessWidget {
             : null),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: AnalysisColors.layer0.withOpacity(0.2),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),

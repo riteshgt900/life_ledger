@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -18,12 +19,12 @@ class TripScreen extends StatelessWidget {
     final pastTrips = trips.where((t) => t.status == 'completed').toList();
 
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             floating: true,
-            backgroundColor: AppTheme.primaryDark,
+            backgroundColor: AnalysisColors.layer0,
             title: Text('Trips', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
           ),
           SliverToBoxAdapter(
@@ -33,7 +34,7 @@ class TripScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Text('Active & Upcoming', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                child: Text('Active & Upcoming', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AnalysisColors.textPrimary)),
               ),
             ),
             SliverList(
@@ -47,7 +48,7 @@ class TripScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Text('Past Trips', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
+                child: Text('Past Trips', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AnalysisColors.textTertiary)),
               ),
             ),
             SliverList(
@@ -62,9 +63,9 @@ class TripScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddTripScreen())),
-        backgroundColor: AppTheme.accentPurple,
-        icon: Icon(Icons.add_rounded, color: Colors.white),
-        label: Text('New Trip', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        backgroundColor: AnalysisColors.accentPurple,
+        icon: Icon(Icons.add_rounded, color: AnalysisColors.layer0),
+        label: Text('New Trip', style: TextStyle(color: AnalysisColors.layer0, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -80,9 +81,9 @@ class TripScreen extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppTheme.cardGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: AnalysisColors.divider),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(color: AnalysisColors.layer0.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Column(
@@ -93,30 +94,30 @@ class TripScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Total Trip Spending', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+                  Text('Total Trip Spending', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13)),
                   SizedBox(height: 4),
                   Text(
-                    NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(totalSpent),
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white),
+                    NumberFormat.currency(symbol: 'â‚¹', decimalDigits: 0).format(totalSpent),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary),
                   ),
                 ],
               ),
               Container(
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.accentPurple.withOpacity(0.2),
+                  color: AnalysisColors.accentPurple.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.flight_takeoff_rounded, color: AppTheme.accentPurple),
+                child: Icon(Icons.flight_takeoff_rounded, color: AnalysisColors.accentPurple),
               ),
             ],
           ),
           SizedBox(height: 20),
           Row(
             children: [
-              _buildStatBadge(Icons.explore, '$activeCount Active', AppTheme.accentBlue),
+              _buildStatBadge(Icons.explore, '$activeCount Active', AnalysisColors.accentPrimary),
               SizedBox(width: 12),
-              _buildStatBadge(Icons.map, '${trips.length} Total', AppTheme.accentPink),
+              _buildStatBadge(Icons.map, '${trips.length} Total', AnalysisColors.catEntertainment),
             ],
           ),
         ],
@@ -154,9 +155,9 @@ class TripScreen extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.cardDark,
+          color: AnalysisColors.layer2,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppTheme.dividerColor),
+          border: Border.all(color: AnalysisColors.divider),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +174,7 @@ class TripScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18, 
                           fontWeight: FontWeight.w600,
-                          color: isPast ? AppTheme.textMuted : AppTheme.textPrimary,
+                          color: isPast ? AnalysisColors.textTertiary : AnalysisColors.textPrimary,
                           decoration: isPast ? TextDecoration.lineThrough : null,
                         ),
                       ),
@@ -181,9 +182,9 @@ class TripScreen extends StatelessWidget {
                         SizedBox(height: 4),
                         Row(
                           children: [
-                            Icon(Icons.location_on, size: 12, color: AppTheme.textMuted),
+                            Icon(Icons.location_on, size: 12, color: AnalysisColors.textTertiary),
                             SizedBox(width: 4),
-                            Text(trip.destination!, style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                            Text(trip.destination!, style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                           ],
                         ),
                       ],
@@ -200,11 +201,11 @@ class TripScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Spent: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent)}',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary),
                   ),
                   Text(
                     'Budget: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.budget)}',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                    style: TextStyle(fontSize: 13, color: AnalysisColors.textPrimary),
                   ),
                 ],
               ),
@@ -213,9 +214,9 @@ class TripScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: progress,
-                  backgroundColor: AppTheme.surfaceDark,
+                  backgroundColor: AnalysisColors.layer3,
                   valueColor: AlwaysStoppedAnimation(
-                    progress > 0.9 ? AppTheme.accentRed : AppTheme.accentPurple,
+                    progress > 0.9 ? AnalysisColors.expense : AnalysisColors.accentPurple,
                   ),
                   minHeight: 6,
                 ),
@@ -223,18 +224,18 @@ class TripScreen extends StatelessWidget {
             ] else
               Text(
                 'Spent: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent)}',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.accentPurple),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AnalysisColors.accentPurple),
               ),
             
             if (trip.startDate != null) ...[
               SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.calendar_today, size: 12, color: AppTheme.textMuted),
+                  Icon(Icons.calendar_today, size: 12, color: AnalysisColors.textTertiary),
                   SizedBox(width: 6),
                   Text(
                     '${DateFormat('MMM d').format(trip.startDate!)}${trip.endDate != null ? ' - ${DateFormat('MMM d').format(trip.endDate!)}' : ''}',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary),
                   ),
                 ],
               ),
@@ -248,9 +249,9 @@ class TripScreen extends StatelessWidget {
   Widget _buildStatusChip(String status) {
     Color color;
     switch (status.toLowerCase()) {
-      case 'active': color = AppTheme.accentGreen; break;
-      case 'completed': color = AppTheme.textMuted; break;
-      default: color = AppTheme.accentBlue;
+      case 'active': color = AnalysisColors.income; break;
+      case 'completed': color = AnalysisColors.textTertiary; break;
+      default: color = AnalysisColors.accentPrimary;
     }
     
     return Container(

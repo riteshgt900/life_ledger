@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -85,7 +86,7 @@ class ToolsHubScreen extends StatelessWidget {
                   _ToolItem(
                     title: 'Analytics',
                     icon: Icons.bar_chart_rounded,
-                    color: Colors.pinkAccent,
+                    color: AnalysisColors.catEntertainment,
                     onTap: () => _nav(context, AnalyticsScreen()),
                   ),
                   _ToolItem(

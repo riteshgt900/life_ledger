@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -16,22 +17,22 @@ class EventDetailScreen extends StatelessWidget {
     final fd = event.financialDetail;
     final isExpense = fd?.transactionType == TransactionType.debit;
     final catDef = _findCategory(event.category);
-    final catColor = catDef?.color ?? AppTheme.accentBlue;
+    final catColor = catDef?.color ?? AnalysisColors.accentPrimary;
     final catIcon = catDef?.icon ?? Icons.circle;
 
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            backgroundColor: AppTheme.primaryDark,
+            backgroundColor: AnalysisColors.layer0,
             expandedHeight: 180,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [catColor.withValues(alpha: 0.2), AppTheme.primaryDark],
+                    colors: [catColor.withValues(alpha: 0.2), AnalysisColors.layer0],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -53,7 +54,7 @@ class EventDetailScreen extends StatelessWidget {
                       if (fd != null)
                         Text(
                           '${isExpense ? "-" : "+"}${Money.fromRupees(fd.amount).format()}',
-                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: isExpense ? AppTheme.accentRed : AppTheme.accentGreen),
+                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: isExpense ? AnalysisColors.expense : AnalysisColors.income),
                         ),
                     ],
                   ),
@@ -62,19 +63,19 @@ class EventDetailScreen extends StatelessWidget {
             ),
             actions: [
               IconButton(
-                icon: Icon(Icons.delete_outline_rounded, color: AppTheme.accentRed),
+                icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.expense),
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      backgroundColor: AppTheme.cardDark,
+                      backgroundColor: AnalysisColors.layer2,
                       title: Text('Delete Event'),
                       content: Text('This cannot be undone.'),
                       actions: [
                         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
+                          child: Text('Delete', style: TextStyle(color: AnalysisColors.expense)),
                         ),
                       ],
                     ),
@@ -96,15 +97,15 @@ class EventDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Title
-                  Text(event.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  Text(event.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   SizedBox(height: 4),
                   Text(event.category, style: TextStyle(fontSize: 14, color: catColor, fontWeight: FontWeight.w500)),
                   SizedBox(height: 16),
 
                   // Date & Time
                   _detailCard(children: [
-                    _detailRow(Icons.calendar_today_rounded, 'Date', DateFormat('EEEE, d MMMM yyyy').format(event.eventDateTime), AppTheme.accentBlue),
-                    _detailRow(Icons.access_time_rounded, 'Time', DateFormat('h:mm a').format(event.eventDateTime), AppTheme.accentPurple),
+                    _detailRow(Icons.calendar_today_rounded, 'Date', DateFormat('EEEE, d MMMM yyyy').format(event.eventDateTime), AnalysisColors.accentPrimary),
+                    _detailRow(Icons.access_time_rounded, 'Time', DateFormat('h:mm a').format(event.eventDateTime), AnalysisColors.accentPurple),
                     _detailRow(Icons.category_rounded, 'Type', event.eventType.label, catColor),
                   ]),
                   SizedBox(height: 12),
@@ -113,14 +114,14 @@ class EventDetailScreen extends StatelessWidget {
                   if (fd != null) ...[
                     _detailCard(children: [
                       _detailRow(Icons.swap_horiz_rounded, 'Transaction', fd.transactionType.label,
-                          isExpense ? AppTheme.accentRed : AppTheme.accentGreen),
+                          isExpense ? AnalysisColors.expense : AnalysisColors.income),
                       _detailRow(Icons.payments_rounded, 'Amount', Money.fromRupees(fd.amount).format(),
-                          isExpense ? AppTheme.accentRed : AppTheme.accentGreen),
+                          isExpense ? AnalysisColors.expense : AnalysisColors.income),
                       if (fd.paymentPlatform != null)
-                        _detailRow(Icons.payment_rounded, 'Platform', fd.paymentPlatform!, AppTheme.accentBlue),
+                        _detailRow(Icons.payment_rounded, 'Platform', fd.paymentPlatform!, AnalysisColors.accentPrimary),
                       if (fd.isReimbursed) ...[
-                        _detailRow(Icons.undo_rounded, 'Reimbursed', Money.fromRupees(fd.reimbursedAmount).format(), AppTheme.accentGreen),
-                        _detailRow(Icons.account_balance_wallet_rounded, 'Net Cost', Money.fromRupees(fd.netAmount).format(), AppTheme.accentOrange),
+                        _detailRow(Icons.undo_rounded, 'Reimbursed', Money.fromRupees(fd.reimbursedAmount).format(), AnalysisColors.income),
+                        _detailRow(Icons.account_balance_wallet_rounded, 'Net Cost', Money.fromRupees(fd.netAmount).format(), AnalysisColors.accentTertiary),
                       ],
                     ]),
                     SizedBox(height: 12),
@@ -132,12 +133,12 @@ class EventDetailScreen extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.only(bottom: 8),
                         child: Row(children: [
-                          Icon(Icons.notes_rounded, size: 18, color: AppTheme.accentPurple),
+                          Icon(Icons.notes_rounded, size: 18, color: AnalysisColors.accentPurple),
                           SizedBox(width: 8),
-                          Text('Notes', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
+                          Text('Notes', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AnalysisColors.textTertiary)),
                         ]),
                       ),
-                      Text(event.notes!, style: TextStyle(fontSize: 14, color: AppTheme.textPrimary, height: 1.5)),
+                      Text(event.notes!, style: TextStyle(fontSize: 14, color: AnalysisColors.textPrimary, height: 1.5)),
                     ]),
                     SizedBox(height: 12),
                   ],
@@ -145,16 +146,16 @@ class EventDetailScreen extends StatelessWidget {
                   // Mood
                   if (event.moodLevel != null)
                     _detailCard(children: [
-                      _detailRow(Icons.emoji_emotions_rounded, 'Mood', event.moodLevel!.label, AppTheme.accentPink),
+                      _detailRow(Icons.emoji_emotions_rounded, 'Mood', event.moodLevel!.label, AnalysisColors.catEntertainment),
                     ]),
 
                   // Metadata
                   SizedBox(height: 16),
                   Text('Created: ${DateFormat('d MMM yyyy, h:mm a').format(event.createdAt)}',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                      style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary)),
                   if (event.updatedAt != event.createdAt)
                     Text('Updated: ${DateFormat('d MMM yyyy, h:mm a').format(event.updatedAt)}',
-                        style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                        style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary)),
                 ],
               ),
             ),
@@ -171,9 +172,9 @@ class EventDetailScreen extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: AnalysisColors.layer2,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: AnalysisColors.divider),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
@@ -186,8 +187,8 @@ class EventDetailScreen extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: color),
           SizedBox(width: 10),
-          Text('$label: ', style: TextStyle(fontSize: 13, color: AppTheme.textMuted)),
-          Expanded(child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary))),
+          Text('$label: ', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary)),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AnalysisColors.textPrimary))),
         ],
       ),
     );

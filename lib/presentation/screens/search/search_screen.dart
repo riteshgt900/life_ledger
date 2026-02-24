@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -44,20 +45,20 @@ class _SearchScreenState extends State<SearchScreen> {
     final state = Provider.of<AppState>(context, listen: false);
 
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         title: TextField(
           controller: _controller,
           autofocus: true,
-          style: TextStyle(color: AppTheme.textPrimary, fontSize: 16),
+          style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 16),
           decoration: InputDecoration(
             hintText: 'Search events, categories, notes...',
-            hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 15),
+            hintStyle: TextStyle(color: AnalysisColors.textTertiary, fontSize: 15),
             border: InputBorder.none,
             suffixIcon: _controller.text.isNotEmpty
                 ? IconButton(
-                    icon: Icon(Icons.clear_rounded, color: AppTheme.textMuted, size: 20),
+                    icon: Icon(Icons.clear_rounded, color: AnalysisColors.textTertiary, size: 20),
                     onPressed: () {
                       _controller.clear();
                       setState(() { _results = []; _hasSearched = false; });
@@ -70,7 +71,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Builder(builder: (ctx) {
         if (_isSearching) {
-          return Center(child: CircularProgressIndicator(color: AppTheme.accentBlue));
+          return Center(child: CircularProgressIndicator(color: AnalysisColors.accentPrimary));
         }
 
         if (!_hasSearched) {
@@ -81,15 +82,15 @@ class _SearchScreenState extends State<SearchScreen> {
                 Container(
                   width: 72, height: 72,
                   decoration: BoxDecoration(
-                    color: AppTheme.accentPurple.withValues(alpha: 0.1),
+                    color: AnalysisColors.accentPurple.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Icon(Icons.search_rounded, size: 36, color: AppTheme.accentPurple),
+                  child: Icon(Icons.search_rounded, size: 36, color: AnalysisColors.accentPurple),
                 ),
                 SizedBox(height: 16),
-                Text('Search your life', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                Text('Search your life', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 6),
-                Text('Find events by title, category, or notes', style: TextStyle(color: AppTheme.textMuted)),
+                Text('Find events by title, category, or notes', style: TextStyle(color: AnalysisColors.textTertiary)),
               ],
             ),
           );
@@ -100,11 +101,11 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.sentiment_dissatisfied_rounded, size: 48, color: AppTheme.textMuted),
+                Icon(Icons.sentiment_dissatisfied_rounded, size: 48, color: AnalysisColors.textTertiary),
                 SizedBox(height: 12),
                 Text(
                   'No results for "${_controller.text}"',
-                  style: TextStyle(fontSize: 16, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 16, color: AnalysisColors.textTertiary),
                 ),
               ],
             ),
@@ -118,7 +119,7 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Text(
                 '${_results.length} result${_results.length == 1 ? '' : 's'}',
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary, fontWeight: FontWeight.w500),
               ),
             ),
             Expanded(
@@ -136,10 +137,10 @@ class _SearchScreenState extends State<SearchScreen> {
                         alignment: Alignment.centerRight,
                         padding: EdgeInsets.only(right: 20),
                         decoration: BoxDecoration(
-                          color: AppTheme.accentRed.withOpacity(0.15),
+                          color: AnalysisColors.expense.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Icon(Icons.delete_outline, color: AppTheme.accentRed),
+                        child: Icon(Icons.delete_outline, color: AnalysisColors.expense),
                       ),
                       onDismissed: (direction) {
                         state.deleteEvent(event.id);
@@ -174,13 +175,13 @@ class _SearchResultCard extends StatelessWidget {
     final typeName = fd?.transactionType.name;
     final isExpense = typeName == 'debit';
     final isIncome = typeName == 'credit';
-    final amountColor = isExpense ? AppTheme.accentRed : (isIncome ? AppTheme.accentGreen : AppTheme.accentBlue);
+    final amountColor = isExpense ? AnalysisColors.expense : (isIncome ? AnalysisColors.income : AnalysisColors.accentPrimary);
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: AnalysisColors.layer2,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: AnalysisColors.divider),
       ),
       child: ListTile(
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -192,24 +193,24 @@ class _SearchResultCard extends StatelessWidget {
             Row(children: [
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: AppTheme.accentBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
-                child: _HighlightText(text: event.category, query: query, fontSize: 10, baseColor: AppTheme.accentBlue),
+                decoration: BoxDecoration(color: AnalysisColors.accentPrimary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                child: _HighlightText(text: event.category, query: query, fontSize: 10, baseColor: AnalysisColors.accentPrimary),
               ),
               SizedBox(width: 8),
               Text(
                 DateFormat('dd MMM yyyy').format(event.eventDateTime),
-                style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
               ),
             ]),
             if (event.notes != null && event.notes!.isNotEmpty) ...[
               SizedBox(height: 4),
-              _HighlightText(text: event.notes!, query: query, fontSize: 11, baseColor: AppTheme.textMuted, maxLines: 2),
+              _HighlightText(text: event.notes!, query: query, fontSize: 11, baseColor: AnalysisColors.textTertiary, maxLines: 2),
             ],
           ],
         ),
         trailing: fd != null
             ? Text(
-                '${isExpense ? '-' : '+'}₹${fd.amount.toStringAsFixed(0)}',
+                '${isExpense ? '-' : '+'}â‚¹${fd.amount.toStringAsFixed(0)}',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: amountColor),
               )
             : null,
@@ -235,7 +236,7 @@ class _HighlightText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = baseColor ?? AppTheme.textPrimary;
+    final activeColor = baseColor ?? AnalysisColors.textPrimary;
 
     if (query.isEmpty) {
       return Text(text, style: TextStyle(color: activeColor, fontSize: fontSize), maxLines: maxLines, overflow: maxLines != null ? TextOverflow.ellipsis : null);
@@ -257,7 +258,7 @@ class _HighlightText extends StatelessWidget {
       }
       spans.add(TextSpan(
         text: text.substring(idx, idx + query.length),
-        style: TextStyle(color: AppTheme.accentBlue, fontWeight: FontWeight.bold, fontSize: fontSize, backgroundColor: AppTheme.accentPurple.withValues(alpha: 0.12)),
+        style: TextStyle(color: AnalysisColors.accentPrimary, fontWeight: FontWeight.bold, fontSize: fontSize, backgroundColor: AnalysisColors.accentPurple.withValues(alpha: 0.12)),
       ));
       start = idx + query.length;
     }

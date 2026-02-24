@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:life_ledger/core/theme/text_tokens.dart';
@@ -75,27 +76,49 @@ class AppearanceSettingsScreen extends StatelessWidget {
                   onTap: () => appState.setThemePreset('sunrise'),
                 ),
 
+                _buildThemeCard(
+                  context: context,
+                  presetKey: 'ocean',
+                  title: 'Deep Ocean',
+                  description: 'Cool aquatic blues with bright cyan streaks.',
+                  primaryColor: Color(0xFF00E5FF),
+                  secondaryColor: Color(0xFF112236),
+                  isSelected: appState.currentThemePreset == 'ocean',
+                  onTap: () => appState.setThemePreset('ocean'),
+                ),
+
+                _buildThemeCard(
+                  context: context,
+                  presetKey: 'royal',
+                  title: 'Royal Amethyst',
+                  description: 'Rich dark purples with brilliant gold highlights.',
+                  primaryColor: Color(0xFFFFD700),
+                  secondaryColor: Color(0xFF261036),
+                  isSelected: appState.currentThemePreset == 'royal',
+                  onTap: () => appState.setThemePreset('royal'),
+                ),
+
                 SizedBox(height: SpacingTokens.p6),
-                GlassCard(
-                  child: Padding(
-                    padding: EdgeInsets.all(SpacingTokens.p4),
-                    child: Row(
-                      children: [
-                        Icon(Icons.brush_rounded, color: AnalysisColors.accentPrimary, size: 28),
-                        SizedBox(width: SpacingTokens.p3),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('More Themes Coming Soon', style: TextTokens.textTheme.titleMedium),
-                              SizedBox(height: 4),
-                              Text('We are adding a fully customizable color wheel in Phase 2.', style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textSecondary)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                
+                // Custom Theme Entry Point
+                _buildThemeCard(
+                  context: context,
+                  presetKey: 'custom',
+                  title: 'Custom Recipe',
+                  description: 'Build your own fully dynamic color engine.',
+                  primaryColor: Colors.grey,
+                  secondaryColor: AnalysisColors.layer1,
+                  isSelected: appState.currentThemePreset == 'custom',
+                  onTap: () {
+                    if (appState.currentThemePreset != 'custom') {
+                      // Navigate to the editor directly if not already selected
+                      Navigator.pushNamed(context, '/custom_theme');
+                    } else {
+                      // Open editor directly
+                      Navigator.pushNamed(context, '/custom_theme');
+                    }
+                  },
+                  isCustom: true,
                 ),
               ],
             ),
@@ -114,6 +137,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
     required Color secondaryColor,
     required bool isSelected,
     required VoidCallback onTap,
+    bool isCustom = false,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -145,9 +169,11 @@ class AppearanceSettingsScreen extends StatelessWidget {
                     bottomLeft: Radius.circular(SpacingTokens.r3 - 1),
                   ),
                 ),
-                child: isSelected 
-                    ? Center(child: Icon(Icons.check_circle, color: Colors.white, size: 28))
-                    : null,
+                child: isCustom 
+                    ? Center(child: Icon(Icons.tune_rounded, color: Colors.white, size: 28))
+                    : isSelected 
+                      ? Center(child: Icon(Icons.check_circle, color: Colors.white, size: 28))
+                      : null,
               ),
               Expanded(
                 child: Padding(

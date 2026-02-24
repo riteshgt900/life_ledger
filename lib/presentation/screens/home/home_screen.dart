@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -196,7 +197,7 @@ class HomeScreen extends StatelessWidget {
                 Container(
                   height: 30, 
                   width: 1, 
-                  color: Colors.white.withOpacity(0.1),
+                  color: AnalysisColors.textPrimary.withOpacity(0.1),
                   margin: EdgeInsets.symmetric(horizontal: SpacingTokens.p4),
                 ),
                 _buildHeroStat('Expense', state.monthlyExpense, AnalysisColors.expense, Icons.arrow_upward),

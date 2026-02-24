@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
@@ -17,19 +18,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<_OnboardingPage> _pages = [
     _OnboardingPage(
       icon: Icons.auto_stories_rounded,
-      color: AppTheme.accentBlue,
+      color: AnalysisColors.accentPrimary,
       title: 'Welcome to Life Ledger',
-      subtitle: 'Your lifetime digital autobiography.\nEvery expense, every trip, every memory — all in one place.',
+      subtitle: 'Your lifetime digital autobiography.\nEvery expense, every trip, every memory â€” all in one place.',
     ),
     _OnboardingPage(
       icon: Icons.lock_rounded,
-      color: AppTheme.accentGreen,
+      color: AnalysisColors.income,
       title: '100% Offline & Private',
       subtitle: 'Your data never leaves your device.\nNo cloud, no analytics, no tracking.\nJust you and your journal.',
     ),
     _OnboardingPage(
       icon: Icons.rocket_launch_rounded,
-      color: AppTheme.accentPurple,
+      color: AnalysisColors.accentPurple,
       title: 'Ready to Begin',
       subtitle: 'Track expenses, plan trips, journal your days.\nBuild a ledger that lasts a lifetime.',
     ),
@@ -38,7 +39,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       body: SafeArea(
         child: Column(
           children: [
@@ -47,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.topRight,
               child: TextButton(
                 onPressed: _completeOnboarding,
-                child: Text('Skip', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
+                child: Text('Skip', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 14)),
               ),
             ),
 
@@ -80,19 +81,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         SizedBox(height: 40),
                         ShaderMask(
                           shaderCallback: (bounds) => LinearGradient(
-                            colors: [page.color, Colors.white],
+                            colors: [page.color, AnalysisColors.textPrimary],
                           ).createShader(bounds),
                           child: Text(
                             page.title,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary),
                           ),
                         ),
                         SizedBox(height: 16),
                         Text(
                           page.subtitle,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 15, color: AppTheme.textSecondary, height: 1.6),
+                          style: TextStyle(fontSize: 15, color: AnalysisColors.textSecondary, height: 1.6),
                         ),
                       ],
                     ),
@@ -117,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
-                          color: _currentPage == i ? _pages[i].color : AppTheme.dividerColor,
+                          color: _currentPage == i ? _pages[i].color : AnalysisColors.divider,
                         ),
                       );
                     }),
@@ -134,7 +135,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _pages[_currentPage].color,
-                      foregroundColor: Colors.black,
+                      foregroundColor: AnalysisColors.layer0,
                       padding: EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),

@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'color_tokens.dart';
@@ -29,31 +30,31 @@ class AppTheme {
   // ===========================================================================
   // GRADIENTS (Updated to new palette)
   // ===========================================================================
-  static LinearGradient primaryGradient = LinearGradient(
+  static LinearGradient get primaryGradient => LinearGradient(
     colors: [AnalysisColors.accentPrimary, AnalysisColors.accentPrimaryBright],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static LinearGradient surfaceGradient = LinearGradient(
+  static LinearGradient get surfaceGradient => LinearGradient(
     colors: [AnalysisColors.layer1, AnalysisColors.layer0],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  static LinearGradient cardGradient = LinearGradient(
+  static LinearGradient get cardGradient => LinearGradient(
     colors: [AnalysisColors.layer2, AnalysisColors.layer3],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static LinearGradient incomeGradient = LinearGradient(
+  static LinearGradient get incomeGradient => LinearGradient(
     colors: [AnalysisColors.income, AnalysisColors.accentSecondaryDim],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static LinearGradient expenseGradient = LinearGradient(
+  static LinearGradient get expenseGradient => LinearGradient(
     colors: [AnalysisColors.expense, AnalysisColors.expenseDim],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/widgets/auth_gate.dart';
 import 'presentation/screens/tools/tools_hub_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
+import 'presentation/screens/settings/custom_theme_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +37,9 @@ class LifeLedgerApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme, // Ensure this uses new tokens internally
       home: const SplashScreen(),
+      routes: {
+        '/custom_theme': (context) => const CustomThemeScreen(),
+      },
     );
   }
 }
@@ -137,7 +142,7 @@ class MainShell extends StatelessWidget {
             border: Border.all(color: AnalysisColors.borderDefault.withOpacity(0.5), width: 0.5),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: AnalysisColors.layer0.withOpacity(0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
                 spreadRadius: -5,
@@ -178,9 +183,9 @@ class MainShell extends StatelessWidget {
                           offset: const Offset(0, 4),
                         ),
                       ],
-                      border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
+                      border: Border.all(color: AnalysisColors.textPrimary.withValues(alpha: 0.2), width: 1),
                     ),
-                    child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                    child: Icon(Icons.add_rounded, color: AnalysisColors.textPrimary, size: 30),
                   ),
                 ),
               ),

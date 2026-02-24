@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -83,7 +84,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     _currentThemePreset = await SecureStorageService.instance.getThemePreset();
-    AnalysisColors.applyPreset(_currentThemePreset);
+    if (_currentThemePreset == 'custom') {
+      final customColors = await SecureStorageService.instance.getCustomThemeColors();
+      if (customColors != null && customColors.isNotEmpty) {
+        AnalysisColors.applyCustomTheme(customColors);
+      } else {
+        AnalysisColors.applyPreset('midnight');
+        _currentThemePreset = 'midnight';
+      }
+    } else {
+      AnalysisColors.applyPreset(_currentThemePreset);
+    }
 
     await _updateStreaks();
 
@@ -142,9 +153,14 @@ class AppState extends ChangeNotifier {
   }
 
   /// Change Global Theme
-  Future<void> setThemePreset(String preset) async {
+  Future<void> setThemePreset(String preset, [Map<String, int>? customColors]) async {
     _currentThemePreset = preset;
-    AnalysisColors.applyPreset(preset);
+    if (preset == 'custom' && customColors != null) {
+      AnalysisColors.applyCustomTheme(customColors);
+      await SecureStorageService.instance.saveCustomThemeColors(customColors);
+    } else {
+      AnalysisColors.applyPreset(preset);
+    }
     await SecureStorageService.instance.saveThemePreset(preset);
     notifyListeners();
   }

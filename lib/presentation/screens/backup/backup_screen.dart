@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -98,7 +99,7 @@ class _BackupScreenState extends State<BackupScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Backup failed: $e'), backgroundColor: AppTheme.accentRed),
+            SnackBar(content: Text('Backup failed: $e'), backgroundColor: AnalysisColors.expense),
         );
       }
     } finally {
@@ -113,17 +114,17 @@ class _BackupScreenState extends State<BackupScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardDark,
-        title: Text('Restore Backup?', style: TextStyle(color: AppTheme.accentRed)),
+        backgroundColor: AnalysisColors.layer2,
+        title: Text('Restore Backup?', style: TextStyle(color: AnalysisColors.expense)),
         content: Text(
           'This will overwrite ALL current data with the backup.\nThis action cannot be undone.',
-          style: TextStyle(color: AppTheme.textPrimary),
+          style: TextStyle(color: AnalysisColors.textPrimary),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true), 
-            child: Text('Restore', style: TextStyle(color: AppTheme.accentRed, fontWeight: FontWeight.bold)),
+            child: Text('Restore', style: TextStyle(color: AnalysisColors.expense, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -155,7 +156,7 @@ class _BackupScreenState extends State<BackupScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Restore failed: $e'), backgroundColor: AppTheme.accentRed),
+            SnackBar(content: Text('Restore failed: $e'), backgroundColor: AnalysisColors.expense),
         );
       }
     } finally {
@@ -171,9 +172,9 @@ class _BackupScreenState extends State<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         title: Text('Google Drive Backup', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: _isLoading && _statusMessage != null
@@ -181,9 +182,9 @@ class _BackupScreenState extends State<BackupScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(color: AppTheme.accentBlue),
+                CircularProgressIndicator(color: AnalysisColors.accentPrimary),
                 SizedBox(height: 16),
-                Text(_statusMessage!, style: TextStyle(color: AppTheme.textMuted)),
+                Text(_statusMessage!, style: TextStyle(color: AnalysisColors.textTertiary)),
               ],
             ),
           )
@@ -206,19 +207,19 @@ class _BackupScreenState extends State<BackupScreen> {
       margin: EdgeInsets.all(16),
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: AnalysisColors.layer2,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.dividerColor),
+        border: Border.all(color: AnalysisColors.divider),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AnalysisColors.textPrimary,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.cloud_upload_rounded, color: AppTheme.accentBlue, size: 24),
+            child: Icon(Icons.cloud_upload_rounded, color: AnalysisColors.accentPrimary, size: 24),
           ),
           SizedBox(width: 16),
           Expanded(
@@ -227,11 +228,11 @@ class _BackupScreenState extends State<BackupScreen> {
               children: [
                 Text(
                   _currentUser?.email ?? 'Not connected',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AnalysisColors.textPrimary),
                 ),
                 Text(
                   _currentUser != null ? 'Connected to Google Drive' : 'Sign in to backup data',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary),
                 ),
               ],
             ),
@@ -239,13 +240,13 @@ class _BackupScreenState extends State<BackupScreen> {
           if (_currentUser == null)
             ElevatedButton(
               onPressed: _signIn,
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black),
+              style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.textPrimary, foregroundColor: AnalysisColors.layer0),
               child: Text('Connect'),
             )
           else
             IconButton(
               onPressed: _signOut,
-              icon: Icon(Icons.logout_rounded, color: AppTheme.accentRed),
+              icon: Icon(Icons.logout_rounded, color: AnalysisColors.expense),
             ),
         ],
       ),
@@ -260,8 +261,8 @@ class _BackupScreenState extends State<BackupScreen> {
         icon: Icon(Icons.backup_rounded),
         label: Text('Backup Now'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.accentBlue,
-          foregroundColor: Colors.white,
+          backgroundColor: AnalysisColors.accentPrimary,
+          foregroundColor: AnalysisColors.textPrimary,
           minimumSize: Size(double.infinity, 50),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -271,7 +272,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   Widget _buildBackupsList() {
     if (_backups.isEmpty) {
-      return Center(child: Text('No backups found', style: TextStyle(color: AppTheme.textMuted)));
+      return Center(child: Text('No backups found', style: TextStyle(color: AnalysisColors.textTertiary)));
     }
 
     return Column(
@@ -279,7 +280,7 @@ class _BackupScreenState extends State<BackupScreen> {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('Previous Backups', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
+          child: Text('Previous Backups', style: TextStyle(fontWeight: FontWeight.bold, color: AnalysisColors.textTertiary)),
         ),
         Expanded(
           child: ListView.builder(
@@ -287,17 +288,17 @@ class _BackupScreenState extends State<BackupScreen> {
             itemBuilder: (context, index) {
               final file = _backups[index];
               return ListTile(
-                leading: Icon(Icons.history_rounded, color: AppTheme.textSecondary),
-                title: Text(file.name ?? 'Unknown Backup', style: TextStyle(color: Colors.white)),
+                leading: Icon(Icons.history_rounded, color: AnalysisColors.textSecondary),
+                title: Text(file.name ?? 'Unknown Backup', style: TextStyle(color: AnalysisColors.textPrimary)),
                 subtitle: Text(
                   file.createdTime != null 
                     ? DateFormat.yMMMd().add_jm().format(file.createdTime!) 
                     : 'Unknown date',
-                  style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                  style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 12),
                 ),
                 trailing: TextButton(
                   onPressed: _isLoading ? null : () => _restore(file.id!),
-                  child: Text('Restore', style: TextStyle(color: AppTheme.accentOrange)),
+                  child: Text('Restore', style: TextStyle(color: AnalysisColors.accentTertiary)),
                 ),
               );
             },

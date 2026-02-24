@@ -1,74 +1,83 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import '../theme/color_tokens.dart';
 
 /// Default category definitions with hierarchical structure
 class CategoryConstants {
-  static const List<CategoryDef> defaultCategories = [
+  static List<CategoryDef> get defaultCategories => [
     // Finance
-    CategoryDef('Finance', null, Icons.account_balance, Color(0xFF6C5CE7)),
-    CategoryDef('Income', 'Finance', Icons.trending_up, Color(0xFF00B894)),
-    CategoryDef('Salary', 'Finance > Income', Icons.payments, Color(0xFF00B894)),
-    CategoryDef('Family', 'Finance > Income', Icons.family_restroom, Color(0xFF00B894)),
-    CategoryDef('Freelance', 'Finance > Income', Icons.work, Color(0xFF00B894)),
-    CategoryDef('Loan', 'Finance', Icons.account_balance_wallet, Color(0xFFE17055)),
-    CategoryDef('Home Loan', 'Finance > Loan', Icons.home, Color(0xFFE17055)),
-    CategoryDef('Insurance Loan', 'Finance > Loan', Icons.security, Color(0xFFE17055)),
-    CategoryDef('Investment', 'Finance', Icons.savings, Color(0xFF0984E3)),
-    CategoryDef('Fixed Deposit', 'Finance > Investment', Icons.lock_clock, Color(0xFF0984E3)),
-    CategoryDef('Transfer', 'Finance', Icons.swap_horiz, Color(0xFF636E72)),
-    CategoryDef('Self Transfer', 'Finance > Transfer', Icons.swap_horiz, Color(0xFF636E72)),
-    CategoryDef('Tax', 'Finance', Icons.receipt_long, Color(0xFFD63031)),
-    CategoryDef('GST', 'Finance > Tax', Icons.receipt_long, Color(0xFFD63031)),
+    CategoryDef('Finance', null, Icons.account_balance, AnalysisColors.catFinance),
+    CategoryDef('Income', 'Finance', Icons.trending_up, AnalysisColors.income),
+    CategoryDef('Salary', 'Finance > Income', Icons.payments, AnalysisColors.income),
+    CategoryDef('Family', 'Finance > Income', Icons.family_restroom, AnalysisColors.income),
+    CategoryDef('Freelance', 'Finance > Income', Icons.work, AnalysisColors.income),
+    CategoryDef('Loan', 'Finance', Icons.account_balance_wallet, AnalysisColors.accentTertiary),
+    CategoryDef('Home Loan', 'Finance > Loan', Icons.home, AnalysisColors.accentTertiary),
+    CategoryDef('Insurance Loan', 'Finance > Loan', Icons.security, AnalysisColors.accentTertiary),
+    CategoryDef('Investment', 'Finance', Icons.savings, AnalysisColors.catFinance),
+    CategoryDef('Fixed Deposit', 'Finance > Investment', Icons.lock_clock, AnalysisColors.catFinance),
+    CategoryDef('Transfer', 'Finance', Icons.swap_horiz, AnalysisColors.neutral),
+    CategoryDef('Self Transfer', 'Finance > Transfer', Icons.swap_horiz, AnalysisColors.neutral),
+    CategoryDef('Tax', 'Finance', Icons.receipt_long, AnalysisColors.expense),
+    CategoryDef('GST', 'Finance > Tax', Icons.receipt_long, AnalysisColors.expense),
 
     // Food
-    CategoryDef('Food', null, Icons.restaurant, Color(0xFFFF7675)),
-    CategoryDef('Snacks', 'Food', Icons.fastfood, Color(0xFFFF7675)),
-    CategoryDef('Street Food', 'Food', Icons.store, Color(0xFFFF7675)),
-    CategoryDef('Beverages', 'Food', Icons.local_cafe, Color(0xFFFF7675)),
-    CategoryDef('Desserts', 'Food', Icons.icecream, Color(0xFFFF7675)),
-    CategoryDef('Delivery', 'Food', Icons.delivery_dining, Color(0xFFFF7675)),
-    CategoryDef('Grocery', 'Food', Icons.shopping_basket, Color(0xFFFF7675)),
-    CategoryDef('Restaurant', 'Food', Icons.restaurant_menu, Color(0xFFFF7675)),
-    CategoryDef('Dairy', 'Food', Icons.egg, Color(0xFFFF7675)),
+    CategoryDef('Food', null, Icons.restaurant, AnalysisColors.catFood),
+    CategoryDef('Snacks', 'Food', Icons.fastfood, AnalysisColors.catFood),
+    CategoryDef('Street Food', 'Food', Icons.store, AnalysisColors.catFood),
+    CategoryDef('Beverages', 'Food', Icons.local_cafe, AnalysisColors.catFood),
+    CategoryDef('Desserts', 'Food', Icons.icecream, AnalysisColors.catFood),
+    CategoryDef('Delivery', 'Food', Icons.delivery_dining, AnalysisColors.catFood),
+    CategoryDef('Grocery', 'Food', Icons.shopping_basket, AnalysisColors.catFood),
+    CategoryDef('Restaurant', 'Food', Icons.restaurant_menu, AnalysisColors.catFood),
+    CategoryDef('Dairy', 'Food', Icons.egg, AnalysisColors.catFood),
 
     // Transport
-    CategoryDef('Transport', null, Icons.directions_bus, Color(0xFFFDAA5E)),
-    CategoryDef('Bus', 'Transport', Icons.directions_bus, Color(0xFFFDAA5E)),
-    CategoryDef('Rickshaw', 'Transport', Icons.electric_rickshaw, Color(0xFFFDAA5E)),
-    CategoryDef('Train', 'Transport', Icons.train, Color(0xFFFDAA5E)),
-    CategoryDef('Railway Wallet', 'Transport > Train', Icons.account_balance_wallet, Color(0xFFFDAA5E)),
+    CategoryDef('Transport', null, Icons.directions_bus, AnalysisColors.catTransport),
+    CategoryDef('Bus', 'Transport', Icons.directions_bus, AnalysisColors.catTransport),
+    CategoryDef('Rickshaw', 'Transport', Icons.electric_rickshaw, AnalysisColors.catTransport),
+    CategoryDef('Train', 'Transport', Icons.train, AnalysisColors.catTransport),
+    CategoryDef('Railway Wallet', 'Transport > Train', Icons.account_balance_wallet, AnalysisColors.catTransport),
 
     // Vehicle
-    CategoryDef('Vehicle', null, Icons.two_wheeler, Color(0xFF00CEC9)),
-    CategoryDef('Fuel', 'Vehicle', Icons.local_gas_station, Color(0xFF00CEC9)),
-    CategoryDef('Maintenance', 'Vehicle', Icons.build, Color(0xFF00CEC9)),
-    CategoryDef('Accessories', 'Vehicle', Icons.add_circle, Color(0xFF00CEC9)),
-    CategoryDef('Documents', 'Vehicle', Icons.description, Color(0xFF00CEC9)),
-    CategoryDef('PUC', 'Vehicle > Documents', Icons.description, Color(0xFF00CEC9)),
+    CategoryDef('Vehicle', null, Icons.two_wheeler, AnalysisColors.catVehicle),
+    CategoryDef('Fuel', 'Vehicle', Icons.local_gas_station, AnalysisColors.catVehicle),
+    CategoryDef('Maintenance', 'Vehicle', Icons.build, AnalysisColors.catVehicle),
+    CategoryDef('Accessories', 'Vehicle', Icons.add_circle, AnalysisColors.catVehicle),
+    CategoryDef('Documents', 'Vehicle', Icons.description, AnalysisColors.catVehicle),
+    CategoryDef('PUC', 'Vehicle > Documents', Icons.description, AnalysisColors.catVehicle),
 
     // Shopping
-    CategoryDef('Shopping', null, Icons.shopping_bag, Color(0xFFA29BFE)),
-    CategoryDef('Clothing', 'Shopping', Icons.checkroom, Color(0xFFA29BFE)),
-    CategoryDef('Electronics', 'Shopping', Icons.devices, Color(0xFFA29BFE)),
-    CategoryDef('Sports', 'Shopping', Icons.sports_cricket, Color(0xFFA29BFE)),
-    CategoryDef('General', 'Shopping', Icons.shopping_cart, Color(0xFFA29BFE)),
+    CategoryDef('Shopping', null, Icons.shopping_bag, AnalysisColors.catShopping),
+    CategoryDef('Clothing', 'Shopping', Icons.checkroom, AnalysisColors.catShopping),
+    CategoryDef('Electronics', 'Shopping', Icons.devices, AnalysisColors.catShopping),
+    CategoryDef('Sports', 'Shopping', Icons.sports_cricket, AnalysisColors.catShopping),
+    CategoryDef('General', 'Shopping', Icons.shopping_cart, AnalysisColors.catShopping),
 
     // Household
-    CategoryDef('Household', null, Icons.house, Color(0xFF74B9FF)),
-    CategoryDef('Gas Cylinder', 'Household', Icons.local_fire_department, Color(0xFF74B9FF)),
-    CategoryDef('Appliances', 'Household', Icons.kitchen, Color(0xFF74B9FF)),
-    CategoryDef('Cleaning', 'Household', Icons.cleaning_services, Color(0xFF74B9FF)),
+    CategoryDef('Household', null, Icons.house, AnalysisColors.catHousehold),
+    CategoryDef('Gas Cylinder', 'Household', Icons.local_fire_department, AnalysisColors.catHousehold),
+    CategoryDef('Appliances', 'Household', Icons.kitchen, AnalysisColors.catHousehold),
+    CategoryDef('Cleaning', 'Household', Icons.cleaning_services, AnalysisColors.catHousehold),
+
+    // Entertainment
+    CategoryDef('Entertainment', null, Icons.movie, AnalysisColors.catEntertainment),
+    CategoryDef('Movies', 'Entertainment', Icons.movie_filter, AnalysisColors.catEntertainment),
+    CategoryDef('Games', 'Entertainment', Icons.sports_esports, AnalysisColors.catEntertainment),
 
     // Personal Care
-    CategoryDef('Personal Care', null, Icons.face, Color(0xFFFD79A8)),
-    CategoryDef('Grooming', 'Personal Care', Icons.content_cut, Color(0xFFFD79A8)),
+    CategoryDef('Personal Care', null, Icons.face, AnalysisColors.catPersonal),
+    CategoryDef('Grooming', 'Personal Care', Icons.content_cut, AnalysisColors.catPersonal),
+    CategoryDef('Cosmetics', 'Personal Care', Icons.brush, AnalysisColors.catPersonal),
 
     // Bills & Recharge
-    CategoryDef('Bills & Recharge', null, Icons.receipt, Color(0xFF636E72)),
-    CategoryDef('Mobile Recharge', 'Bills & Recharge', Icons.phone_android, Color(0xFF636E72)),
+    CategoryDef('Bills & Recharge', null, Icons.receipt, AnalysisColors.catUtilities),
+    CategoryDef('Mobile Recharge', 'Bills & Recharge', Icons.phone_android, AnalysisColors.catUtilities),
+    CategoryDef('Internet Bill', 'Bills & Recharge', Icons.wifi, AnalysisColors.catUtilities),
 
     // Travel
-    CategoryDef('Travel', null, Icons.flight, Color(0xFF0984E3)),
-    CategoryDef('Trip', 'Travel', Icons.luggage, Color(0xFF0984E3)),
+    CategoryDef('Travel', null, Icons.flight, AnalysisColors.catTravel),
+    CategoryDef('Trip', 'Travel', Icons.luggage, AnalysisColors.catTravel),
 
     // Religious
     CategoryDef('Religious', null, Icons.temple_hindu, Color(0xFFE17055)),

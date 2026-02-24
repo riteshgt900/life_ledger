@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -130,17 +131,17 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
     final isExpense = widget.event.type == 'expense';
     final isIncome = widget.event.type == 'income';
     
-    Color color = AppTheme.textPrimary;
+    Color color = AnalysisColors.textPrimary;
     IconData icon = Icons.auto_awesome;
     String label = widget.event.type.toUpperCase();
 
     if (isExpense) { color = AnalysisColors.expense; icon = Icons.arrow_downward; }
     else if (isIncome) { color = AnalysisColors.income; icon = Icons.arrow_upward; }
-    else if (widget.event.type == 'budget') { color = AppTheme.accentPurple; icon = Icons.pie_chart_rounded; }
-    else if (widget.event.type == 'savings_goal') { color = AppTheme.accentBlue; icon = Icons.savings_rounded; label = 'SAVINGS GOAL'; }
-    else if (widget.event.type == 'debt') { color = AppTheme.accentOrange; icon = Icons.handshake_rounded; }
-    else if (widget.event.type == 'trip') { color = AppTheme.accentGreen; icon = Icons.flight_takeoff_rounded; }
-    else if (widget.event.type == 'subscription') { color = AppTheme.accentPurple; icon = Icons.event_repeat_rounded; }
+    else if (widget.event.type == 'budget') { color = AnalysisColors.accentPurple; icon = Icons.pie_chart_rounded; }
+    else if (widget.event.type == 'savings_goal') { color = AnalysisColors.accentPrimary; icon = Icons.savings_rounded; label = 'SAVINGS GOAL'; }
+    else if (widget.event.type == 'debt') { color = AnalysisColors.accentTertiary; icon = Icons.handshake_rounded; }
+    else if (widget.event.type == 'trip') { color = AnalysisColors.income; icon = Icons.flight_takeoff_rounded; }
+    else if (widget.event.type == 'subscription') { color = AnalysisColors.accentPurple; icon = Icons.event_repeat_rounded; }
 
     return GlassCard(
       child: Padding(
@@ -175,7 +176,7 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                   ),
                 ),
                 Text(
-                  NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(widget.event.amount),
+                  NumberFormat.currency(symbol: 'â‚¹', decimalDigits: 0).format(widget.event.amount),
                   style: TextTokens.amountM.copyWith(color: AnalysisColors.textPrimary),
                 ),
               ],
@@ -213,7 +214,7 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                       foregroundColor: AnalysisColors.textInverse,
                     ),
                     child: _isSaving 
-                        ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AnalysisColors.textPrimary))
                         : Text('Confirm'),
                   ),
                 ),

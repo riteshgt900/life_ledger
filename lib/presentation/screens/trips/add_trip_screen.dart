@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -53,10 +54,10 @@ class _AddTripScreenState extends State<AddTripScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: AnalysisColors.layer0,
       appBar: AppBar(
         title: Text(widget.initialData == null ? 'New Trip' : 'Edit Trip'),
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: AnalysisColors.layer0,
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -103,12 +104,12 @@ class _AddTripScreenState extends State<AddTripScreen> {
                 onPressed: _isSaving ? null : _saveTrip,
                 style: ElevatedButton.styleFrom(
                   padding: EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: AppTheme.accentPurple,
+                  backgroundColor: AnalysisColors.accentPurple,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: _isSaving
-                    ? CircularProgressIndicator(color: Colors.white)
-                    : Text('Save Trip', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                    ? CircularProgressIndicator(color: AnalysisColors.layer0)
+                    : Text('Save Trip', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AnalysisColors.layer0)),
               ),
             ],
           ),
@@ -129,23 +130,23 @@ class _AddTripScreenState extends State<AddTripScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: AppTheme.textMuted, fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(label, style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13, fontWeight: FontWeight.w500)),
         SizedBox(height: 8),
         TextFormField(
           controller: controller,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AnalysisColors.textPrimary),
           keyboardType: keyboardType,
           maxLines: maxLines,
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: AppTheme.textMuted.withOpacity(0.5)),
-            prefixIcon: Icon(icon, color: AppTheme.accentPurple),
+            hintStyle: TextStyle(color: AnalysisColors.textTertiary.withOpacity(0.5)),
+            prefixIcon: Icon(icon, color: AnalysisColors.accentPurple),
             filled: true,
-            fillColor: AppTheme.cardDark,
+            fillColor: AnalysisColors.layer2,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: borderSide(AppTheme.dividerColor)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppTheme.accentPurple)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: borderSide(AnalysisColors.divider)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AnalysisColors.accentPurple)),
           ),
         ),
       ],
@@ -168,10 +169,10 @@ class _AddTripScreenState extends State<AddTripScreen> {
             return Theme(
               data: Theme.of(context).copyWith(
                 colorScheme: ColorScheme.dark(
-                  primary: AppTheme.accentPurple,
-                  onPrimary: Colors.white,
-                  surface: AppTheme.cardDark,
-                  onSurface: Colors.white,
+                  primary: AnalysisColors.accentPurple,
+                  onPrimary: AnalysisColors.layer0,
+                  surface: AnalysisColors.layer2,
+                  onSurface: AnalysisColors.textPrimary,
                 ),
               ),
               child: child!,
@@ -188,30 +189,30 @@ class _AddTripScreenState extends State<AddTripScreen> {
       child: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.cardDark,
+          color: AnalysisColors.layer2,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.dividerColor),
+          border: Border.all(color: AnalysisColors.divider),
         ),
         child: Row(
           children: [
-            Icon(Icons.calendar_today, color: AppTheme.accentPurple),
+            Icon(Icons.calendar_today, color: AnalysisColors.accentPurple),
             SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Date Range', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+                  Text('Date Range', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 12)),
                   SizedBox(height: 4),
                   Text(
                     _startDate == null 
                         ? 'Select Dates' 
                         : '${DateFormat.MMMd().format(_startDate!)} - ${DateFormat.MMMd().format(_endDate ?? _startDate!)}',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+                    style: TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 15),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios, color: AppTheme.textMuted, size: 14),
+            Icon(Icons.arrow_forward_ios, color: AnalysisColors.textTertiary, size: 14),
           ],
         ),
       ),

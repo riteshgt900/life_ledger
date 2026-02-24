@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +20,7 @@ class MoodSpendingChart extends StatelessWidget {
         if (data.isEmpty) {
           return SizedBox(
             height: 100,
-            child: Center(child: Text('No mood data available', style: TextStyle(color: AppTheme.textMuted))),
+            child: Center(child: Text('No mood data available', style: TextStyle(color: AnalysisColors.textTertiary))),
           );
         }
 
@@ -34,16 +35,16 @@ class MoodSpendingChart extends StatelessWidget {
                 barTouchData: BarTouchData(
                   enabled: true,
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AppTheme.cardDark,
+                    getTooltipColor: (_) => AnalysisColors.layer2,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final item = data[groupIndex];
                       return BarTooltipItem(
                         '${_moodLabel(item['mood_score'] as int)}\n',
-                        TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.bold),
                         children: [
                           TextSpan(
                             text: NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(rod.toY),
-                            style: TextStyle(color: AppTheme.accentPurple),
+                            style: TextStyle(color: AnalysisColors.accentPurple),
                           ),
                         ],
                       );
@@ -88,7 +89,7 @@ class MoodSpendingChart extends StatelessWidget {
                         backDrawRodData: BackgroundBarChartRodData(
                           show: true,
                           toY: avg * 0, // No background needed really
-                          color: AppTheme.cardDark,
+                          color: AnalysisColors.layer2,
                         ),
                       ),
                     ],
@@ -104,12 +105,12 @@ class MoodSpendingChart extends StatelessWidget {
 
   String _moodEmoji(int score) {
     switch (score) {
-      case 1: return '😫';
-      case 2: return '😔';
-      case 3: return '😐';
-      case 4: return '🙂';
-      case 5: return '🤩';
-      default: return '❓';
+      case 1: return 'ðŸ˜«';
+      case 2: return 'ðŸ˜”';
+      case 3: return 'ðŸ˜';
+      case 4: return 'ðŸ™‚';
+      case 5: return 'ðŸ¤©';
+      default: return 'â“';
     }
   }
 
@@ -126,12 +127,12 @@ class MoodSpendingChart extends StatelessWidget {
 
   Color _moodColor(int score) {
     switch (score) {
-      case 1: return AppTheme.accentRed;
-      case 2: return AppTheme.accentOrange;
-      case 3: return Colors.yellow;
-      case 4: return AppTheme.accentBlue;
-      case 5: return AppTheme.accentGreen;
-      default: return AppTheme.textMuted;
+      case 1: return AnalysisColors.expense;
+      case 2: return AnalysisColors.accentTertiary;
+      case 3: return AnalysisColors.catEducation;
+      case 4: return AnalysisColors.accentPrimary;
+      case 5: return AnalysisColors.income;
+      default: return AnalysisColors.textTertiary;
     }
   }
 }

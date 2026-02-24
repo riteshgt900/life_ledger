@@ -1,3 +1,4 @@
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -25,7 +26,7 @@ class EventCard extends StatelessWidget {
 
 
     final catDef = _findCategory(event.category);
-    final catColor = catDef?.color ?? AppTheme.accentBlue;
+    final catColor = catDef?.color ?? AnalysisColors.accentPrimary;
     final catIcon = catDef?.icon ?? Icons.circle;
 
     return Dismissible(
@@ -36,16 +37,16 @@ class EventCard extends StatelessWidget {
         padding: EdgeInsets.only(right: 20),
         margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
-          color: AppTheme.accentRed.withValues(alpha: 0.2),
+          color: AnalysisColors.expense.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(Icons.delete_rounded, color: AppTheme.accentRed),
+        child: Icon(Icons.delete_rounded, color: AnalysisColors.expense),
       ),
       confirmDismiss: (_) async {
         return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: AppTheme.cardDark,
+            backgroundColor: AnalysisColors.layer2,
             title: Text('Delete Event'),
             content: Text('Are you sure you want to delete this event?'),
             actions: [
@@ -55,7 +56,7 @@ class EventCard extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text('Delete', style: TextStyle(color: AppTheme.accentRed)),
+                child: Text('Delete', style: TextStyle(color: AnalysisColors.expense)),
               ),
             ],
           ),
@@ -68,9 +69,9 @@ class EventCard extends StatelessWidget {
           margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppTheme.cardDark,
+            color: AnalysisColors.layer2,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.dividerColor.withValues(alpha: 0.5)),
+            border: Border.all(color: AnalysisColors.divider.withValues(alpha: 0.5)),
           ),
           child: Row(
             children: [
@@ -96,7 +97,7 @@ class EventCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
+                        color: AnalysisColors.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -117,12 +118,12 @@ class EventCard extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                             decoration: BoxDecoration(
-                              color: AppTheme.accentGreen.withValues(alpha: 0.15),
+                              color: AnalysisColors.income.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               'REIMBURSED',
-                              style: TextStyle(fontSize: 8, color: AppTheme.accentGreen, fontWeight: FontWeight.w700),
+                              style: TextStyle(fontSize: 8, color: AnalysisColors.income, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -130,7 +131,7 @@ class EventCard extends StatelessWidget {
                           SizedBox(width: 6),
                           Text(
                             fd!.paymentPlatform!,
-                            style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                            style: TextStyle(fontSize: 10, color: AnalysisColors.textTertiary),
                           ),
                         ],
                       ],
@@ -140,7 +141,7 @@ class EventCard extends StatelessWidget {
                         padding: EdgeInsets.only(top: 3),
                         child: Text(
                           event.notes!,
-                          style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                          style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -160,17 +161,17 @@ class EventCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: isExpense ? AppTheme.accentRed : AppTheme.accentGreen,
+                        color: isExpense ? AnalysisColors.expense : AnalysisColors.income,
                       ),
                     ),
                     if (fd.isReimbursed && fd.reimbursedAmount > 0)
                       Text(
                         'Net: ${Money.fromRupees(fd.netAmount).format()}',
-                        style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                        style: TextStyle(fontSize: 10, color: AnalysisColors.textTertiary),
                       ),
                     Text(
                       DateFormat('h:mm a').format(event.eventDateTime),
-                      style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 10, color: AnalysisColors.textTertiary),
                     ),
                   ],
                 ),
@@ -178,7 +179,7 @@ class EventCard extends StatelessWidget {
                 // Non-financial event time
                 Text(
                   DateFormat('h:mm a').format(event.eventDateTime),
-                  style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
                 ),
               ],
             ],
