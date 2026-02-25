@@ -27,15 +27,15 @@ class AppFonts {
       all.firstWhere((f) => f.key == key, orElse: () => defaultFont);
 
   /// Returns a full TextTheme using the chosen Google Font.
-  static TextTheme getTextTheme(String fontKey) {
+  static TextTheme getTextTheme(String fontKey, TextTheme baseTheme) {
     switch (fontKey) {
-      case 'poppins': return GoogleFonts.poppinsTextTheme();
-      case 'nunito':  return GoogleFonts.nunitoTextTheme();
-      case 'roboto':  return GoogleFonts.robotoTextTheme();
-      case 'outfit':  return GoogleFonts.outfitTextTheme();
-      case 'lato':    return GoogleFonts.latoTextTheme();
+      case 'poppins': return GoogleFonts.poppinsTextTheme(baseTheme);
+      case 'nunito':  return GoogleFonts.nunitoTextTheme(baseTheme);
+      case 'roboto':  return GoogleFonts.robotoTextTheme(baseTheme);
+      case 'outfit':  return GoogleFonts.outfitTextTheme(baseTheme);
+      case 'lato':    return GoogleFonts.latoTextTheme(baseTheme);
       case 'inter':
-      default:        return GoogleFonts.interTextTheme();
+      default:        return GoogleFonts.interTextTheme(baseTheme);
     }
   }
 

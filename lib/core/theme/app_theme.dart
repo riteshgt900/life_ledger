@@ -89,7 +89,7 @@ class AppTheme {
       ),
 
       // Typography
-      textTheme: AppFonts.getTextTheme(selectedFont),
+      textTheme: AppFonts.getTextTheme(selectedFont, TextTokens.textTheme),
 
       // AppBar
       appBarTheme: AppBarTheme(
