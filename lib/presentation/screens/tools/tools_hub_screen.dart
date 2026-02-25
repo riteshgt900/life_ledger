@@ -20,6 +20,7 @@ import '../wealth/wealth_dashboard_screen.dart';
 import '../wealth/investment_manager_screen.dart';
 import '../wealth/fire_calculator_screen.dart';
 import '../health/health_dashboard_screen.dart';
+import '../mind/mindfulness_hub_screen.dart';
 
 class ToolsHubScreen extends StatelessWidget {
   const ToolsHubScreen({super.key});
@@ -102,6 +103,12 @@ class ToolsHubScreen extends StatelessWidget {
                     icon: Icons.monitor_heart_rounded,
                     color: AnalysisColors.accentSecondary,
                     onTap: () => _nav(context, const HealthDashboardScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Sleep & Mind',
+                    icon: Icons.psychology_rounded,
+                    color: AnalysisColors.catFood,
+                    onTap: () => _nav(context, const MindfulnessHubScreen()),
                   ),
                 ]),
                 SizedBox(height: SpacingTokens.p6),

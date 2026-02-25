@@ -28,7 +28,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 11,
+      version: 12,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -343,6 +343,65 @@ class AppDatabase {
       )
     ''');
 
+    // Phase 12
+    await db.execute('''
+      CREATE TABLE sleep_logs (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        bedtime_ms INTEGER NOT NULL,
+        wake_time_ms INTEGER NOT NULL,
+        duration_mins INTEGER NOT NULL,
+        quality INTEGER NOT NULL,
+        notes TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE mood_entries (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        mood_score INTEGER NOT NULL,
+        emotion_tags TEXT,
+        notes TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE journal_entries (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        content TEXT NOT NULL,
+        photo_path TEXT,
+        entry_type TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE mindfulness_logs (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        type TEXT NOT NULL,
+        duration_mins INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE caffeine_logs (
+        id TEXT PRIMARY KEY,
+        datetime_ms INTEGER NOT NULL,
+        drink_type TEXT NOT NULL,
+        caffeine_mg INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE energy_logs (
+        id TEXT PRIMARY KEY,
+        datetime_ms INTEGER NOT NULL,
+        level INTEGER NOT NULL
+      )
+    ''');
+
     // Seed default metadata
 
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -520,6 +579,67 @@ class AppDatabase {
           carbs REAL,
           fat REAL,
           barcode TEXT
+        )
+      ''');
+    }
+
+    if (oldVersion < 12) {
+      // Phase 12: Sleep, Mind & Emotional Well-being
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS sleep_logs (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          bedtime_ms INTEGER NOT NULL,
+          wake_time_ms INTEGER NOT NULL,
+          duration_mins INTEGER NOT NULL,
+          quality INTEGER NOT NULL,
+          notes TEXT
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS mood_entries (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          mood_score INTEGER NOT NULL,
+          emotion_tags TEXT,
+          notes TEXT
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS journal_entries (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          content TEXT NOT NULL,
+          photo_path TEXT,
+          entry_type TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS mindfulness_logs (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          type TEXT NOT NULL,
+          duration_mins INTEGER NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS caffeine_logs (
+          id TEXT PRIMARY KEY,
+          datetime_ms INTEGER NOT NULL,
+          drink_type TEXT NOT NULL,
+          caffeine_mg INTEGER NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS energy_logs (
+          id TEXT PRIMARY KEY,
+          datetime_ms INTEGER NOT NULL,
+          level INTEGER NOT NULL
         )
       ''');
     }
@@ -1522,5 +1642,155 @@ class AppDatabase {
   Future<void> deleteNutritionLog(String id) async {
     final db = await database;
     await db.delete('nutrition_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ========================
+  // PHASE 12: SLEEP, MIND & EMOTIONAL WELL-BEING
+  // ========================
+
+  // Sleep Logs
+  Future<void> insertSleepLog(SleepLog log) async {
+    final db = await database;
+    await db.insert('sleep_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteSleepLog(String id) async {
+    final db = await database;
+    await db.delete('sleep_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<SleepLog>> getSleepLogsForDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'sleep_logs',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => SleepLog.fromMap(r)).toList();
+  }
+
+  // Mood Entries
+  Future<void> insertMoodEntry(MoodEntry entry) async {
+    final db = await database;
+    await db.insert('mood_entries', entry.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteMoodEntry(String id) async {
+    final db = await database;
+    await db.delete('mood_entries', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<MoodEntry>> getMoodEntriesForDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'mood_entries',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => MoodEntry.fromMap(r)).toList();
+  }
+
+  Future<List<MoodEntry>> getAllMoodEntries() async {
+    final db = await database;
+    final results = await db.query('mood_entries', orderBy: 'date_ms DESC');
+    return results.map((r) => MoodEntry.fromMap(r)).toList();
+  }
+
+  // Journal Entries
+  Future<void> insertJournalEntry(JournalEntry entry) async {
+    final db = await database;
+    await db.insert('journal_entries', entry.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteJournalEntry(String id) async {
+    final db = await database;
+    await db.delete('journal_entries', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<JournalEntry>> getJournalEntriesForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'journal_entries',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => JournalEntry.fromMap(r)).toList();
+  }
+
+  // Mindfulness Logs
+  Future<void> insertMindfulnessLog(MindfulnessLog log) async {
+    final db = await database;
+    await db.insert('mindfulness_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteMindfulnessLog(String id) async {
+    final db = await database;
+    await db.delete('mindfulness_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<MindfulnessLog>> getMindfulnessLogsForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'mindfulness_logs',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => MindfulnessLog.fromMap(r)).toList();
+  }
+
+  // Caffeine Logs
+  Future<void> insertCaffeineLog(CaffeineLog log) async {
+    final db = await database;
+    await db.insert('caffeine_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteCaffeineLog(String id) async {
+    final db = await database;
+    await db.delete('caffeine_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<CaffeineLog>> getCaffeineLogsForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'caffeine_logs',
+      where: 'datetime_ms >= ? AND datetime_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'datetime_ms ASC',
+    );
+    return results.map((r) => CaffeineLog.fromMap(r)).toList();
+  }
+
+  // Energy Logs
+  Future<void> insertEnergyLog(EnergyLog log) async {
+    final db = await database;
+    await db.insert('energy_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteEnergyLog(String id) async {
+    final db = await database;
+    await db.delete('energy_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<EnergyLog>> getEnergyLogsForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'energy_logs',
+      where: 'datetime_ms >= ? AND datetime_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'datetime_ms ASC',
+    );
+    return results.map((r) => EnergyLog.fromMap(r)).toList();
   }
 }

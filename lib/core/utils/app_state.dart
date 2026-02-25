@@ -46,6 +46,12 @@ class AppState extends ChangeNotifier {
   HealthMetric? _todayHealthMetric;
   List<FitnessLog> _todayFitnessLogs = [];
   List<NutritionLog> _todayNutritionLogs = [];
+  SleepLog? _todaySleepLog;
+  List<MoodEntry> _todayMoodEntries = [];
+  List<JournalEntry> _todayJournalEntries = [];
+  List<MindfulnessLog> _todayMindfulnessLogs = [];
+  List<CaffeineLog> _todayCaffeineLogs = [];
+  List<EnergyLog> _todayEnergyLogs = [];
 
   // Getters
   DateTime get selectedDate => _selectedDate;
@@ -81,6 +87,12 @@ class AppState extends ChangeNotifier {
   HealthMetric? get todayHealthMetric => _todayHealthMetric;
   List<FitnessLog> get todayFitnessLogs => _todayFitnessLogs;
   List<NutritionLog> get todayNutritionLogs => _todayNutritionLogs;
+  SleepLog? get todaySleepLog => _todaySleepLog;
+  List<MoodEntry> get todayMoodEntries => _todayMoodEntries;
+  List<JournalEntry> get todayJournalEntries => _todayJournalEntries;
+  List<MindfulnessLog> get todayMindfulnessLogs => _todayMindfulnessLogs;
+  List<CaffeineLog> get todayCaffeineLogs => _todayCaffeineLogs;
+  List<EnergyLog> get todayEnergyLogs => _todayEnergyLogs;
   double get netWorth => _calculateNetWorth();
 
   String get deviceId => 'device_${Platform.operatingSystem}';
@@ -140,6 +152,7 @@ class AppState extends ChangeNotifier {
     await _loadAIModels();
     await _loadInvestments();
     await _loadHealthData();
+    await _loadMindData();
     _totalEventCount = await _db.getTotalEventCount();
 
     _isLoading = false;
@@ -155,6 +168,7 @@ class AppState extends ChangeNotifier {
       await _loadMonthData();
     }
     await _loadHealthData();
+    await _loadMindData();
     notifyListeners();
   }
 
@@ -531,6 +545,7 @@ class AppState extends ChangeNotifier {
     await _loadDailySpending();
     await _loadAIModels();
     await _loadHealthData();
+    await _loadMindData();
     _totalEventCount = await _db.getTotalEventCount();
     notifyListeners();
   }
@@ -885,6 +900,98 @@ class AppState extends ChangeNotifier {
   Future<void> deleteNutritionLog(String id) async {
     await _db.deleteNutritionLog(id);
     await _loadHealthData();
+    notifyListeners();
+  }
+
+  // ========================
+  // PHASE 12: SLEEP, MIND & EMOTIONAL WELL-BEING
+  // ========================
+
+  Future<void> _loadMindData() async {
+    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final end = start.add(const Duration(days: 1));
+
+    // Load Sleep Log for selected date
+    final sleepLogs = await _db.getSleepLogsForDateRange(start, end);
+    _todaySleepLog = sleepLogs.isNotEmpty ? sleepLogs.first : null;
+
+    // Load other metrics
+    _todayMoodEntries = await _db.getMoodEntriesForDateRange(start, end);
+    _todayJournalEntries = await _db.getJournalEntriesForDate(_selectedDate);
+    _todayMindfulnessLogs = await _db.getMindfulnessLogsForDate(_selectedDate);
+    _todayCaffeineLogs = await _db.getCaffeineLogsForDate(_selectedDate);
+    _todayEnergyLogs = await _db.getEnergyLogsForDate(_selectedDate);
+  }
+
+  // Sleep
+  Future<void> saveSleepLog(SleepLog log) async {
+    await _db.insertSleepLog(log);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteSleepLog(String id) async {
+    await _db.deleteSleepLog(id);
+    await _loadMindData();
+    notifyListeners();
+  }
+
+  // Mood
+  Future<void> saveMoodEntry(MoodEntry entry) async {
+    await _db.insertMoodEntry(entry);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteMoodEntry(String id) async {
+    await _db.deleteMoodEntry(id);
+    await _loadMindData();
+    notifyListeners();
+  }
+
+  // Journal
+  Future<void> saveJournalEntry(JournalEntry entry) async {
+    await _db.insertJournalEntry(entry);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteJournalEntry(String id) async {
+    await _db.deleteJournalEntry(id);
+    await _loadMindData();
+    notifyListeners();
+  }
+
+  // Mindfulness
+  Future<void> saveMindfulnessLog(MindfulnessLog log) async {
+    await _db.insertMindfulnessLog(log);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteMindfulnessLog(String id) async {
+    await _db.deleteMindfulnessLog(id);
+    await _loadMindData();
+    notifyListeners();
+  }
+
+  // Caffeine
+  Future<void> saveCaffeineLog(CaffeineLog log) async {
+    await _db.insertCaffeineLog(log);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteCaffeineLog(String id) async {
+    await _db.deleteCaffeineLog(id);
+    await _loadMindData();
+    notifyListeners();
+  }
+
+  // Energy
+  Future<void> saveEnergyLog(EnergyLog log) async {
+    await _db.insertEnergyLog(log);
+    await _loadMindData();
+    notifyListeners();
+  }
+  Future<void> deleteEnergyLog(String id) async {
+    await _db.deleteEnergyLog(id);
+    await _loadMindData();
     notifyListeners();
   }
 }

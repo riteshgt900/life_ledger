@@ -1010,3 +1010,197 @@ class NutritionLog {
     barcode: map['barcode'] as String?,
   );
 }
+
+// ==========================================
+// PHASE 12: SLEEP, MIND & EMOTIONAL WELL-BEING
+// ==========================================
+
+/// Sleep Log Entity
+class SleepLog {
+  final String id;
+  final DateTime date;
+  final DateTime bedtime;
+  final DateTime wakeTime;
+  final int durationMins;
+  final int quality; // 1-10 string mapped to int
+  final String? notes;
+
+  SleepLog({
+    required this.id,
+    required this.date,
+    required this.bedtime,
+    required this.wakeTime,
+    required this.durationMins,
+    required this.quality,
+    this.notes,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'bedtime_ms': bedtime.millisecondsSinceEpoch,
+    'wake_time_ms': wakeTime.millisecondsSinceEpoch,
+    'duration_mins': durationMins,
+    'quality': quality,
+    'notes': notes,
+  };
+
+  factory SleepLog.fromMap(Map<String, dynamic> map) => SleepLog(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    bedtime: DateTime.fromMillisecondsSinceEpoch(map['bedtime_ms'] as int),
+    wakeTime: DateTime.fromMillisecondsSinceEpoch(map['wake_time_ms'] as int),
+    durationMins: map['duration_mins'] as int,
+    quality: map['quality'] as int,
+    notes: map['notes'] as String?,
+  );
+}
+
+/// Mood Entry Entity
+class MoodEntry {
+  final String id;
+  final DateTime date;
+  final int moodScore; // 1-5 (Terrible - Excellent)
+  final String? emotionTags; // Comma-separated emotions
+  final String? notes;
+
+  MoodEntry({
+    required this.id,
+    required this.date,
+    required this.moodScore,
+    this.emotionTags,
+    this.notes,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'mood_score': moodScore,
+    'emotion_tags': emotionTags,
+    'notes': notes,
+  };
+
+  factory MoodEntry.fromMap(Map<String, dynamic> map) => MoodEntry(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    moodScore: map['mood_score'] as int,
+    emotionTags: map['emotion_tags'] as String?,
+    notes: map['notes'] as String?,
+  );
+}
+
+/// Journal Entry Entity
+class JournalEntry {
+  final String id;
+  final DateTime date;
+  final String content;
+  final String? photoPath; // Path to local attachment
+  final String entryType; // Gratitude, Free
+
+  JournalEntry({
+    required this.id,
+    required this.date,
+    required this.content,
+    this.photoPath,
+    required this.entryType,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'content': content,
+    'photo_path': photoPath,
+    'entry_type': entryType,
+  };
+
+  factory JournalEntry.fromMap(Map<String, dynamic> map) => JournalEntry(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    content: map['content'] as String,
+    photoPath: map['photo_path'] as String?,
+    entryType: map['entry_type'] as String,
+  );
+}
+
+/// Mindfulness Log Entity
+class MindfulnessLog {
+  final String id;
+  final DateTime date;
+  final String type; // breathing, meditation
+  final int durationMins;
+
+  MindfulnessLog({
+    required this.id,
+    required this.date,
+    required this.type,
+    required this.durationMins,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'type': type,
+    'duration_mins': durationMins,
+  };
+
+  factory MindfulnessLog.fromMap(Map<String, dynamic> map) => MindfulnessLog(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    type: map['type'] as String,
+    durationMins: map['duration_mins'] as int,
+  );
+}
+
+/// Caffeine Log Entity
+class CaffeineLog {
+  final String id;
+  final DateTime datetime;
+  final String drinkType;
+  final int caffeineMg;
+
+  CaffeineLog({
+    required this.id,
+    required this.datetime,
+    required this.drinkType,
+    required this.caffeineMg,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'datetime_ms': datetime.millisecondsSinceEpoch,
+    'drink_type': drinkType,
+    'caffeine_mg': caffeineMg,
+  };
+
+  factory CaffeineLog.fromMap(Map<String, dynamic> map) => CaffeineLog(
+    id: map['id'] as String,
+    datetime: DateTime.fromMillisecondsSinceEpoch(map['datetime_ms'] as int),
+    drinkType: map['drink_type'] as String,
+    caffeineMg: map['caffeine_mg'] as int,
+  );
+}
+
+/// Energy Log Entity
+class EnergyLog {
+  final String id;
+  final DateTime datetime;
+  final int level; // 1-5
+
+  EnergyLog({
+    required this.id,
+    required this.datetime,
+    required this.level,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'datetime_ms': datetime.millisecondsSinceEpoch,
+    'level': level,
+  };
+
+  factory EnergyLog.fromMap(Map<String, dynamic> map) => EnergyLog(
+    id: map['id'] as String,
+    datetime: DateTime.fromMillisecondsSinceEpoch(map['datetime_ms'] as int),
+    level: map['level'] as int,
+  );
+}
