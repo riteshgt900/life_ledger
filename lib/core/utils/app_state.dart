@@ -59,6 +59,25 @@ class AppState extends ChangeNotifier {
   List<HabitCompletion> _todayHabitCompletions = [];
   List<VisionBoardItem> _visionBoardItems = [];
 
+  // Phase 14A Data
+  List<LearningLog> _learningLogs = [];
+  List<CareerEvent> _careerEvents = [];
+  List<HomeTask> _homeTasks = [];
+  List<VehicleLog> _vehicleLogs = [];
+
+  // Phase 14B Data
+  List<PackingItem> _packingItems = [];
+  List<ForexRate> _forexRates = [];
+  List<TripDay> _tripDays = [];
+
+  // Phase 15 Data
+  List<VaultDocument> _vaultDocuments = [];
+  List<GiftLog> _giftLogs = [];
+
+  // Phase 16 Data
+  List<WishlistItem> _wishlistItems = [];
+  List<ReturnTracker> _returnTrackers = [];
+
   // Getters
   DateTime get selectedDate => _selectedDate;
   int get currentTabIndex => _currentTabIndex;
@@ -103,6 +122,21 @@ class AppState extends ChangeNotifier {
   List<Habit> get habits => _habits;
   List<HabitCompletion> get todayHabitCompletions => _todayHabitCompletions;
   List<VisionBoardItem> get visionBoardItems => _visionBoardItems;
+  // Phase 14A
+  List<LearningLog> get learningLogs => _learningLogs;
+  List<CareerEvent> get careerEvents => _careerEvents;
+  List<HomeTask> get homeTasks => _homeTasks;
+  List<VehicleLog> get vehicleLogs => _vehicleLogs;
+  // Phase 14B
+  List<PackingItem> get packingItems => _packingItems;
+  List<ForexRate> get forexRates => _forexRates;
+  List<TripDay> get tripDays => _tripDays;
+  // Phase 15
+  List<VaultDocument> get vaultDocuments => _vaultDocuments;
+  List<GiftLog> get giftLogs => _giftLogs;
+  // Phase 16
+  List<WishlistItem> get wishlistItems => _wishlistItems;
+  List<ReturnTracker> get returnTrackers => _returnTrackers;
   double get netWorth => _calculateNetWorth();
 
   String get deviceId => 'device_${Platform.operatingSystem}';
@@ -164,6 +198,7 @@ class AppState extends ChangeNotifier {
     await _loadHealthData();
     await _loadMindData();
     await _loadTimeAndHabitsData();
+    await _loadPhase14PlusData();
     _totalEventCount = await _db.getTotalEventCount();
 
     _isLoading = false;
@@ -1073,4 +1108,75 @@ class AppState extends ChangeNotifier {
     await _loadTimeAndHabitsData();
     notifyListeners();
   }
+
+  // ========================
+  // PHASE 14+ SHARED LOAD
+  // ========================
+  Future<void> _loadPhase14PlusData() async {
+    _learningLogs = await _db.getAllLearningLogs();
+    _careerEvents = await _db.getAllCareerEvents();
+    _homeTasks = await _db.getAllHomeTasks();
+    _vehicleLogs = await _db.getAllVehicleLogs();
+    _vaultDocuments = await _db.getAllVaultDocuments();
+    _giftLogs = await _db.getAllGiftLogs();
+    _wishlistItems = await _db.getAllWishlistItems();
+    _returnTrackers = await _db.getAllReturnTrackers();
+  }
+
+  // Phase 14A: Learning
+  Future<void> saveLearningLog(LearningLog log) async { await _db.insertLearningLog(log); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteLearningLog(String id) async { await _db.deleteLearningLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+
+  // Phase 14A: Career
+  Future<void> saveCareerEvent(CareerEvent e) async { await _db.insertCareerEvent(e); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteCareerEvent(String id) async { await _db.deleteCareerEvent(id); await _loadPhase14PlusData(); notifyListeners(); }
+
+  // Phase 14A: Home Tasks
+  Future<void> saveHomeTask(HomeTask t) async { await _db.insertHomeTask(t); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteHomeTask(String id) async { await _db.deleteHomeTask(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> toggleHomeTask(HomeTask t) async {
+    final updated = HomeTask(id: t.id, title: t.title, category: t.category, dueDate: t.dueDate, isCompleted: !t.isCompleted, notes: t.notes);
+    await _db.updateHomeTask(updated); await _loadPhase14PlusData(); notifyListeners();
+  }
+
+  // Phase 14A: Vehicle Logs
+  Future<void> saveVehicleLog(VehicleLog log) async { await _db.insertVehicleLog(log); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteVehicleLog(String id) async { await _db.deleteVehicleLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+
+  // Phase 14B: Packing Items (trip-scoped, loaded on demand)
+  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async => _db.getPackingItemsForTrip(tripId);
+  Future<void> savePackingItem(PackingItem item) async { await _db.insertPackingItem(item); notifyListeners(); }
+  Future<void> deletePackingItem(String id) async { await _db.deletePackingItem(id); notifyListeners(); }
+  Future<void> togglePackingItem(PackingItem item) async {
+    final updated = PackingItem(id: item.id, tripId: item.tripId, name: item.name, category: item.category, isPacked: !item.isPacked);
+    await _db.updatePackingItem(updated); notifyListeners();
+  }
+
+  // Phase 14B: Forex
+  Future<void> saveForexRate(ForexRate r) async { await _db.insertForexRate(r); _forexRates = await _db.getAllForexRates(); notifyListeners(); }
+
+  // Phase 14B: Trip Days
+  Future<List<TripDay>> getTripDaysForTrip(String tripId) async => _db.getTripDaysForTrip(tripId);
+  Future<void> saveTripDay(TripDay d) async { await _db.insertTripDay(d); notifyListeners(); }
+  Future<void> deleteTripDay(String id) async { await _db.deleteTripDay(id); notifyListeners(); }
+
+  // Phase 15: Vault
+  Future<void> saveVaultDocument(VaultDocument doc) async { await _db.insertVaultDocument(doc); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteVaultDocument(String id) async { await _db.deleteVaultDocument(id); await _loadPhase14PlusData(); notifyListeners(); }
+
+  // Phase 15: Gift Logs
+  Future<void> saveGiftLog(GiftLog log) async { await _db.insertGiftLog(log); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteGiftLog(String id) async { await _db.deleteGiftLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+
+  // Phase 16: Wishlist
+  Future<void> saveWishlistItem(WishlistItem item) async { await _db.insertWishlistItem(item); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteWishlistItem(String id) async { await _db.deleteWishlistItem(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> toggleWishlistPurchased(WishlistItem item) async {
+    final updated = WishlistItem(id: item.id, name: item.name, url: item.url, targetPrice: item.targetPrice, notes: item.notes, isPurchased: !item.isPurchased);
+    await _db.updateWishlistItem(updated); await _loadPhase14PlusData(); notifyListeners();
+  }
+
+  // Phase 16: Return Tracker
+  Future<void> saveReturnTracker(ReturnTracker t) async { await _db.insertReturnTracker(t); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> deleteReturnTracker(String id) async { await _db.deleteReturnTracker(id); await _loadPhase14PlusData(); notifyListeners(); }
 }

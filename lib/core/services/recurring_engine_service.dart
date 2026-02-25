@@ -73,7 +73,28 @@ class RecurringEngineService {
       isReimbursable: false,
     );
 
-    await _db.insertEvent(lifeEvent.copyWith(isRecurring: true), financial: finDetail);
+    final lifeEventWithRecurring = LifeEvent(
+      id: lifeEvent.id,
+      eventDateTime: lifeEvent.eventDateTime,
+      title: lifeEvent.title,
+      description: lifeEvent.description,
+      category: lifeEvent.category,
+      subcategory: lifeEvent.subcategory,
+      eventType: lifeEvent.eventType,
+      moodScore: lifeEvent.moodScore,
+      moodEmoji: lifeEvent.moodEmoji,
+      energyLevel: lifeEvent.energyLevel,
+      notes: lifeEvent.notes,
+      locationName: lifeEvent.locationName,
+      tripId: lifeEvent.tripId,
+      isRecurring: true,
+      isDeleted: lifeEvent.isDeleted,
+      createdAt: lifeEvent.createdAt,
+      updatedAt: lifeEvent.updatedAt,
+      deviceId: lifeEvent.deviceId,
+    );
+    await _db.insertEvent(lifeEventWithRecurring, financial: finDetail);
+
   }
 
   DateTime _advanceDate(DateTime current, Frequency frequency) {
