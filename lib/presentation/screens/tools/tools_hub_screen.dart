@@ -21,6 +21,13 @@ import '../wealth/investment_manager_screen.dart';
 import '../wealth/fire_calculator_screen.dart';
 import '../health/health_dashboard_screen.dart';
 import '../mind/mindfulness_hub_screen.dart';
+import '../productivity/productivity_hub_screen.dart';
+import '../learning/learning_hub_screen.dart';
+import '../travel/travel_expansion_screen.dart';
+import '../vault/document_vault_screen.dart';
+import '../shopping/shopping_intelligence_screen.dart';
+import '../ai_reporting/ai_reporting_screen.dart';
+import '../ecosystem/ecosystem_screen.dart';
 
 class ToolsHubScreen extends StatelessWidget {
   const ToolsHubScreen({super.key});
@@ -110,6 +117,12 @@ class ToolsHubScreen extends StatelessWidget {
                     color: AnalysisColors.catFood,
                     onTap: () => _nav(context, const MindfulnessHubScreen()),
                   ),
+                  _ToolItem(
+                    title: 'Productivity',
+                    icon: Icons.access_time_filled_rounded,
+                    color: AnalysisColors.income,
+                    onTap: () => _nav(context, const ProductivityHubScreen()),
+                  ),
                 ]),
                 SizedBox(height: SpacingTokens.p6),
                 _buildSectionTitle('Wealth & Net Worth'),
@@ -172,6 +185,47 @@ class ToolsHubScreen extends StatelessWidget {
                     icon: Icons.download_rounded,
                     color: AnalysisColors.accentSecondaryDim,
                     onTap: () => _nav(context, ExportScreen()),
+                  ),
+                ]),
+                SizedBox(height: SpacingTokens.p6),
+                _buildSectionTitle('Knowledge & Home'),
+                SizedBox(height: SpacingTokens.p3),
+                _buildGrid(context, [
+                  _ToolItem(
+                    title: 'Learning',
+                    icon: Icons.school_rounded,
+                    color: AnalysisColors.accentPrimary,
+                    onTap: () => _nav(context, const LearningHubScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Travel+',
+                    icon: Icons.flight_rounded,
+                    color: AnalysisColors.income,
+                    onTap: () => _nav(context, const TravelExpansionScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Documents',
+                    icon: Icons.lock_rounded,
+                    color: AnalysisColors.accentTertiary,
+                    onTap: () => _nav(context, const DocumentVaultScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Shopping',
+                    icon: Icons.shopping_bag_rounded,
+                    color: AnalysisColors.expenseDim,
+                    onTap: () => _nav(context, const ShoppingIntelligenceScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'AI Reports',
+                    icon: Icons.insights_rounded,
+                    color: AnalysisColors.catFood,
+                    onTap: () => _nav(context, const AIReportingScreen()),
+                  ),
+                  _ToolItem(
+                    title: 'Ecosystem',
+                    icon: Icons.widgets_rounded,
+                    color: AnalysisColors.accentSecondary,
+                    onTap: () => _nav(context, const EcosystemScreen()),
                   ),
                 ]),
               ]),

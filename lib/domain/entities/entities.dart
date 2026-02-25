@@ -1204,3 +1204,281 @@ class EnergyLog {
     level: map['level'] as int,
   );
 }
+
+// ==========================================
+// PHASE 13: TIME, PRODUCTIVITY & HABITS
+// ==========================================
+
+/// Time Log Entity
+class TimeLog {
+  final String id;
+  final DateTime date;
+  final String activityName;
+  final String category;
+  final int durationMins;
+
+  TimeLog({
+    required this.id,
+    required this.date,
+    required this.activityName,
+    required this.category,
+    required this.durationMins,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'date_ms': date.millisecondsSinceEpoch,
+    'activity_name': activityName,
+    'category': category,
+    'duration_mins': durationMins,
+  };
+
+  factory TimeLog.fromMap(Map<String, dynamic> map) => TimeLog(
+    id: map['id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+    activityName: map['activity_name'] as String,
+    category: map['category'] as String,
+    durationMins: map['duration_mins'] as int,
+  );
+}
+
+/// Habit Entity
+class Habit {
+  final String id;
+  final String name;
+  final String frequency; // daily, weekly
+  final DateTime startDate;
+  final String? iconString;
+  // Store as int for DB using colorInt instead
+
+  final int colorInt;
+  
+  Habit({
+    required this.id,
+    required this.name,
+    required this.frequency,
+    required this.startDate,
+    this.iconString,
+    this.colorInt = 0xFF4F8EF7,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'frequency': frequency,
+    'start_date_ms': startDate.millisecondsSinceEpoch,
+    'icon_string': iconString,
+    'color_int': colorInt,
+  };
+
+  factory Habit.fromMap(Map<String, dynamic> map) => Habit(
+    id: map['id'] as String,
+    name: map['name'] as String,
+    frequency: map['frequency'] as String,
+    startDate: DateTime.fromMillisecondsSinceEpoch(map['start_date_ms'] as int),
+    iconString: map['icon_string'] as String?,
+    colorInt: map['color_int'] as int? ?? 0xFF4F8EF7,
+  );
+}
+
+/// Habit Completion Entity
+class HabitCompletion {
+  final String id;
+  final String habitId;
+  final DateTime date;
+
+  HabitCompletion({
+    required this.id,
+    required this.habitId,
+    required this.date,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'habit_id': habitId,
+    'date_ms': date.millisecondsSinceEpoch,
+  };
+
+  factory HabitCompletion.fromMap(Map<String, dynamic> map) => HabitCompletion(
+    id: map['id'] as String,
+    habitId: map['habit_id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int),
+  );
+}
+
+/// Vision Board Item Entity
+class VisionBoardItem {
+  final String id;
+  final String title;
+  final String description;
+  final String? imagePath;
+  final DateTime? targetDate;
+
+  VisionBoardItem({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.imagePath,
+    this.targetDate,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'image_path': imagePath,
+    'target_date_ms': targetDate?.millisecondsSinceEpoch,
+  };
+
+  factory VisionBoardItem.fromMap(Map<String, dynamic> map) => VisionBoardItem(
+    id: map['id'] as String,
+    title: map['title'] as String,
+    description: map['description'] as String,
+    imagePath: map['image_path'] as String?,
+    targetDate: map['target_date_ms'] != null ? DateTime.fromMillisecondsSinceEpoch(map['target_date_ms'] as int) : null,
+  );
+}
+
+// ==========================================
+// PHASE 14A: LEARNING, CAREER & HOME
+// ==========================================
+
+class LearningLog {
+  final String id;
+  final DateTime date;
+  final String topic;
+  final int durationMins;
+  final String? notes;
+  LearningLog({required this.id, required this.date, required this.topic, required this.durationMins, this.notes});
+  Map<String, dynamic> toMap() => {'id': id, 'date_ms': date.millisecondsSinceEpoch, 'topic': topic, 'duration_mins': durationMins, 'notes': notes};
+  factory LearningLog.fromMap(Map<String, dynamic> map) => LearningLog(id: map['id'] as String, date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int), topic: map['topic'] as String, durationMins: map['duration_mins'] as int, notes: map['notes'] as String?);
+}
+
+class CareerEvent {
+  final String id;
+  final DateTime date;
+  final String title;
+  final String type; // promotion, interview, achievement, etc.
+  final String? notes;
+  CareerEvent({required this.id, required this.date, required this.title, required this.type, this.notes});
+  Map<String, dynamic> toMap() => {'id': id, 'date_ms': date.millisecondsSinceEpoch, 'title': title, 'type': type, 'notes': notes};
+  factory CareerEvent.fromMap(Map<String, dynamic> map) => CareerEvent(id: map['id'] as String, date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int), title: map['title'] as String, type: map['type'] as String, notes: map['notes'] as String?);
+}
+
+class HomeTask {
+  final String id;
+  final String title;
+  final String category; // Maintenance, Repair, Purchase
+  final DateTime dueDate;
+  final bool isCompleted;
+  final String? notes;
+  HomeTask({required this.id, required this.title, required this.category, required this.dueDate, this.isCompleted = false, this.notes});
+  Map<String, dynamic> toMap() => {'id': id, 'title': title, 'category': category, 'due_date_ms': dueDate.millisecondsSinceEpoch, 'is_completed': isCompleted ? 1 : 0, 'notes': notes};
+  factory HomeTask.fromMap(Map<String, dynamic> map) => HomeTask(id: map['id'] as String, title: map['title'] as String, category: map['category'] as String, dueDate: DateTime.fromMillisecondsSinceEpoch(map['due_date_ms'] as int), isCompleted: (map['is_completed'] as int) == 1, notes: map['notes'] as String?);
+}
+
+class VehicleLog {
+  final String id;
+  final DateTime date;
+  final String vehicleName;
+  final String logType; // Service, Fuel, Insurance, Registration
+  final double? cost;
+  final String? notes;
+  VehicleLog({required this.id, required this.date, required this.vehicleName, required this.logType, this.cost, this.notes});
+  Map<String, dynamic> toMap() => {'id': id, 'date_ms': date.millisecondsSinceEpoch, 'vehicle_name': vehicleName, 'log_type': logType, 'cost': cost, 'notes': notes};
+  factory VehicleLog.fromMap(Map<String, dynamic> map) => VehicleLog(id: map['id'] as String, date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int), vehicleName: map['vehicle_name'] as String, logType: map['log_type'] as String, cost: (map['cost'] as num?)?.toDouble(), notes: map['notes'] as String?);
+}
+
+// ==========================================
+// PHASE 14B: TRAVEL LEDGER EXPANSION
+// ==========================================
+
+class PackingItem {
+  final String id;
+  final String tripId;
+  final String name;
+  final String category;
+  final bool isPacked;
+  PackingItem({required this.id, required this.tripId, required this.name, required this.category, this.isPacked = false});
+  Map<String, dynamic> toMap() => {'id': id, 'trip_id': tripId, 'name': name, 'category': category, 'is_packed': isPacked ? 1 : 0};
+  factory PackingItem.fromMap(Map<String, dynamic> map) => PackingItem(id: map['id'] as String, tripId: map['trip_id'] as String, name: map['name'] as String, category: map['category'] as String, isPacked: (map['is_packed'] as int) == 1);
+}
+
+class ForexRate {
+  final String id;
+  final String fromCurrency;
+  final String toCurrency;
+  final double rate;
+  final DateTime recordedAt;
+  ForexRate({required this.id, required this.fromCurrency, required this.toCurrency, required this.rate, required this.recordedAt});
+  Map<String, dynamic> toMap() => {'id': id, 'from_currency': fromCurrency, 'to_currency': toCurrency, 'rate': rate, 'recorded_at_ms': recordedAt.millisecondsSinceEpoch};
+  factory ForexRate.fromMap(Map<String, dynamic> map) => ForexRate(id: map['id'] as String, fromCurrency: map['from_currency'] as String, toCurrency: map['to_currency'] as String, rate: (map['rate'] as num).toDouble(), recordedAt: DateTime.fromMillisecondsSinceEpoch(map['recorded_at_ms'] as int));
+}
+
+class TripDay {
+  final String id;
+  final String tripId;
+  final DateTime date;
+  final String? plan;
+  final String? notes;
+  TripDay({required this.id, required this.tripId, required this.date, this.plan, this.notes});
+  Map<String, dynamic> toMap() => {'id': id, 'trip_id': tripId, 'date_ms': date.millisecondsSinceEpoch, 'plan': plan, 'notes': notes};
+  factory TripDay.fromMap(Map<String, dynamic> map) => TripDay(id: map['id'] as String, tripId: map['trip_id'] as String, date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int), plan: map['plan'] as String?, notes: map['notes'] as String?);
+}
+
+// ==========================================
+// PHASE 15: DOCUMENT VAULT & RELATIONSHIPS
+// ==========================================
+
+class VaultDocument {
+  final String id;
+  final String title;
+  final String category; // Passport, Insurance, Property, Medical, etc.
+  final String filePath;
+  final DateTime? expiryDate;
+  final DateTime addedAt;
+  VaultDocument({required this.id, required this.title, required this.category, required this.filePath, this.expiryDate, required this.addedAt});
+  Map<String, dynamic> toMap() => {'id': id, 'title': title, 'category': category, 'file_path': filePath, 'expiry_date_ms': expiryDate?.millisecondsSinceEpoch, 'added_at_ms': addedAt.millisecondsSinceEpoch};
+  factory VaultDocument.fromMap(Map<String, dynamic> map) => VaultDocument(id: map['id'] as String, title: map['title'] as String, category: map['category'] as String, filePath: map['file_path'] as String, expiryDate: map['expiry_date_ms'] != null ? DateTime.fromMillisecondsSinceEpoch(map['expiry_date_ms'] as int) : null, addedAt: DateTime.fromMillisecondsSinceEpoch(map['added_at_ms'] as int));
+}
+
+class GiftLog {
+  final String id;
+  final String personName;
+  final String occasion;
+  final String giftDescription;
+  final double? cost;
+  final DateTime date;
+  GiftLog({required this.id, required this.personName, required this.occasion, required this.giftDescription, this.cost, required this.date});
+  Map<String, dynamic> toMap() => {'id': id, 'person_name': personName, 'occasion': occasion, 'gift_description': giftDescription, 'cost': cost, 'date_ms': date.millisecondsSinceEpoch};
+  factory GiftLog.fromMap(Map<String, dynamic> map) => GiftLog(id: map['id'] as String, personName: map['person_name'] as String, occasion: map['occasion'] as String, giftDescription: map['gift_description'] as String, cost: (map['cost'] as num?)?.toDouble(), date: DateTime.fromMillisecondsSinceEpoch(map['date_ms'] as int));
+}
+
+// ==========================================
+// PHASE 16: SUBSCRIPTIONS & SHOPPING INTELLIGENCE
+// ==========================================
+
+class WishlistItem {
+  final String id;
+  final String name;
+  final String? url;
+  final double? targetPrice;
+  final String? notes;
+  final bool isPurchased;
+  WishlistItem({required this.id, required this.name, this.url, this.targetPrice, this.notes, this.isPurchased = false});
+  Map<String, dynamic> toMap() => {'id': id, 'name': name, 'url': url, 'target_price': targetPrice, 'notes': notes, 'is_purchased': isPurchased ? 1 : 0};
+  factory WishlistItem.fromMap(Map<String, dynamic> map) => WishlistItem(id: map['id'] as String, name: map['name'] as String, url: map['url'] as String?, targetPrice: (map['target_price'] as num?)?.toDouble(), notes: map['notes'] as String?, isPurchased: (map['is_purchased'] as int) == 1);
+}
+
+class ReturnTracker {
+  final String id;
+  final String itemName;
+  final String storeName;
+  final double amount;
+  final DateTime purchaseDate;
+  final DateTime returnDeadline;
+  final bool isReturned;
+  ReturnTracker({required this.id, required this.itemName, required this.storeName, required this.amount, required this.purchaseDate, required this.returnDeadline, this.isReturned = false});
+  Map<String, dynamic> toMap() => {'id': id, 'item_name': itemName, 'store_name': storeName, 'amount': amount, 'purchase_date_ms': purchaseDate.millisecondsSinceEpoch, 'return_deadline_ms': returnDeadline.millisecondsSinceEpoch, 'is_returned': isReturned ? 1 : 0};
+  factory ReturnTracker.fromMap(Map<String, dynamic> map) => ReturnTracker(id: map['id'] as String, itemName: map['item_name'] as String, storeName: map['store_name'] as String, amount: (map['amount'] as num).toDouble(), purchaseDate: DateTime.fromMillisecondsSinceEpoch(map['purchase_date_ms'] as int), returnDeadline: DateTime.fromMillisecondsSinceEpoch(map['return_deadline_ms'] as int), isReturned: (map['is_returned'] as int) == 1);
+}

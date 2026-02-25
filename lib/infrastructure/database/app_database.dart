@@ -28,7 +28,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 12,
+      version: 14,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -402,6 +402,110 @@ class AppDatabase {
       )
     ''');
 
+    // Phase 13
+    await db.execute('''
+      CREATE TABLE time_logs (
+        id TEXT PRIMARY KEY,
+        date_ms INTEGER NOT NULL,
+        activity_name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        duration_mins INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE habits (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        frequency TEXT NOT NULL,
+        start_date_ms INTEGER NOT NULL,
+        icon_string TEXT,
+        color_int INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE habit_completions (
+        id TEXT PRIMARY KEY,
+        habit_id TEXT NOT NULL,
+        date_ms INTEGER NOT NULL,
+        FOREIGN KEY (habit_id) REFERENCES habits(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE vision_board_items (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        image_path TEXT,
+        target_date_ms INTEGER
+      )
+    ''');
+
+    // Phase 14A: Learning, Career & Home
+    await db.execute('''
+      CREATE TABLE learning_logs (
+        id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, topic TEXT NOT NULL, duration_mins INTEGER NOT NULL, notes TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE career_events (
+        id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL, notes TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE home_tasks (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, due_date_ms INTEGER NOT NULL, is_completed INTEGER NOT NULL DEFAULT 0, notes TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE vehicle_logs (
+        id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, vehicle_name TEXT NOT NULL, log_type TEXT NOT NULL, cost REAL, notes TEXT
+      )
+    ''');
+
+    // Phase 14B: Travel Expansion
+    await db.execute('''
+      CREATE TABLE packing_items (
+        id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, is_packed INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE forex_rates (
+        id TEXT PRIMARY KEY, from_currency TEXT NOT NULL, to_currency TEXT NOT NULL, rate REAL NOT NULL, recorded_at_ms INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE trip_days (
+        id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, date_ms INTEGER NOT NULL, plan TEXT, notes TEXT
+      )
+    ''');
+
+    // Phase 15: Document Vault
+    await db.execute('''
+      CREATE TABLE vault_documents (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, file_path TEXT NOT NULL, expiry_date_ms INTEGER, added_at_ms INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE gift_logs (
+        id TEXT PRIMARY KEY, person_name TEXT NOT NULL, occasion TEXT NOT NULL, gift_description TEXT NOT NULL, cost REAL, date_ms INTEGER NOT NULL
+      )
+    ''');
+
+    // Phase 16: Shopping Intelligence
+    await db.execute('''
+      CREATE TABLE wishlist_items (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, target_price REAL, notes TEXT, is_purchased INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE return_trackers (
+        id TEXT PRIMARY KEY, item_name TEXT NOT NULL, store_name TEXT NOT NULL, amount REAL NOT NULL, purchase_date_ms INTEGER NOT NULL, return_deadline_ms INTEGER NOT NULL, is_returned INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
     // Seed default metadata
 
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -643,9 +747,70 @@ class AppDatabase {
         )
       ''');
     }
+
+    if (oldVersion < 13) {
+      // Phase 13: Time, Productivity & Habits
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS time_logs (
+          id TEXT PRIMARY KEY,
+          date_ms INTEGER NOT NULL,
+          activity_name TEXT NOT NULL,
+          category TEXT NOT NULL,
+          duration_mins INTEGER NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS habits (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          frequency TEXT NOT NULL,
+          start_date_ms INTEGER NOT NULL,
+          icon_string TEXT,
+          color_int INTEGER NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS habit_completions (
+          id TEXT PRIMARY KEY,
+          habit_id TEXT NOT NULL,
+          date_ms INTEGER NOT NULL,
+          FOREIGN KEY (habit_id) REFERENCES habits(id) ON DELETE CASCADE
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS vision_board_items (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          description TEXT NOT NULL,
+          image_path TEXT,
+          target_date_ms INTEGER
+        )
+      ''');
+    }
+
+    if (oldVersion < 14) {
+      // Phase 14A: Learning, Career & Home
+      await db.execute('CREATE TABLE IF NOT EXISTS learning_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, topic TEXT NOT NULL, duration_mins INTEGER NOT NULL, notes TEXT)');
+      await db.execute('CREATE TABLE IF NOT EXISTS career_events (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL, notes TEXT)');
+      await db.execute('CREATE TABLE IF NOT EXISTS home_tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, due_date_ms INTEGER NOT NULL, is_completed INTEGER NOT NULL DEFAULT 0, notes TEXT)');
+      await db.execute('CREATE TABLE IF NOT EXISTS vehicle_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, vehicle_name TEXT NOT NULL, log_type TEXT NOT NULL, cost REAL, notes TEXT)');
+      // Phase 14B: Travel Expansion
+      await db.execute('CREATE TABLE IF NOT EXISTS packing_items (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, is_packed INTEGER NOT NULL DEFAULT 0)');
+      await db.execute('CREATE TABLE IF NOT EXISTS forex_rates (id TEXT PRIMARY KEY, from_currency TEXT NOT NULL, to_currency TEXT NOT NULL, rate REAL NOT NULL, recorded_at_ms INTEGER NOT NULL)');
+      await db.execute('CREATE TABLE IF NOT EXISTS trip_days (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, date_ms INTEGER NOT NULL, plan TEXT, notes TEXT)');
+      // Phase 15: Document Vault
+      await db.execute('CREATE TABLE IF NOT EXISTS vault_documents (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, file_path TEXT NOT NULL, expiry_date_ms INTEGER, added_at_ms INTEGER NOT NULL)');
+      await db.execute('CREATE TABLE IF NOT EXISTS gift_logs (id TEXT PRIMARY KEY, person_name TEXT NOT NULL, occasion TEXT NOT NULL, gift_description TEXT NOT NULL, cost REAL, date_ms INTEGER NOT NULL)');
+      // Phase 16: Shopping Intelligence
+      await db.execute('CREATE TABLE IF NOT EXISTS wishlist_items (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, target_price REAL, notes TEXT, is_purchased INTEGER NOT NULL DEFAULT 0)');
+      await db.execute('CREATE TABLE IF NOT EXISTS return_trackers (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, store_name TEXT NOT NULL, amount REAL NOT NULL, purchase_date_ms INTEGER NOT NULL, return_deadline_ms INTEGER NOT NULL, is_returned INTEGER NOT NULL DEFAULT 0)');
+    }
   }
 
-  // ========================
+  // =================================
   // RECURRING EXPENSE OPERATIONS
   // ========================
 
@@ -1793,4 +1958,161 @@ class AppDatabase {
     );
     return results.map((r) => EnergyLog.fromMap(r)).toList();
   }
+
+  // ==========================================
+  // PHASE 13: TIME, PRODUCTIVITY & HABITS
+  // ==========================================
+
+  // Time Logs
+  Future<void> insertTimeLog(TimeLog log) async {
+    final db = await database;
+    await db.insert('time_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteTimeLog(String id) async {
+    final db = await database;
+    await db.delete('time_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<TimeLog>> getTimeLogsForDate(DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    final results = await db.query(
+      'time_logs',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => TimeLog.fromMap(r)).toList();
+  }
+
+  // Habits
+  Future<void> insertHabit(Habit habit) async {
+    final db = await database;
+    await db.insert('habits', habit.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteHabit(String id) async {
+    final db = await database;
+    await db.delete('habits', where: 'id = ?', whereArgs: [id]);
+    // Also delete completions due to foreign key cascade emulation if needed, 
+    // but SQLite PRAGMA foreign_keys = ON might handle it if enabled. 
+    // To be safe:
+    await db.delete('habit_completions', where: 'habit_id = ?', whereArgs: [id]);
+  }
+
+  Future<List<Habit>> getAllHabits() async {
+    final db = await database;
+    final results = await db.query('habits', orderBy: 'start_date_ms ASC');
+    return results.map((r) => Habit.fromMap(r)).toList();
+  }
+
+  // Habit Completions
+  Future<void> insertHabitCompletion(HabitCompletion completion) async {
+    final db = await database;
+    await db.insert('habit_completions', completion.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteHabitCompletion(String habitId, DateTime date) async {
+    final db = await database;
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    await db.delete(
+      'habit_completions', 
+      where: 'habit_id = ? AND date_ms >= ? AND date_ms < ?', 
+      whereArgs: [habitId, start.millisecondsSinceEpoch, end.millisecondsSinceEpoch]
+    );
+  }
+
+  Future<List<HabitCompletion>> getHabitCompletionsForDateRange(DateTime start, DateTime end) async {
+    final db = await database;
+    final results = await db.query(
+      'habit_completions',
+      where: 'date_ms >= ? AND date_ms < ?',
+      whereArgs: [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      orderBy: 'date_ms DESC',
+    );
+    return results.map((r) => HabitCompletion.fromMap(r)).toList();
+  }
+
+  // Vision Board
+  Future<void> insertVisionBoardItem(VisionBoardItem item) async {
+    final db = await database;
+    await db.insert('vision_board_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteVisionBoardItem(String id) async {
+    final db = await database;
+    await db.delete('vision_board_items', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<VisionBoardItem>> getAllVisionBoardItems() async {
+    final db = await database;
+    final results = await db.query('vision_board_items', orderBy: 'target_date_ms ASC');
+    return results.map((r) => VisionBoardItem.fromMap(r)).toList();
+  }
+
+  // ==========================================
+  // PHASE 14A: LEARNING, CAREER & HOME
+  // ==========================================
+
+  Future<void> insertLearningLog(LearningLog log) async { final db = await database; await db.insert('learning_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteLearningLog(String id) async { final db = await database; await db.delete('learning_logs', where: 'id = ?', whereArgs: [id]); }
+  Future<List<LearningLog>> getAllLearningLogs() async { final db = await database; final r = await db.query('learning_logs', orderBy: 'date_ms DESC'); return r.map((m) => LearningLog.fromMap(m)).toList(); }
+
+  Future<void> insertCareerEvent(CareerEvent event) async { final db = await database; await db.insert('career_events', event.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteCareerEvent(String id) async { final db = await database; await db.delete('career_events', where: 'id = ?', whereArgs: [id]); }
+  Future<List<CareerEvent>> getAllCareerEvents() async { final db = await database; final r = await db.query('career_events', orderBy: 'date_ms DESC'); return r.map((m) => CareerEvent.fromMap(m)).toList(); }
+
+  Future<void> insertHomeTask(HomeTask task) async { final db = await database; await db.insert('home_tasks', task.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteHomeTask(String id) async { final db = await database; await db.delete('home_tasks', where: 'id = ?', whereArgs: [id]); }
+  Future<void> updateHomeTask(HomeTask task) async { final db = await database; await db.update('home_tasks', task.toMap(), where: 'id = ?', whereArgs: [task.id]); }
+  Future<List<HomeTask>> getAllHomeTasks() async { final db = await database; final r = await db.query('home_tasks', orderBy: 'due_date_ms ASC'); return r.map((m) => HomeTask.fromMap(m)).toList(); }
+
+  Future<void> insertVehicleLog(VehicleLog log) async { final db = await database; await db.insert('vehicle_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteVehicleLog(String id) async { final db = await database; await db.delete('vehicle_logs', where: 'id = ?', whereArgs: [id]); }
+  Future<List<VehicleLog>> getAllVehicleLogs() async { final db = await database; final r = await db.query('vehicle_logs', orderBy: 'date_ms DESC'); return r.map((m) => VehicleLog.fromMap(m)).toList(); }
+
+  // ==========================================
+  // PHASE 14B: TRAVEL LEDGER EXPANSION
+  // ==========================================
+
+  Future<void> insertPackingItem(PackingItem item) async { final db = await database; await db.insert('packing_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deletePackingItem(String id) async { final db = await database; await db.delete('packing_items', where: 'id = ?', whereArgs: [id]); }
+  Future<void> updatePackingItem(PackingItem item) async { final db = await database; await db.update('packing_items', item.toMap(), where: 'id = ?', whereArgs: [item.id]); }
+  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async { final db = await database; final r = await db.query('packing_items', where: 'trip_id = ?', whereArgs: [tripId]); return r.map((m) => PackingItem.fromMap(m)).toList(); }
+
+  Future<void> insertForexRate(ForexRate rate) async { final db = await database; await db.insert('forex_rates', rate.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<List<ForexRate>> getAllForexRates() async { final db = await database; final r = await db.query('forex_rates', orderBy: 'recorded_at_ms DESC'); return r.map((m) => ForexRate.fromMap(m)).toList(); }
+
+  Future<void> insertTripDay(TripDay day) async { final db = await database; await db.insert('trip_days', day.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteTripDay(String id) async { final db = await database; await db.delete('trip_days', where: 'id = ?', whereArgs: [id]); }
+  Future<List<TripDay>> getTripDaysForTrip(String tripId) async { final db = await database; final r = await db.query('trip_days', where: 'trip_id = ?', whereArgs: [tripId], orderBy: 'date_ms ASC'); return r.map((m) => TripDay.fromMap(m)).toList(); }
+
+  // ==========================================
+  // PHASE 15: DOCUMENT VAULT & RELATIONSHIPS
+  // ==========================================
+
+  Future<void> insertVaultDocument(VaultDocument doc) async { final db = await database; await db.insert('vault_documents', doc.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteVaultDocument(String id) async { final db = await database; await db.delete('vault_documents', where: 'id = ?', whereArgs: [id]); }
+  Future<List<VaultDocument>> getAllVaultDocuments() async { final db = await database; final r = await db.query('vault_documents', orderBy: 'added_at_ms DESC'); return r.map((m) => VaultDocument.fromMap(m)).toList(); }
+
+  Future<void> insertGiftLog(GiftLog log) async { final db = await database; await db.insert('gift_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteGiftLog(String id) async { final db = await database; await db.delete('gift_logs', where: 'id = ?', whereArgs: [id]); }
+  Future<List<GiftLog>> getAllGiftLogs() async { final db = await database; final r = await db.query('gift_logs', orderBy: 'date_ms DESC'); return r.map((m) => GiftLog.fromMap(m)).toList(); }
+
+  // ==========================================
+  // PHASE 16: SUBSCRIPTIONS & SHOPPING INTELLIGENCE
+  // ==========================================
+
+  Future<void> insertWishlistItem(WishlistItem item) async { final db = await database; await db.insert('wishlist_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteWishlistItem(String id) async { final db = await database; await db.delete('wishlist_items', where: 'id = ?', whereArgs: [id]); }
+  Future<void> updateWishlistItem(WishlistItem item) async { final db = await database; await db.update('wishlist_items', item.toMap(), where: 'id = ?', whereArgs: [item.id]); }
+  Future<List<WishlistItem>> getAllWishlistItems() async { final db = await database; final r = await db.query('wishlist_items', orderBy: 'name ASC'); return r.map((m) => WishlistItem.fromMap(m)).toList(); }
+
+  Future<void> insertReturnTracker(ReturnTracker tracker) async { final db = await database; await db.insert('return_trackers', tracker.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
+  Future<void> deleteReturnTracker(String id) async { final db = await database; await db.delete('return_trackers', where: 'id = ?', whereArgs: [id]); }
+  Future<List<ReturnTracker>> getAllReturnTrackers() async { final db = await database; final r = await db.query('return_trackers', orderBy: 'return_deadline_ms ASC'); return r.map((m) => ReturnTracker.fromMap(m)).toList(); }
 }
+

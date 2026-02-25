@@ -52,6 +52,12 @@ class AppState extends ChangeNotifier {
   List<MindfulnessLog> _todayMindfulnessLogs = [];
   List<CaffeineLog> _todayCaffeineLogs = [];
   List<EnergyLog> _todayEnergyLogs = [];
+  
+  // Phase 13 Data
+  List<TimeLog> _todayTimeLogs = [];
+  List<Habit> _habits = [];
+  List<HabitCompletion> _todayHabitCompletions = [];
+  List<VisionBoardItem> _visionBoardItems = [];
 
   // Getters
   DateTime get selectedDate => _selectedDate;
@@ -93,6 +99,10 @@ class AppState extends ChangeNotifier {
   List<MindfulnessLog> get todayMindfulnessLogs => _todayMindfulnessLogs;
   List<CaffeineLog> get todayCaffeineLogs => _todayCaffeineLogs;
   List<EnergyLog> get todayEnergyLogs => _todayEnergyLogs;
+  List<TimeLog> get todayTimeLogs => _todayTimeLogs;
+  List<Habit> get habits => _habits;
+  List<HabitCompletion> get todayHabitCompletions => _todayHabitCompletions;
+  List<VisionBoardItem> get visionBoardItems => _visionBoardItems;
   double get netWorth => _calculateNetWorth();
 
   String get deviceId => 'device_${Platform.operatingSystem}';
@@ -153,6 +163,7 @@ class AppState extends ChangeNotifier {
     await _loadInvestments();
     await _loadHealthData();
     await _loadMindData();
+    await _loadTimeAndHabitsData();
     _totalEventCount = await _db.getTotalEventCount();
 
     _isLoading = false;
@@ -169,6 +180,7 @@ class AppState extends ChangeNotifier {
     }
     await _loadHealthData();
     await _loadMindData();
+    await _loadTimeAndHabitsData();
     notifyListeners();
   }
 
@@ -992,6 +1004,73 @@ class AppState extends ChangeNotifier {
   Future<void> deleteEnergyLog(String id) async {
     await _db.deleteEnergyLog(id);
     await _loadMindData();
+    notifyListeners();
+  }
+
+  // ========================
+  // PHASE 13: TIME, PRODUCTIVITY & HABITS
+  // ========================
+
+  Future<void> _loadTimeAndHabitsData() async {
+    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final end = start.add(const Duration(days: 1));
+
+    _todayTimeLogs = await _db.getTimeLogsForDate(_selectedDate);
+    _habits = await _db.getAllHabits();
+    _todayHabitCompletions = await _db.getHabitCompletionsForDateRange(start, end);
+    _visionBoardItems = await _db.getAllVisionBoardItems();
+  }
+
+  // Time Logs
+  Future<void> saveTimeLog(TimeLog log) async {
+    await _db.insertTimeLog(log);
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+  Future<void> deleteTimeLog(String id) async {
+    await _db.deleteTimeLog(id);
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+
+  // Habits
+  Future<void> saveHabit(Habit habit) async {
+    await _db.insertHabit(habit);
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+  Future<void> deleteHabit(String id) async {
+    await _db.deleteHabit(id);
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+
+  // Habit Completions
+  Future<void> toggleHabitCompletion(String habitId, DateTime date) async {
+    final isCompleted = _todayHabitCompletions.any((c) => c.habitId == habitId);
+    if (isCompleted) {
+      await _db.deleteHabitCompletion(habitId, date);
+    } else {
+      final completion = HabitCompletion(
+        id: const Uuid().v4(),
+        habitId: habitId,
+        date: date,
+      );
+      await _db.insertHabitCompletion(completion);
+    }
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+
+  // Vision Board Items
+  Future<void> saveVisionBoardItem(VisionBoardItem item) async {
+    await _db.insertVisionBoardItem(item);
+    await _loadTimeAndHabitsData();
+    notifyListeners();
+  }
+  Future<void> deleteVisionBoardItem(String id) async {
+    await _db.deleteVisionBoardItem(id);
+    await _loadTimeAndHabitsData();
     notifyListeners();
   }
 }
