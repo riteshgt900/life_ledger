@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -54,9 +55,7 @@ class _ExportScreenState extends State<ExportScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e'), backgroundColor: AnalysisColors.expense),
-        );
+        AppToast.show(context, 'Export failed: $e', type: 'error');
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);

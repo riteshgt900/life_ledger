@@ -90,17 +90,17 @@ class BillReminderScreen extends StatelessWidget {
               SizedBox(height: 20),
 
               if (overdue.isNotEmpty) ...[
-                _sectionLabel('âš ï¸ OVERDUE', AnalysisColors.expense),
+                _sectionLabel('OVERDUE', AnalysisColors.expense, Icons.warning_amber_rounded),
                 ...overdue.map((b) => _buildBillCard(context, b, isOverdue: true)),
                 SizedBox(height: 16),
               ],
               if (upcoming.isNotEmpty) ...[
-                _sectionLabel('ðŸ“… UPCOMING', AnalysisColors.accentPrimary),
+                _sectionLabel('UPCOMING', AnalysisColors.accentPrimary, Icons.calendar_today_rounded),
                 ...upcoming.map((b) => _buildBillCard(context, b)),
                 SizedBox(height: 16),
               ],
               if (paid.isNotEmpty) ...[
-                _sectionLabel('âœ… PAID THIS MONTH', AnalysisColors.income),
+                _sectionLabel('PAID THIS MONTH', AnalysisColors.income, Icons.check_circle_outline_rounded),
                 ...paid.map((b) => _buildBillCard(context, b, isPaid: true)),
               ],
             ],
@@ -134,7 +134,7 @@ class BillReminderScreen extends StatelessWidget {
               children: [
                 Text('Monthly Bills', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 4),
-                Text('â‚¹${_fmt(totalMonthly)}', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
+                Text('₹${_fmt(totalMonthly)}', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
               ],
             ),
           ),
@@ -163,10 +163,16 @@ class BillReminderScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionLabel(String text, Color color) {
+  Widget _sectionLabel(String text, Color color, IconData icon) {
     return Padding(
       padding: EdgeInsets.only(bottom: 8),
-      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color, letterSpacing: 1)),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: color),
+          SizedBox(width: 8),
+          Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color, letterSpacing: 1)),
+        ],
+      ),
     );
   }
 
@@ -239,7 +245,7 @@ class BillReminderScreen extends StatelessWidget {
                   ]),
                   SizedBox(height: 2),
                   Text(
-                    'Due on ${_ordinal(dueDay)} of every month${notes != null && notes.isNotEmpty ? ' Â· $notes' : ''}',
+                    'Due on ${_ordinal(dueDay)} of every month${notes != null && notes.isNotEmpty ? '  \u00b7  $notes' : ''}',
                     style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                   ),
@@ -249,7 +255,7 @@ class BillReminderScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('â‚¹${_fmt(amount)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
+                Text('₹${_fmt(amount)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 4),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -342,7 +348,7 @@ class BillReminderScreen extends StatelessWidget {
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
-                  decoration: InputDecoration(labelText: 'Amount (â‚¹)', prefixText: 'â‚¹ '),
+                  decoration: InputDecoration(labelText: 'Amount (₹)', prefixText: '₹ '),
                 ),
                 SizedBox(height: 16),
                 TextField(

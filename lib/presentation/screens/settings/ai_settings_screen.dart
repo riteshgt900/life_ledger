@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:life_ledger/core/theme/text_tokens.dart';
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:life_ledger/core/theme/spacing.dart';
@@ -81,25 +82,11 @@ class _AISettingsScreenState extends State<AISettingsScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('AI Settings updated successfully!'),
-            backgroundColor: AnalysisColors.accentSecondary,
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.all(SpacingTokens.p4),
-          ),
-        );
+        AppToast.show(context, 'AI Settings updated successfully!', type: 'success');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error saving settings: $e'),
-            backgroundColor: AnalysisColors.expense,
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.all(SpacingTokens.p4),
-          ),
-        );
+        AppToast.show(context, 'Error saving settings: $e', type: 'error');
       }
       setState(() => _isLoading = false);
     }

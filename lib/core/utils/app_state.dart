@@ -9,6 +9,7 @@ import '../../domain/entities/entities.dart';
 import '../../core/enums/app_enums.dart';
 import '../../infrastructure/database/app_database.dart';
 import '../theme/color_tokens.dart';
+import '../theme/app_theme.dart';
 import '../services/secure_storage_service.dart';
 
 class AppState extends ChangeNotifier {
@@ -39,6 +40,11 @@ class AppState extends ChangeNotifier {
   bool _isLoading = false;
   List<AIModel> _aiModels = [];
   String _currentThemePreset = 'midnight';
+  bool _oledMode = false;
+  String _selectedFont = 'inter';
+  bool _scheduleEnabled = false;
+  List<Map<String, dynamic>> _scheduleRules = [];
+  Map<String, int> _customThemeColors = {};
   int _currentStreak = 0;
   int _bestStreak = 0;
   bool _showPerformanceOverlay = false;
@@ -105,6 +111,11 @@ class AppState extends ChangeNotifier {
   bool get isLoading => _isLoading;
   List<AIModel> get aiModels => _aiModels;
   String get currentThemePreset => _currentThemePreset;
+  bool get oledMode => _oledMode;
+  String get selectedFont => _selectedFont;
+  bool get scheduleEnabled => _scheduleEnabled;
+  List<Map<String, dynamic>> get scheduleRules => List.unmodifiable(_scheduleRules);
+  Map<String, int> get customThemeColors => Map.unmodifiable(_customThemeColors);
   int get currentStreak => _currentStreak;
   int get bestStreak => _bestStreak;
   bool get showPerformanceOverlay => _showPerformanceOverlay;
@@ -171,6 +182,7 @@ class AppState extends ChangeNotifier {
     if (_currentThemePreset == 'custom') {
       final customColors = await SecureStorageService.instance.getCustomThemeColors();
       if (customColors != null && customColors.isNotEmpty) {
+        _customThemeColors = customColors;
         AnalysisColors.applyCustomTheme(customColors);
       } else {
         AnalysisColors.applyPreset('midnight');
@@ -178,6 +190,24 @@ class AppState extends ChangeNotifier {
       }
     } else {
       AnalysisColors.applyPreset(_currentThemePreset);
+    }
+    // Load OLED mode
+    final prefs = await SharedPreferences.getInstance();
+    _oledMode = prefs.getBool('oled_mode') ?? false;
+    if (_oledMode) AnalysisColors.applyOledOverride();
+    // Load font
+    _selectedFont = prefs.getString('selected_font') ?? 'inter';
+    AppTheme.selectedFont = _selectedFont; // sync static field on startup
+    // Load schedule
+    _scheduleEnabled = prefs.getBool('schedule_enabled') ?? false;
+    final rulesJson = prefs.getString('schedule_rules');
+    if (rulesJson != null) {
+      try {
+        final decoded = jsonDecode(rulesJson) as List<dynamic>;
+        _scheduleRules = decoded.cast<Map<String, dynamic>>();
+      } catch (_) {
+        _scheduleRules = [];
+      }
     }
 
     await _updateStreaks();
@@ -248,13 +278,100 @@ class AppState extends ChangeNotifier {
   Future<void> setThemePreset(String preset, [Map<String, int>? customColors]) async {
     _currentThemePreset = preset;
     if (preset == 'custom' && customColors != null) {
+      _customThemeColors = customColors;
       AnalysisColors.applyCustomTheme(customColors);
       await SecureStorageService.instance.saveCustomThemeColors(customColors);
     } else {
+      _customThemeColors = {};
       AnalysisColors.applyPreset(preset);
     }
+    if (_oledMode) AnalysisColors.applyOledOverride();
     await SecureStorageService.instance.saveThemePreset(preset);
     notifyListeners();
+  }
+
+  /// Toggle OLED pure-black mode
+  Future<void> setOledMode(bool enabled) async {
+    _oledMode = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('oled_mode', enabled);
+    // Re-apply current theme, then overlay OLED if needed
+    if (_currentThemePreset == 'custom') {
+      AnalysisColors.applyCustomTheme(_customThemeColors);
+    } else {
+      AnalysisColors.applyPreset(_currentThemePreset);
+    }
+    if (enabled) AnalysisColors.applyOledOverride();
+    notifyListeners();
+  }
+
+  /// Change font preset
+  Future<void> setFont(String fontKey) async {
+    _selectedFont = fontKey;
+    AppTheme.selectedFont = fontKey; // sync static field so darkTheme getter picks it up
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('selected_font', fontKey);
+    notifyListeners();
+  }
+
+  /// Enable/disable scheduled auto-theme
+  Future<void> setScheduleEnabled(bool enabled) async {
+    _scheduleEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('schedule_enabled', enabled);
+    notifyListeners();
+  }
+
+  /// Add a schedule rule
+  Future<void> addScheduleRule(Map<String, dynamic> rule) async {
+    if (_scheduleRules.length >= 4) return; // max 4 rules
+    _scheduleRules = [..._scheduleRules, rule];
+    await _saveScheduleRules();
+    notifyListeners();
+  }
+
+  /// Remove a schedule rule by index
+  Future<void> removeScheduleRule(int index) async {
+    _scheduleRules = [..._scheduleRules]..removeAt(index);
+    await _saveScheduleRules();
+    notifyListeners();
+  }
+
+  Future<void> _saveScheduleRules() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('schedule_rules', jsonEncode(_scheduleRules));
+  }
+
+  /// Export current theme state as a compact base64 code
+  String exportThemeCode() {
+    final data = {
+      'preset': _currentThemePreset,
+      'font': _selectedFont,
+      'oled': _oledMode,
+      if (_currentThemePreset == 'custom') 'colors': _customThemeColors,
+    };
+    return base64Url.encode(utf8.encode(jsonEncode(data)));
+  }
+
+  /// Import and apply a theme code. Returns true on success.
+  Future<bool> importThemeCode(String code) async {
+    try {
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(code))) as Map<String, dynamic>;
+      final preset = decoded['preset'] as String? ?? 'midnight';
+      final font = decoded['font'] as String? ?? 'inter';
+      final oled = decoded['oled'] as bool? ?? false;
+      Map<String, int>? customColors;
+      if (preset == 'custom' && decoded['colors'] != null) {
+        customColors = (decoded['colors'] as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v as int));
+      }
+      await setThemePreset(preset, customColors);
+      await setFont(font);
+      await setOledMode(oled);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   void togglePerformanceOverlay() {

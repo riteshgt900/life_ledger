@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -241,7 +242,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: AnalysisColors.expense, behavior: SnackBarBehavior.floating));
+    AppToast.show(context, msg, type: 'error');
   }
 
   @override

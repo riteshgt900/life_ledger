@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -74,9 +75,7 @@ class EventDetailScreen extends StatelessWidget {
                       builder: (ctx) => SplitExpenseSheet(originalEvent: event),
                     );
                     if (result == true && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Expense splitted! Details added to Debt manager.')),
-                      );
+                      AppToast.show(context, 'Expense splitted! Details added to Debt manager.');
                     }
                   },
                 ),

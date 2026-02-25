@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -238,7 +239,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
       );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) AppToast.show(context, 'Error: $e');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

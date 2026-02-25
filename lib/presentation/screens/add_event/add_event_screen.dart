@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -545,9 +546,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
     final activeTrips = state.trips.where((t) => t.status != 'completed').toList();
     
     if (activeTrips.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No active trips found. Create one in the Trips tab!')),
-      );
+      AppToast.show(context, 'No active trips found. Create one in the Trips tab!');
       return;
     }
 
@@ -600,16 +599,12 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
           }
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Receipt parsed successfully')),
-          );
+          AppToast.show(context, 'Receipt parsed successfully');
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to parse receipt: $e')),
-        );
+        AppToast.show(context, 'Failed to parse receipt: $e');
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -623,9 +618,7 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
   void _validateAndSave() async {
     if (_amountStr == '0' || _amountStr == '0.') return;
     if (_selectedCategory.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please select a category')),
-      );
+      AppToast.show(context, 'Please select a category');
       _showCategorySheet();
       return;
     }
@@ -670,18 +663,11 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
 
       if (mounted) {
         Navigator.pop(context);
-         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Transaction saved'),
-            backgroundColor: AnalysisColors.accentSecondary,
-          ),
-        );
+         AppToast.show(context, 'Transaction saved', type: 'success');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: AnalysisColors.expense),
-        );
+        AppToast.show(context, 'Error: $e', type: 'error');
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

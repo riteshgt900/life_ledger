@@ -1,7 +1,8 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -218,13 +219,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.info_outline_rounded,
             iconColor: AnalysisColors.textSecondary,
             title: 'About',
-            subtitle: 'Life Ledger v1.0.0 â€” Offline-first digital autobiography',
+            subtitle: 'Life Ledger v1.0.0 — Offline-first digital autobiography',
             onTap: () {
               showAboutDialog(
                 context: context,
                 applicationName: 'Life Ledger',
                 applicationVersion: '1.0.0',
-                applicationLegalese: 'Â© 2025 â€” Your lifetime digital autobiography\nAll data stored locally on your device.',
+                applicationLegalese: '© 2025 — Your lifetime digital autobiography\nAll data stored locally on your device.',
                 applicationIcon: Container(
                   width: 48,
                   height: 48,
@@ -318,9 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        AppToast.show(context, 'Export failed: $e');
       }
     }
   }
@@ -353,12 +352,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final success = await state.importDataFromFile();
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success ? 'Data imported successfully!' : 'Import cancelled or failed'),
-          backgroundColor: success ? AnalysisColors.income.withValues(alpha: 0.8) : null,
-        ),
-      );
+      AppToast.show(context, success ? 'Data imported successfully!' : 'Import cancelled or failed', type: 'success');
     }
   }
 
@@ -374,14 +368,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (context.mounted) {
         await Share.shareXFiles(
           [XFile(file.path, mimeType: 'text/csv')],
-          subject: 'Life Ledger â€” Transaction Export',
+          subject: 'Life Ledger — Transaction Export',
         );
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('CSV export failed: $e')),
-        );
+        AppToast.show(context, 'CSV export failed: $e');
       }
     }
   }

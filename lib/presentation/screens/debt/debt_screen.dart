@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -88,9 +89,7 @@ class _DebtScreenState extends State<DebtScreen> {
 
     if (confirm == true && mounted) {
       await Provider.of<AppState>(context, listen: false).settleDebt(personId);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Settled with $name'), backgroundColor: AnalysisColors.income),
-      );
+      AppToast.show(context, 'Settled with $name', type: 'success');
       setState(() {}); // Refresh list
     }
   }
@@ -118,9 +117,7 @@ class _DebtScreenState extends State<DebtScreen> {
 
     if (confirm == true && mounted) {
       await Provider.of<AppState>(context, listen: false).deletePerson(personId);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted $name'), backgroundColor: AnalysisColors.expense),
-      );
+      AppToast.show(context, 'Deleted $name', type: 'error');
       setState(() {}); 
     }
   }

@@ -1,11 +1,17 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:life_ledger/core/theme/app_fonts.dart';
 import 'color_tokens.dart';
 import 'text_tokens.dart';
 import 'spacing.dart';
 
 class AppTheme {
+  AppTheme._();
+
+  /// Static font key — updated by AppState.setFont() before notifyListeners()
+  static String selectedFont = 'inter';
+
   // ===========================================================================
   // COMPATIBILITY LAYER (Aliasing old names to new tokens)
   // ===========================================================================
@@ -77,13 +83,13 @@ class AppTheme {
         surface: AnalysisColors.layer1,
         surfaceContainer: AnalysisColors.layer2,
         error: AnalysisColors.expense,
-        onPrimary: AnalysisColors.textInverse,
-        onSecondary: AnalysisColors.textInverse,
+        onPrimary: AnalysisColors.textOnAccent,
+        onSecondary: AnalysisColors.textOnAccent,
         onSurface: AnalysisColors.textPrimary,
       ),
 
       // Typography
-      textTheme: TextTokens.textTheme,
+      textTheme: AppFonts.getTextTheme(selectedFont),
 
       // AppBar
       appBarTheme: AppBarTheme(

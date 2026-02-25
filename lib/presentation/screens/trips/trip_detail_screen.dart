@@ -230,9 +230,10 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               color: AnalysisColors.layer3,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text(
-              _getCategoryEmoji(event.category),
-              style: TextStyle(fontSize: 20),
+            child: Icon(
+              _getCategoryIcon(event.category),
+              color: AnalysisColors.accentPrimary,
+              size: 22,
             ),
           ),
           SizedBox(width: 12),
@@ -257,16 +258,16 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
   }
 
-  String _getCategoryEmoji(String category) {
+  IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
-      case 'food': return 'ðŸ”';
-      case 'transport': return 'ðŸš•';
-      case 'bills': return 'ðŸ’¡';
-      case 'shopping': return 'ðŸ›ï¸';
-      case 'entertainment': return 'ðŸŽ¬';
-      case 'health': return 'ðŸ’Š';
-      case 'travel': return 'âœˆï¸';
-      default: return 'ðŸ“';
+      case 'food': return Icons.restaurant_rounded;
+      case 'transport': return Icons.directions_car_rounded;
+      case 'bills': return Icons.receipt_long_rounded;
+      case 'shopping': return Icons.shopping_bag_rounded;
+      case 'entertainment': return Icons.movie_rounded;
+      case 'health': return Icons.local_hospital_rounded;
+      case 'travel': return Icons.flight_rounded;
+      default: return Icons.label_rounded;
     }
   }
 

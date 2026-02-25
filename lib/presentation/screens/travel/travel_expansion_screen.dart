@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_state.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -18,9 +19,7 @@ class TravelExpansionScreen extends StatelessWidget {
 
   void _selectTrip(BuildContext context, List<Trip> trips, String feature) {
     if (trips.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text('Create a Trip first in the Trips screen'), backgroundColor: AnalysisColors.layer2),
-      );
+      AppToast.show(context, 'Create a Trip first in the Trips screen');
       return;
     }
     showDialog(context: context, builder: (ctx) => AlertDialog(

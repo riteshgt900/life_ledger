@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -147,9 +148,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         setState(() {
                           _results.removeAt(i);
                         });
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Transaction deleted')),
-                        );
+                        AppToast.show(context, 'Transaction deleted');
                       },
                       child: _SearchResultCard(event: event, query: _controller.text),
                     ),

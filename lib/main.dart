@@ -8,6 +8,7 @@ import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/color_tokens.dart';
 import 'core/theme/spacing.dart';
+import 'core/theme/theme_schedule.dart';
 import 'core/utils/app_state.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/timeline/timeline_screen.dart';
@@ -18,6 +19,7 @@ import 'presentation/widgets/auth_gate.dart';
 import 'presentation/screens/tools/tools_hub_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/settings/custom_theme_screen.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,17 +40,48 @@ void main() async {
   );
 }
 
-class LifeLedgerApp extends StatelessWidget {
+class LifeLedgerApp extends StatefulWidget {
   const LifeLedgerApp({super.key});
+  @override
+  State<LifeLedgerApp> createState() => _LifeLedgerAppState();
+}
 
+class _LifeLedgerAppState extends State<LifeLedgerApp> {
+  late ThemeSchedulerService _scheduler;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduler = ThemeSchedulerService(
+      onApplyPreset: (key) async {
+        final state = Provider.of<AppState>(context, listen: false);
+        await state.setThemePreset(key);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _scheduler.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<AppState>(
       builder: (context, state, _) {
+        // Update scheduler whenever AppState changes
+        _scheduler.update(
+          enabled: state.scheduleEnabled,
+          rules: state.scheduleRules
+              .map((r) => ThemeScheduleRule.fromJson(r))
+              .toList(),
+        );
         return MaterialApp(
           title: 'Life Ledger',
           debugShowCheckedModeBanner: false,
           showPerformanceOverlay: state.showPerformanceOverlay,
-          theme: AppTheme.darkTheme, // Ensure this uses new tokens internally
+          theme: AppTheme.darkTheme,
           home: const SplashScreen(),
           routes: {
             '/custom_theme': (context) => const CustomThemeScreen(),

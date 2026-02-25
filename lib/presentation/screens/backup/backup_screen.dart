@@ -1,6 +1,7 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
@@ -88,9 +89,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
       if (success) {
         if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Backup successful!')),
-            );
+            AppToast.show(context, 'Backup successful!');
         }
         await _loadBackups();
       } else {
@@ -98,9 +97,7 @@ class _BackupScreenState extends State<BackupScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Backup failed: $e'), backgroundColor: AnalysisColors.expense),
-        );
+        AppToast.show(context, 'Backup failed: $e', type: 'error');
       }
     } finally {
       setState(() {
@@ -149,16 +146,12 @@ class _BackupScreenState extends State<BackupScreen> {
       await state.importData(data); // Need to expose from AppState
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Restore successful! App will reload data.')),
-        );
+        AppToast.show(context, 'Restore successful! App will reload data.');
         Navigator.pop(context); // Go back to prevent stale state issues
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Restore failed: $e'), backgroundColor: AnalysisColors.expense),
-        );
+        AppToast.show(context, 'Restore failed: $e', type: 'error');
       }
     } finally {
       if (mounted) {

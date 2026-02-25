@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -695,9 +696,7 @@ class AnalyticsScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     if (!aiService.isReady) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please configure AI Key in Settings first')),
-      );
+      AppToast.show(context, 'Please configure AI Key in Settings first');
       return;
     }
 

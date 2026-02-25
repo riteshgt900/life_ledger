@@ -21,6 +21,18 @@ class AnalysisColors {
       case 'royal':
         _applyRoyal();
         break;
+      case 'sakura':
+        _applySakura();
+        break;
+      case 'volcanic':
+        _applyVolcanic();
+        break;
+      case 'arctic':
+        _applyArctic();
+        break;
+      case 'neon_matrix':
+        _applyNeonMatrix();
+        break;
       case 'midnight':
       default:
         _applyMidnight();
@@ -63,6 +75,10 @@ class AnalysisColors {
     income = secondary;
     expense = const Color(0xFFF2614A);
     expenseDim = Color.lerp(expense, Colors.black, 0.2)!;
+    // Compute text-on-accent based on primary luminance for proper button contrast
+    textOnAccent = primary.computeLuminance() > 0.35
+        ? const Color(0xFF0D1117)  // dark text on light accent
+        : const Color(0xFFF0F4FF); // white text on dark accent
 
     borderDefault = Color.lerp(cardBg, Colors.white, 0.05)!;
     borderFocus = primary.withValues(alpha: 0.3);
@@ -82,6 +98,13 @@ class AnalysisColors {
     catTravel = Colors.tealAccent;
     catPersonal = Colors.cyanAccent;
     catMiscellaneous = Colors.grey;
+  }
+
+  /// Apply OLED override: forces deepest layers to true black for AMOLED screens.
+  /// Call this AFTER applyPreset or applyCustomTheme.
+  static void applyOledOverride() {
+    layer0 = Colors.black;
+    layer1 = const Color(0xFF050508); // near-black (keeps dividers visible)
   }
 
   static void _applyMidnight() {
@@ -105,11 +128,11 @@ class AnalysisColors {
     income              = const Color(0xFF26D9A8);
     expense             = const Color(0xFFF2614A);
     expenseDim          = const Color(0xFFC44B39);
+    textOnAccent        = const Color(0xFFF0F4FF); // white on dark-blue button
     borderDefault       = const Color(0xFF1E2535);
     borderFocus         = const Color(0x4D4F8EF7);
     borderStrong        = const Color(0xFF2D3548);
     divider             = const Color(0xFF1A1F2C);
-    
     catFinance       = const Color(0xFF6C5CE7);
     catFood          = const Color(0xFFFF7675);
     catTransport     = const Color(0xFFFDAA5E);
@@ -146,6 +169,7 @@ class AnalysisColors {
     income              = const Color(0xFF00FFCC);
     expense             = const Color(0xFFFF0033);
     expenseDim          = const Color(0xFFCC0029);
+    textOnAccent        = const Color(0xFFF0F4FF); // white on dark hot-pink button
     borderDefault       = const Color(0xFF3E0066);
     borderFocus         = const Color(0x4DFF007F);
     borderStrong        = const Color(0xFF59008C);
@@ -187,6 +211,7 @@ class AnalysisColors {
     income              = const Color(0xFF66BB6A);
     expense             = const Color(0xFFE57373);
     expenseDim          = const Color(0xFFD32F2F);
+    textOnAccent        = const Color(0xFFF0F4FF); // white on medium-green button
     borderDefault       = const Color(0xFF1E3525);
     borderFocus         = const Color(0x4D4CAF50);
     borderStrong        = const Color(0xFF2D4E35);
@@ -226,8 +251,9 @@ class AnalysisColors {
     accentTertiaryGlow  = const Color(0x26EA80FC);
     accentPurple        = const Color(0xFFB388FF);
     income              = const Color(0xFFFFD600);
-    expense             = const Color(0xFFF0F4FF); // White-ish for contrast on Sunrise
-    expenseDim          = const Color(0xFFB0BEC5);
+    expense             = const Color(0xFFFF4081); // Hot pink - distinct from orange primary
+    expenseDim          = const Color(0xFFD81B60);
+    textOnAccent        = const Color(0xFFF0F4FF); // white on dark-orange button
     borderDefault       = const Color(0xFF451E28);
     borderFocus         = const Color(0x4DFF6D00);
     borderStrong        = const Color(0xFF5A2735);
@@ -269,6 +295,7 @@ class AnalysisColors {
     income              = const Color(0xFF76FF03);
     expense             = const Color(0xFFFF1744);
     expenseDim          = const Color(0xFFD50000);
+    textOnAccent        = const Color(0xFF001A2E); // DARK on bright-cyan button
     borderDefault       = const Color(0xFF1A3047);
     borderFocus         = const Color(0x4D00E5FF);
     borderStrong        = const Color(0xFF28486B);
@@ -307,9 +334,10 @@ class AnalysisColors {
     accentTertiaryDim   = const Color(0xFFDD2C00);
     accentTertiaryGlow  = const Color(0x33FF3D00);
     accentPurple        = const Color(0xFFE040FB);
-    income              = const Color(0xFFFFD700);
+    income              = const Color(0xFF69F0AE); // Emerald green (distinct from gold primary)
     expense             = const Color(0xFFFF3D00);
     expenseDim          = const Color(0xFFDD2C00);
+    textOnAccent        = const Color(0xFF0F0010); // DARK on bright-gold button
     borderDefault       = const Color(0xFF341747);
     borderFocus         = const Color(0x4DFFD700);
     borderStrong        = const Color(0xFF46215E);
@@ -328,6 +356,170 @@ class AnalysisColors {
     catTravel        = const Color(0xFFFFCC80);
     catPersonal      = const Color(0xFFA5D6A7);
     catMiscellaneous = const Color(0xFFBCAAA4);
+  }
+
+  static void _applySakura() {
+    layer0 = const Color(0xFF120810);
+    layer1 = const Color(0xFF1C1018);
+    layer2 = const Color(0xFF281522);
+    layer3 = const Color(0xFF3A1C30);
+    layer4 = const Color(0xFF4D2440);
+    layer5 = const Color(0xFF602D50);
+    accentPrimary       = const Color(0xFFFF7EB3);
+    accentPrimaryBright = const Color(0xFFFFAACC);
+    accentPrimaryDim    = const Color(0xFFE05590);
+    accentPrimaryGlow   = const Color(0x33FF7EB3);
+    accentSecondary     = const Color(0xFFFFD6E0);
+    accentSecondaryDim  = const Color(0xFFEDB5C3);
+    accentSecondaryGlow = const Color(0x33FFD6E0);
+    accentTertiary      = const Color(0xFFA78BFA);
+    accentTertiaryDim   = const Color(0xFF7C5BEA);
+    accentTertiaryGlow  = const Color(0x33A78BFA);
+    accentPurple        = const Color(0xFFA78BFA);
+    income              = const Color(0xFF86EFAC);
+    expense             = const Color(0xFFE57373); // Rose red - distinct from pink primary
+    expenseDim          = const Color(0xFFEF5350);
+    textOnAccent        = const Color(0xFF2D0020); // DARK on light rose-pink button
+    borderDefault       = const Color(0xFF3A1C30);
+    borderFocus         = const Color(0x4DFF7EB3);
+    borderStrong        = const Color(0xFF4D2440);
+    divider             = const Color(0xFF281522);
+    catFinance       = const Color(0xFFA78BFA);
+    catFood          = const Color(0xFFFF7EB3);
+    catTransport     = const Color(0xFFFFD6E0);
+    catVehicle       = const Color(0xFF86EFAC);
+    catShopping      = const Color(0xFFEDB5C3);
+    catHousehold     = const Color(0xFFFFAACC);
+    catEntertainment = const Color(0xFFE05590);
+    catHealth        = const Color(0xFF86EFAC);
+    catEducation     = const Color(0xFFFDE68A);
+    catUtilities     = const Color(0xFF60A5FA);
+    catTravel        = const Color(0xFF34D399);
+    catPersonal      = const Color(0xFFF9A8D4);
+    catMiscellaneous = const Color(0xFFB2BEC3);
+  }
+
+  static void _applyVolcanic() {
+    layer0 = const Color(0xFF120A06);
+    layer1 = const Color(0xFF1C1008);
+    layer2 = const Color(0xFF2C180C);
+    layer3 = const Color(0xFF3D2210);
+    layer4 = const Color(0xFF512E16);
+    layer5 = const Color(0xFF673A1C);
+    accentPrimary       = const Color(0xFFFF4500);
+    accentPrimaryBright = const Color(0xFFFF6B35);
+    accentPrimaryDim    = const Color(0xFFCC3600);
+    accentPrimaryGlow   = const Color(0x33FF4500);
+    accentSecondary     = const Color(0xFFFFB347);
+    accentSecondaryDim  = const Color(0xFFE09020);
+    accentSecondaryGlow = const Color(0x33FFB347);
+    accentTertiary      = const Color(0xFFFFD700);
+    accentTertiaryDim   = const Color(0xFFCCAC00);
+    accentTertiaryGlow  = const Color(0x33FFD700);
+    accentPurple        = const Color(0xFFFF8C42);
+    income              = const Color(0xFFFFB347);
+    expense             = const Color(0xFFFF2200);
+    expenseDim          = const Color(0xFFCC1B00);
+    textOnAccent        = const Color(0xFFF0F4FF); // white on dark lava-red button
+    borderDefault       = const Color(0xFF3D2210);
+    borderFocus         = const Color(0x4DFF4500);
+    borderStrong        = const Color(0xFF512E16);
+    divider             = const Color(0xFF2C180C);
+    catFinance       = const Color(0xFFFF4500);
+    catFood          = const Color(0xFFFF6B35);
+    catTransport     = const Color(0xFFFFB347);
+    catVehicle       = const Color(0xFFFFD700);
+    catShopping      = const Color(0xFFFF8C42);
+    catHousehold     = const Color(0xFFFFCC80);
+    catEntertainment = const Color(0xFFFF2200);
+    catHealth        = const Color(0xFF86EFAC);
+    catEducation     = const Color(0xFFFDE68A);
+    catUtilities     = const Color(0xFFCCAC00);
+    catTravel        = const Color(0xFFFF8E33);
+    catPersonal      = const Color(0xFFFFAB40);
+    catMiscellaneous = const Color(0xFFA1887F);
+  }
+
+  static void _applyArctic() {
+    layer0 = const Color(0xFF04080F);
+    layer1 = const Color(0xFF080F1A);
+    layer2 = const Color(0xFF0D1829);
+    layer3 = const Color(0xFF12233A);
+    layer4 = const Color(0xFF19304F);
+    layer5 = const Color(0xFF203D66);
+    accentPrimary       = const Color(0xFF80D4FF);
+    accentPrimaryBright = const Color(0xFFB3E8FF);
+    accentPrimaryDim    = const Color(0xFF59AACC);
+    accentPrimaryGlow   = const Color(0x3380D4FF);
+    accentSecondary     = const Color(0xFFE8F4F8);
+    accentSecondaryDim  = const Color(0xFFB8D9E6);
+    accentSecondaryGlow = const Color(0x33E8F4F8);
+    accentTertiary      = const Color(0xFF40E0D0);
+    accentTertiaryDim   = const Color(0xFF2EB5A7);
+    accentTertiaryGlow  = const Color(0x3340E0D0);
+    accentPurple        = const Color(0xFF9BB8FF);
+    income              = const Color(0xFF40E0D0);
+    expense             = const Color(0xFFFF6B6B);
+    expenseDim          = const Color(0xFFE04040);
+    textOnAccent        = const Color(0xFF001525); // DARK on light-ice-blue button
+    borderDefault       = const Color(0xFF12233A);
+    borderFocus         = const Color(0x4D80D4FF);
+    borderStrong        = const Color(0xFF19304F);
+    divider             = const Color(0xFF0D1829);
+    catFinance       = const Color(0xFF9BB8FF);
+    catFood          = const Color(0xFFFF6B6B);
+    catTransport     = const Color(0xFF80D4FF);
+    catVehicle       = const Color(0xFF40E0D0);
+    catShopping      = const Color(0xFFB3E8FF);
+    catHousehold     = const Color(0xFFE8F4F8);
+    catEntertainment = const Color(0xFFFF80AB);
+    catHealth        = const Color(0xFF40E0D0);
+    catEducation     = const Color(0xFFFFF9C4);
+    catUtilities     = const Color(0xFF59AACC);
+    catTravel        = const Color(0xFF84FFFF);
+    catPersonal      = const Color(0xFFB8D9E6);
+    catMiscellaneous = const Color(0xFF78909C);
+  }
+
+  static void _applyNeonMatrix() {
+    layer0 = const Color(0xFF000300);
+    layer1 = const Color(0xFF000800);
+    layer2 = const Color(0xFF001000);
+    layer3 = const Color(0xFF001A00);
+    layer4 = const Color(0xFF002600);
+    layer5 = const Color(0xFF003300);
+    accentPrimary       = const Color(0xFF00FF41);
+    accentPrimaryBright = const Color(0xFF39FF6E);
+    accentPrimaryDim    = const Color(0xFF00CC34);
+    accentPrimaryGlow   = const Color(0x4400FF41);
+    accentSecondary     = const Color(0xFF00FFFF);
+    accentSecondaryDim  = const Color(0xFF00CCCC);
+    accentSecondaryGlow = const Color(0x4400FFFF);
+    accentTertiary      = const Color(0xFFFFFF00);
+    accentTertiaryDim   = const Color(0xFFCCCC00);
+    accentTertiaryGlow  = const Color(0x33FFFF00);
+    accentPurple        = const Color(0xFF00FFFF);
+    income              = const Color(0xFF00FF41);
+    expense             = const Color(0xFFFF0033);
+    expenseDim          = const Color(0xFFCC002A);
+    textOnAccent        = const Color(0xFF000800); // DARK on electric-green button
+    borderDefault       = const Color(0xFF001A00);
+    borderFocus         = const Color(0x6600FF41);
+    borderStrong        = const Color(0xFF002600);
+    divider             = const Color(0xFF001000);
+    catFinance       = const Color(0xFF00FF41);
+    catFood          = const Color(0xFFFF0033);
+    catTransport     = const Color(0xFFFFFF00);
+    catVehicle       = const Color(0xFF00FFFF);
+    catShopping      = const Color(0xFF00CC34);
+    catHousehold     = const Color(0xFF39FF6E);
+    catEntertainment = const Color(0xFFFF00FF);
+    catHealth        = const Color(0xFF00CCCC);
+    catEducation     = const Color(0xFFCCCC00);
+    catUtilities     = const Color(0xFF60FF60);
+    catTravel        = const Color(0xFF00FF80);
+    catPersonal      = const Color(0xFF00FFCC);
+    catMiscellaneous = const Color(0xFF4CAF50);
   }
 
   // ===========================================================================
@@ -377,7 +569,10 @@ class AnalysisColors {
   static Color textSecondary = Color(0xFF8B96A8); // Muted
   static Color textTertiary  = Color(0xFF4E5A6E); // Very muted
   static Color textDisabled  = Color(0xFF2E3748);
-  static Color textInverse   = Color(0xFF0D1117);
+  static Color textInverse   = Color(0xFF0D1117); // Near-black
+  /// Text color to use ON TOP OF an accentPrimary-colored surface (e.g. buttons).
+  /// Each preset computes this; custom theme derives it from luminance.
+  static Color textOnAccent  = Color(0xFFF0F4FF); // default: white
 
   // ===========================================================================
   // BORDERS & DIVIDERS

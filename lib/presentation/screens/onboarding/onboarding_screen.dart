@@ -20,7 +20,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       icon: Icons.auto_stories_rounded,
       color: AnalysisColors.accentPrimary,
       title: 'Welcome to Life Ledger',
-      subtitle: 'Your lifetime digital autobiography.\nEvery expense, every trip, every memory â€” all in one place.',
+      subtitle: 'Your lifetime digital autobiography.\nEvery expense, every trip, every memory \u2014 all in one place.',
     ),
     _OnboardingPage(
       icon: Icons.lock_rounded,

@@ -105,12 +105,12 @@ class MoodSpendingChart extends StatelessWidget {
 
   String _moodEmoji(int score) {
     switch (score) {
-      case 1: return 'ðŸ˜«';
-      case 2: return 'ðŸ˜”';
-      case 3: return 'ðŸ˜';
-      case 4: return 'ðŸ™‚';
-      case 5: return 'ðŸ¤©';
-      default: return 'â“';
+      case 1: return '\u{1F62B}'; // 😫
+      case 2: return '\u{1F614}'; // 😔
+      case 3: return '\u{1F610}'; // 😐
+      case 4: return '\u{1F642}'; // 🙂
+      case 5: return '\u{1F929}'; // 🤩
+      default: return '?';
     }
   }
 

@@ -1,5 +1,6 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:life_ledger/core/theme/text_tokens.dart';
@@ -102,9 +103,7 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error saving: $e"), backgroundColor: AnalysisColors.expense),
-        );
+        AppToast.show(context, "Error saving: $e", type: 'error');
       }
     }
   }
