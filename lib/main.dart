@@ -1,6 +1,7 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'dart:ui';
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,12 +12,12 @@ import 'core/theme/spacing.dart';
 import 'core/theme/theme_schedule.dart';
 import 'core/utils/app_state.dart';
 import 'presentation/screens/home/home_screen.dart';
-import 'presentation/screens/timeline/timeline_screen.dart';
-import 'presentation/screens/settings/settings_screen.dart';
+import 'presentation/screens/finance/finance_hub_screen.dart';
+import 'presentation/screens/life_os/life_os_hub_screen.dart';
+import 'presentation/screens/you/you_screen.dart';
 import 'presentation/screens/add_event/add_event_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/widgets/auth_gate.dart';
-import 'presentation/screens/tools/tools_hub_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/settings/custom_theme_screen.dart';
 
@@ -146,23 +147,20 @@ class MainShell extends StatelessWidget {
       builder: (context, currentTabIndex, _) {
         final screens = const [
           HomeScreen(),
-          TimelineScreen(),
-          SizedBox(), // Placeholder for center FAB action
-          ToolsHubScreen(), // Tools Hub
-          SettingsScreen(), // Profile/Settings
+          FinanceHubScreen(),
+          SizedBox(), // Placeholder for center FAB
+          LifeOSHubScreen(),
+          YouScreen(),
         ];
 
         return Scaffold(
-          extendBody: true, // Important for glass effect
-          resizeToAvoidBottomInset: false, // Let content handle keyboard
+          extendBody: true,
+          resizeToAvoidBottomInset: false,
           body: Stack(
             children: [
               // 1. Main Content
-              IndexedStack(
-                index: currentTabIndex,
-                children: screens,
-              ),
-              
+              IndexedStack(index: currentTabIndex, children: screens),
+
               // 2. Floating Bottom Bar
               Positioned(
                 left: SpacingTokens.p4,
@@ -179,37 +177,33 @@ class MainShell extends StatelessWidget {
 
   Widget _buildFloatingNavBar(BuildContext context, int currentTabIndex) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(SpacingTokens.r5), // 24
+      borderRadius: BorderRadius.circular(SpacingTokens.r5),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           height: 72,
           padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.p2),
           decoration: BoxDecoration(
-            color: AnalysisColors.layer1.withOpacity(0.85),
+            color: AnalysisColors.layer1.withOpacity(0.90),
             borderRadius: BorderRadius.circular(SpacingTokens.r5),
             border: Border.all(color: AnalysisColors.borderDefault.withOpacity(0.5), width: 0.5),
             boxShadow: [
-              BoxShadow(
-                color: AnalysisColors.layer0.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-                spreadRadius: -5,
-              ),
+              BoxShadow(color: AnalysisColors.layer0.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10), spreadRadius: -5),
             ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _navItem(context, Icons.grid_view_rounded, 0, currentTabIndex),
-              _navItem(context, Icons.list_alt_rounded, 1, currentTabIndex),
-              
-              // Center FAB (Add)
+              _navItem(context, Icons.home_rounded,                    'Home',    0, currentTabIndex),
+              _navItem(context, Icons.account_balance_wallet_rounded,  'Finance', 1, currentTabIndex),
+
+              // Centre FAB (Add)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: GestureDetector(
                   onTap: () {
-                     showModalBottomSheet(
+                    HapticFeedback.mediumImpact();
+                    showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
@@ -220,27 +214,21 @@ class MainShell extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    width: 56, 
+                    width: 56,
                     height: 56,
                     decoration: BoxDecoration(
                       gradient: AppTheme.primaryGradient,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AnalysisColors.accentPrimary.withOpacity(0.5),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      boxShadow: [BoxShadow(color: AnalysisColors.accentPrimary.withOpacity(0.5), blurRadius: 12, offset: const Offset(0, 4))],
                       border: Border.all(color: AnalysisColors.textPrimary.withValues(alpha: 0.2), width: 1),
                     ),
                     child: Icon(Icons.add_rounded, color: AnalysisColors.textPrimary, size: 30),
                   ),
                 ),
               ),
-              
-              _navItem(context, Icons.explore_rounded, 3, currentTabIndex),
-              _navItem(context, Icons.person_rounded, 4, currentTabIndex),
+
+              _navItem(context, Icons.self_improvement_rounded, 'Life',    3, currentTabIndex),
+              _navItem(context, Icons.manage_accounts_rounded,  'You',     4, currentTabIndex),
             ],
           ),
         ),
@@ -248,39 +236,54 @@ class MainShell extends StatelessWidget {
     );
   }
 
-  Widget _navItem(BuildContext context, IconData icon, int index, int currentTabIndex) {
+  Widget _navItem(BuildContext context, IconData icon, String label, int index, int currentTabIndex) {
     final isActive = currentTabIndex == index;
     final color = isActive ? AnalysisColors.accentPrimary : AnalysisColors.textTertiary;
-    
+
+    final tooltips = {
+      0: 'Home — Dashboard & overview',
+      1: 'Finance — Budget, bills & transactions',
+      3: 'Life — Wellness, travel & growth',
+      4: 'You — Net worth, settings & profile',
+    };
+
     return Expanded(
-      child: GestureDetector(
-        onTap: () => context.read<AppState>().setTabIndex(index),
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isActive ? AnalysisColors.accentPrimary.withOpacity(0.15) : Colors.transparent,
-                borderRadius: BorderRadius.circular(SpacingTokens.r3),
-              ),
-              child: Icon(icon, color: color, size: 24),
-            ),
-            if (isActive)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                width: 4, 
-                height: 4, 
+      child: Tooltip(
+        message: tooltips[index] ?? label,
+        preferBelow: false,
+        child: GestureDetector(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            context.read<AppState>().setTabIndex(index);
+          },
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: color, 
-                  shape: BoxShape.circle
+                  color: isActive ? AnalysisColors.accentPrimary.withOpacity(0.15) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(SpacingTokens.r3),
                 ),
-              )
-          ],
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                  color: color,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+

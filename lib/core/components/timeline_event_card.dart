@@ -124,12 +124,21 @@ class TimelineEventCard extends StatelessWidget {
                     ),
                   
                   SizedBox(height: 2),
-                  Text(
-                    DateFormat('h:mm a').format(event.eventDateTime),
-                    style: TextTokens.textTheme.labelSmall?.copyWith(
-                      color: AnalysisColors.textTertiary,
-                      fontSize: 10,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (event.receiptImagePath != null) ...[
+                        Icon(Icons.receipt_long_rounded, size: 12, color: AnalysisColors.textTertiary),
+                        SizedBox(width: 4),
+                      ],
+                      Text(
+                        DateFormat('h:mm a').format(event.eventDateTime),
+                        style: TextTokens.textTheme.labelSmall?.copyWith(
+                          color: AnalysisColors.textTertiary,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

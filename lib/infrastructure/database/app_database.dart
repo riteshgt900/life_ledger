@@ -28,7 +28,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 14,
+      version: 15,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -807,6 +807,15 @@ class AppDatabase {
       // Phase 16: Shopping Intelligence
       await db.execute('CREATE TABLE IF NOT EXISTS wishlist_items (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, target_price REAL, notes TEXT, is_purchased INTEGER NOT NULL DEFAULT 0)');
       await db.execute('CREATE TABLE IF NOT EXISTS return_trackers (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, store_name TEXT NOT NULL, amount REAL NOT NULL, purchase_date_ms INTEGER NOT NULL, return_deadline_ms INTEGER NOT NULL, is_returned INTEGER NOT NULL DEFAULT 0)');
+    }
+
+    if (oldVersion < 15) {
+      // Add receipt_image_path column for receipt scanning feature
+      try {
+        await db.execute('ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT');
+      } catch (_) {
+        // Column may already exist from _onCreate
+      }
     }
   }
 

@@ -1,4 +1,5 @@
-﻿import 'package:life_ledger/core/theme/color_tokens.dart';
+﻿import 'dart:io';
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:provider/provider.dart';
@@ -174,6 +175,39 @@ class EventDetailScreen extends StatelessWidget {
                   if (event.updatedAt != event.createdAt)
                     Text('Updated: ${DateFormat('d MMM yyyy, h:mm a').format(event.updatedAt)}',
                         style: TextStyle(fontSize: 11, color: AnalysisColors.textTertiary)),
+                        
+                  // Receipt Image
+                  if (event.receiptImagePath != null) ...[
+                    SizedBox(height: 24),
+                    Text('Attached Receipt', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AnalysisColors.textPrimary)),
+                    SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.file(
+                        File(event.receiptImagePath!),
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AnalysisColors.layer2,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AnalysisColors.divider),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(Icons.image_not_supported_rounded, color: AnalysisColors.textTertiary, size: 40),
+                                SizedBox(height: 8),
+                                Text('Image file missing or deleted', style: TextStyle(color: AnalysisColors.textSecondary)),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

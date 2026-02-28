@@ -585,26 +585,107 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
   // ===========================================================================
 
   Future<void> _scanReceipt() async {
+    // Show source picker: Camera or Gallery
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AnalysisColors.layer2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(SpacingTokens.r8)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.all(SpacingTokens.p6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Scan Receipt', style: TextTokens.textTheme.headlineMedium),
+            SizedBox(height: SpacingTokens.p4),
+            ListTile(
+              leading: Icon(Icons.camera_alt_rounded, color: AnalysisColors.accentPrimary),
+              title: Text('Take Photo', style: TextTokens.textTheme.bodyLarge),
+              subtitle: Text('Use camera to scan a receipt', style: TextTokens.textTheme.bodySmall),
+              onTap: () => Navigator.pop(ctx, 'camera'),
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_library_rounded, color: AnalysisColors.accentSecondary),
+              title: Text('Choose from Gallery', style: TextTokens.textTheme.bodyLarge),
+              subtitle: Text('Pick a saved receipt image', style: TextTokens.textTheme.bodySmall),
+              onTap: () => Navigator.pop(ctx, 'gallery'),
+            ),
+            SizedBox(height: SpacingTokens.p2),
+          ],
+        ),
+      ),
+    );
+
+    if (source == null) return;
+
     setState(() => _isSaving = true);
     try {
-      final result = await OCRService.instance.scanReceipt(useGallery: false);
+      // Gather existing category paths for AI context
+      final catPaths = CategoryConstants.defaultCategories.map((c) => c.fullPath).toList();
+
+      final result = await OCRService.instance.scanReceipt(
+        useGallery: source == 'gallery',
+        categories: catPaths,
+      );
       if (result != null) {
+        final List<String> parsed = [];
+        final bool usedAI = result['aiPowered'] == true;
+
         setState(() {
+          // Receipt image
           _receiptPath = result['imagePath'];
+
+          // Amount
           if (result['amount'] != null) {
-            String val = result['amount'].toString();
+            final double amt = (result['amount'] as num).toDouble();
+            String val = amt.toString();
             if (val.endsWith('.0')) val = val.substring(0, val.length - 2);
             _amountStr = val;
             _isExpense = true;
+            parsed.add('₹$val');
+          }
+
+          // Category
+          if (result['category'] != null && _selectedCategory.isEmpty) {
+            _selectedCategory = result['category'];
+            parsed.add(_selectedCategory.split('>').last.trim());
+          }
+
+          // Merchant name → note / title
+          if (result['merchantName'] != null && _note.isEmpty) {
+            _note = result['merchantName'];
+            parsed.add(_note);
+          }
+
+          // AI insight → append to note
+          if (result['note'] != null && (result['note'] as String).isNotEmpty) {
+            if (_note.isNotEmpty) {
+              _note = '${result['merchantName'] ?? _note}\n${result['note']}';
+            } else {
+              _note = result['note'];
+            }
+          }
+
+          // Date
+          if (result['parsedDate'] != null) {
+            _selectedDate = result['parsedDate'];
+            parsed.add(DateFormat('d MMM').format(_selectedDate));
           }
         });
+
         if (mounted) {
-          AppToast.show(context, 'Receipt parsed successfully');
+          final prefix = usedAI ? '🤖 AI: ' : '📝 OCR: ';
+          if (parsed.isNotEmpty) {
+            AppToast.show(context, '$prefix${parsed.join(' · ')}', type: 'success');
+          } else {
+            AppToast.show(context, '${prefix}Scanned — could not auto-detect fields');
+          }
         }
       }
     } catch (e) {
       if (mounted) {
-        AppToast.show(context, 'Failed to parse receipt: $e');
+        AppToast.show(context, 'Scan failed: $e');
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
