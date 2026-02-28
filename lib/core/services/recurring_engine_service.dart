@@ -4,24 +4,29 @@ import '../enums/app_enums.dart';
 import '../../infrastructure/database/app_database.dart';
 import 'notification_service.dart';
 
+/// Processes all recurring transactions on every app startup.
+/// Auto-posts salary (income), loan payments (expense), subscriptions (expense),
+/// or any recurring rule the user sets — into the main life event ledger.
 class RecurringEngineService {
   final AppDatabase _db;
   final NotificationService _notificationService;
 
   RecurringEngineService(this._db, this._notificationService);
 
-  /// Run this on app startup. Checks for any recurring transactions that have
-  /// passed their due date, posts them to the ledger, and advances their due date.
+  /// Run on app startup. Posts every due/overdue recurring transaction to the
+  /// ledger and advances the next_due_date. Also fires an "upcoming" notification
+  /// for entries due within the next 3 days.
   Future<void> processPendingTransactions({required String deviceId}) async {
     try {
       final activeRecurrings = await _db.getActiveRecurringTransactions();
       final now = DateTime.now();
-      
+
       for (final tx in activeRecurrings) {
         if (tx.nextDueDate.isBefore(now) || isSameDay(tx.nextDueDate, now)) {
-          // It's due (or overdue). We need to post it.
+          // Due today or overdue — post it now
           await _postTransaction(tx, deviceId);
-          // Advance the due date
+
+          // Advance the due date by one period
           final nextDate = _advanceDate(tx.nextDueDate, tx.frequency);
           final updatedTx = RecurringTransaction(
             id: tx.id,
@@ -31,23 +36,25 @@ class RecurringEngineService {
             frequency: tx.frequency,
             nextDueDate: nextDate,
             isActive: tx.isActive,
+            isIncome: tx.isIncome,
           );
           await _db.updateRecurringTransaction(updatedTx);
-          
+
+          final typeLabel = tx.isIncome ? 'Income' : 'Expense';
           await _notificationService.showNotification(
             id: tx.id.hashCode,
-            title: 'Auto-Posted: ${tx.title}',
-            body: '₹${tx.amount.toStringAsFixed(0)} was recorded successfully.',
+            title: '✅ Auto-Posted: ${tx.title}',
+            body: '$typeLabel of ₹${tx.amount.toStringAsFixed(0)} recorded for today.',
           );
         } else if (tx.nextDueDate.difference(now).inDays <= 3) {
-          // Due soon, maybe notify them it's coming
-          /* Uncomment or integrate with zonedSchedule if precise alarm scheduling is needed 
+          // Due soon — send upcoming reminder
+          final daysLeft = tx.nextDueDate.difference(now).inDays;
+          final dayStr = daysLeft == 0 ? 'today' : 'in $daysLeft day${daysLeft > 1 ? 's' : ''}';
           await _notificationService.showNotification(
-            id: tx.id.hashCode ^ 1, 
-            title: 'Upcoming Payment',
-            body: '${tx.title} of ₹${tx.amount.toStringAsFixed(0)} is due in ${tx.nextDueDate.difference(now).inDays} days.',
+            id: tx.id.hashCode ^ 0xFF,
+            title: '🔔 Upcoming: ${tx.title}',
+            body: '₹${tx.amount.toStringAsFixed(0)} is due $dayStr',
           );
-          */
         }
       }
     } catch (e) {
@@ -55,46 +62,40 @@ class RecurringEngineService {
     }
   }
 
+  /// Posts a recurring transaction as a real LifeEvent + FinancialDetail entry.
   Future<void> _postTransaction(RecurringTransaction tx, String deviceId) async {
-    final lifeEvent = LifeEvent.create(
+    // Use isIncome flag to determine event type and transaction type
+    final eventType = tx.isIncome ? EventType.income : EventType.expense;
+    final txType = tx.isIncome ? TransactionType.credit : TransactionType.debit;
+
+    // Infer from category name if isIncome flag was not set (legacy records)
+    final categoryLower = tx.category.toLowerCase();
+    final isIncomeByCategory = categoryLower == 'income' || categoryLower == 'salary';
+    final resolvedEventType = tx.isIncome || isIncomeByCategory ? EventType.income : eventType;
+    final resolvedTxType = tx.isIncome || isIncomeByCategory ? TransactionType.credit : txType;
+
+    final lifeEvent = LifeEvent(
+      id: '${tx.id}_${tx.nextDueDate.millisecondsSinceEpoch}',
+      eventDateTime: tx.nextDueDate,
       title: tx.title,
+      description: 'Auto-generated from Recurring Rule',
       category: tx.category,
-      deviceId: deviceId, // Using the passed device ID parameter
-      eventDateTime: tx.nextDueDate, // Post as the date it was *supposed* to happen 
-      description: 'Auto-generated from Recurring Event',
-      eventType: EventType.expense, // By default classifying as expense, though income is possible
+      eventType: resolvedEventType,
+      isRecurring: true,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      deviceId: deviceId,
     );
 
     final finDetail = FinancialDetail(
-      id: DateTime.now().millisecondsSinceEpoch.toString(), // Basic safe ID
+      id: '${tx.id}_fin_${tx.nextDueDate.millisecondsSinceEpoch}',
       eventId: lifeEvent.id,
       amount: tx.amount,
-      transactionType: TransactionType.debit,
+      transactionType: resolvedTxType,
       isReimbursable: false,
     );
 
-    final lifeEventWithRecurring = LifeEvent(
-      id: lifeEvent.id,
-      eventDateTime: lifeEvent.eventDateTime,
-      title: lifeEvent.title,
-      description: lifeEvent.description,
-      category: lifeEvent.category,
-      subcategory: lifeEvent.subcategory,
-      eventType: lifeEvent.eventType,
-      moodScore: lifeEvent.moodScore,
-      moodEmoji: lifeEvent.moodEmoji,
-      energyLevel: lifeEvent.energyLevel,
-      notes: lifeEvent.notes,
-      locationName: lifeEvent.locationName,
-      tripId: lifeEvent.tripId,
-      isRecurring: true,
-      isDeleted: lifeEvent.isDeleted,
-      createdAt: lifeEvent.createdAt,
-      updatedAt: lifeEvent.updatedAt,
-      deviceId: lifeEvent.deviceId,
-    );
-    await _db.insertEvent(lifeEventWithRecurring, financial: finDetail);
-
+    await _db.insertEvent(lifeEvent, financial: finDetail);
   }
 
   DateTime _advanceDate(DateTime current, Frequency frequency) {
@@ -104,13 +105,14 @@ class RecurringEngineService {
       case Frequency.weekly:
         return current.add(const Duration(days: 7));
       case Frequency.monthly:
-        // Proper monthly advance, dealing with varying days in a month.
-        return DateTime(current.year, current.month + 1, current.day, current.hour, current.minute);
+        return DateTime(current.year, current.month + 1, current.day,
+            current.hour, current.minute);
       case Frequency.yearly:
-        return DateTime(current.year + 1, current.month, current.day, current.hour, current.minute);
+        return DateTime(current.year + 1, current.month, current.day,
+            current.hour, current.minute);
       case Frequency.custom:
-        // Defaulting to monthly for custom without dedicated cron struct right now
-        return DateTime(current.year, current.month + 1, current.day, current.hour, current.minute);
+        return DateTime(current.year, current.month + 1, current.day,
+            current.hour, current.minute);
     }
   }
 

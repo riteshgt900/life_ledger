@@ -116,6 +116,7 @@ class HomeScreen extends StatelessWidget {
             Spacer(),
             IconButton(
               icon: Icon(Icons.search_rounded, color: AnalysisColors.textSecondary),
+              tooltip: 'Search transactions',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen())),
             ),
           ],
@@ -138,13 +139,14 @@ class HomeScreen extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Row(children: [
-              IconButton(icon: Icon(Icons.chevron_left, color: AnalysisColors.textSecondary), padding: EdgeInsets.zero, constraints: BoxConstraints(), onPressed: () => state.goToPreviousMonth()),
+              IconButton(icon: Icon(Icons.chevron_left, color: AnalysisColors.textSecondary), padding: EdgeInsets.zero, constraints: BoxConstraints(), tooltip: 'Previous month', onPressed: () => state.goToPreviousMonth()),
               SizedBox(width: 8),
               Text(DateFormat('MMMM yyyy').format(state.selectedDate).toUpperCase(),
                   style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textPrimary, letterSpacing: 1.2)),
               SizedBox(width: 8),
               IconButton(
                 icon: Icon(Icons.chevron_right, color: AnalysisColors.textSecondary), padding: EdgeInsets.zero, constraints: BoxConstraints(),
+                tooltip: 'Next month',
                 onPressed: () { if (state.selectedDate.isBefore(DateTime(DateTime.now().year, DateTime.now().month, 1))) state.goToNextMonth(); },
               ),
             ]),
@@ -253,11 +255,20 @@ class HomeScreen extends StatelessWidget {
   // ── AI Nudge Card ────────────────────────────────────────────────────────────
   Widget _buildAINudge(BuildContext context, AppState state) {
     final budgetUsed = state.monthlyIncome > 0 ? (state.monthlyExpense / state.monthlyIncome) * 100 : 0.0;
+    // Compute upcoming bills using due_day (int 1-31)
+    final now = DateTime.now();
     final upcomingBills = state.billReminders.where((b) {
-      final due = b['due_date'];
-      if (due == null) return false;
-      final dueDate = DateTime.fromMillisecondsSinceEpoch(due);
-      return dueDate.isAfter(DateTime.now()) && dueDate.isBefore(DateTime.now().add(const Duration(days: 7)));
+      final isPaidMs = b['last_paid_at'] as int?;
+      final isPaidThisMonth = isPaidMs != null &&
+          DateTime.fromMillisecondsSinceEpoch(isPaidMs).month == now.month &&
+          DateTime.fromMillisecondsSinceEpoch(isPaidMs).year == now.year;
+      if (isPaidThisMonth) return false;
+      final dueDay = b['due_day'] as int?;
+      if (dueDay == null) return false;
+      // Compute next due date this month or next month
+      final thisMonthDue = DateTime(now.year, now.month, dueDay.clamp(1, 28));
+      final daysLeft = thisMonthDue.difference(DateTime(now.year, now.month, now.day)).inDays;
+      return daysLeft >= 0 && daysLeft <= 7;
     }).toList();
 
     String nudgeText;
@@ -305,11 +316,18 @@ class HomeScreen extends StatelessWidget {
 
   // ── Upcoming Bills ───────────────────────────────────────────────────────────
   Widget _buildUpcomingBills(BuildContext context, AppState state) {
+    final now = DateTime.now();
     final upcoming = state.billReminders.where((b) {
-      final due = b['due_date'];
-      if (due == null) return false;
-      final dueDate = DateTime.fromMillisecondsSinceEpoch(due);
-      return dueDate.isAfter(DateTime.now()) && dueDate.isBefore(DateTime.now().add(const Duration(days: 14)));
+      final isPaidMs = b['last_paid_at'] as int?;
+      final isPaidThisMonth = isPaidMs != null &&
+          DateTime.fromMillisecondsSinceEpoch(isPaidMs).month == now.month &&
+          DateTime.fromMillisecondsSinceEpoch(isPaidMs).year == now.year;
+      if (isPaidThisMonth) return false;
+      final dueDay = b['due_day'] as int?;
+      if (dueDay == null) return false;
+      final thisMonthDue = DateTime(now.year, now.month, dueDay.clamp(1, 28));
+      final daysLeft = thisMonthDue.difference(DateTime(now.year, now.month, now.day)).inDays;
+      return daysLeft >= 0 && daysLeft <= 14;
     }).take(2).toList();
 
     if (upcoming.isEmpty) return const SizedBox.shrink();
@@ -329,15 +347,17 @@ class HomeScreen extends StatelessWidget {
           ]),
           SizedBox(height: SpacingTokens.p3),
           ...upcoming.map((b) {
-            final due = DateTime.fromMillisecondsSinceEpoch(b['due_date']);
-            final daysLeft = due.difference(DateTime.now()).inDays;
+            final now = DateTime.now();
+            final dueDay = (b['due_day'] as int?)?.clamp(1, 28) ?? 1;
+            final thisMonthDue = DateTime(now.year, now.month, dueDay);
+            final daysLeft = thisMonthDue.difference(DateTime(now.year, now.month, now.day)).inDays;
             final amt = (b['amount'] as num?)?.toDouble() ?? 0;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(children: [
                 Container(width: 8, height: 8, decoration: BoxDecoration(color: daysLeft <= 3 ? AnalysisColors.expense : AnalysisColors.accentTertiary, shape: BoxShape.circle)),
                 SizedBox(width: 10),
-                Expanded(child: Text(b['name'] ?? 'Bill', style: TextTokens.textTheme.bodyMedium)),
+                Expanded(child: Text(b['title'] ?? 'Bill', style: TextTokens.textTheme.bodyMedium)),
                 Text('₹${NumberFormat.compact().format(amt)}', style: TextTokens.textTheme.bodyMedium?.copyWith(color: AnalysisColors.textSecondary)),
                 SizedBox(width: 8),
                 Container(

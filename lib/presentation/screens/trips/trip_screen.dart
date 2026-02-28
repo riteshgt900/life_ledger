@@ -97,7 +97,7 @@ class TripScreen extends StatelessWidget {
                   Text('Total Trip Spending', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13)),
                   SizedBox(height: 4),
                   Text(
-                    NumberFormat.currency(symbol: 'â‚¹', decimalDigits: 0).format(totalSpent),
+                    NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(totalSpent),
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary),
                   ),
                 ],

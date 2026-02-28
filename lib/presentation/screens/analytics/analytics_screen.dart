@@ -528,7 +528,7 @@ class AnalyticsScreen extends StatelessWidget {
 
                     return Expanded(
                       child: Tooltip(
-                        message: amount > 0 ? 'â‚¹${amount.toStringAsFixed(0)}' : 'No spending',
+                        message: amount > 0 ? '₹${amount.toStringAsFixed(0)}' : 'No spending',
                         child: GestureDetector(
                           onTap: amount > 0 ? () => _showTransactionsForDay(context, DateTime(year, month, day)) : null,
                           child: Container(

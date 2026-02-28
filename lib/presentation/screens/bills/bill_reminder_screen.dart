@@ -17,6 +17,7 @@ class BillReminderScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.add_rounded),
+            tooltip: 'Add bill reminder',
             onPressed: () => _showBillDialog(context),
           ),
         ],
@@ -262,7 +263,37 @@ class BillReminderScreen extends StatelessWidget {
                   children: [
                     if (!isPaid)
                       GestureDetector(
-                        onTap: () => Provider.of<AppState>(context, listen: false).markBillPaid(id),
+                        onTap: () => showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: AnalysisColors.layer1,
+                            title: Text('Mark as Paid?'),
+                            content: Text('Mark "$title" (₹${_fmt(amount)}) as paid for this month?',
+                                style: TextStyle(color: AnalysisColors.textSecondary)),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text('Cancel', style: TextStyle(color: AnalysisColors.textTertiary)),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.income),
+                                onPressed: () {
+                                  Provider.of<AppState>(context, listen: false).markBillPaid(id);
+                                  Navigator.pop(ctx);
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                    content: Text('"$title" marked as paid ✓'),
+                                    backgroundColor: AnalysisColors.income,
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.fromLTRB(16, 0, 16, 100),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    duration: Duration(seconds: 2),
+                                  ));
+                                },
+                                child: Text('Mark Paid'),
+                              ),
+                            ],
+                          ),
+                        ),
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
@@ -279,7 +310,29 @@ class BillReminderScreen extends StatelessWidget {
                       color: AnalysisColors.layer2,
                       onSelected: (v) {
                         if (v == 'edit') _showBillDialog(context, existing: bill);
-                        if (v == 'delete') Provider.of<AppState>(context, listen: false).deleteBillReminder(id);
+                        if (v == 'delete') showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: AnalysisColors.layer1,
+                            title: Text('Delete Bill?'),
+                            content: Text('Delete "$title" permanently? This cannot be undone.',
+                                style: TextStyle(color: AnalysisColors.textSecondary)),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text('Cancel', style: TextStyle(color: AnalysisColors.textTertiary)),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.expense),
+                                onPressed: () {
+                                  Provider.of<AppState>(context, listen: false).deleteBillReminder(id);
+                                  Navigator.pop(ctx);
+                                },
+                                child: Text('Delete', style: TextStyle(color: Colors.white)),
+                              ),
+                            ],
+                          ),
+                        );
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(value: 'edit', child: Text('Edit')),
@@ -325,10 +378,12 @@ class BillReminderScreen extends StatelessWidget {
       backgroundColor: AnalysisColors.layer3,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: SingleChildScrollView(
+      builder: (ctx) {
+        String _errorMsg = '';
+        return StatefulBuilder(
+          builder: (ctx, setModal) => Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: SingleChildScrollView(
             padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -393,13 +448,17 @@ class BillReminderScreen extends StatelessWidget {
                       final title = titleCtrl.text.trim();
                       final amount = double.tryParse(amountCtrl.text);
                       final dueDay = int.tryParse(dueDayCtrl.text);
-                      if (title.isEmpty || amount == null || amount <= 0 || dueDay == null || dueDay < 1 || dueDay > 31) return;
+                      String err = '';
+                      if (title.isEmpty) err = 'Bill name is required.';
+                      else if (amount == null || amount <= 0) err = 'Enter a valid amount greater than 0.';
+                      else if (dueDay == null || dueDay < 1 || dueDay > 31) err = 'Enter a valid due day between 1 and 31.';
+                      if (err.isNotEmpty) { setModal(() => _errorMsg = err); return; }
                       await Provider.of<AppState>(ctx, listen: false).saveBillReminder(
                         id: existing?['id'] as String?,
                         title: title,
-                        amount: amount,
+                        amount: amount!,
                         category: selectedCategory,
-                        dueDay: dueDay,
+                        dueDay: dueDay!,
                         notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
@@ -408,12 +467,22 @@ class BillReminderScreen extends StatelessWidget {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary)),
                   ),
                 ),
+                if (_errorMsg.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(children: [
+                      Icon(Icons.error_outline, color: AnalysisColors.expense, size: 16),
+                      SizedBox(width: 6),
+                      Expanded(child: Text(_errorMsg, style: TextStyle(color: AnalysisColors.expense, fontSize: 12))),
+                    ]),
+                  ),
                 SizedBox(height: 8),
               ],
             ),
           ),
         ),
-      ),
+        );
+      },
     );
   }
 

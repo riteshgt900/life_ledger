@@ -175,7 +175,7 @@ class _ProposedEventCardState extends State<ProposedEventCard> {
                   ),
                 ),
                 Text(
-                  NumberFormat.currency(symbol: 'â‚¹', decimalDigits: 0).format(widget.event.amount),
+                  NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(widget.event.amount),
                   style: TextTokens.amountM.copyWith(color: AnalysisColors.textPrimary),
                 ),
               ],

@@ -28,7 +28,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 15,
+      version: 16,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -281,7 +281,8 @@ class AppDatabase {
         category TEXT NOT NULL,
         frequency TEXT NOT NULL,
         next_due_date INTEGER NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 1
+        is_active INTEGER NOT NULL DEFAULT 1,
+        is_income INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -610,10 +611,10 @@ class AppDatabase {
           category TEXT NOT NULL,
           frequency TEXT NOT NULL,
           next_due_date INTEGER NOT NULL,
-          is_active INTEGER NOT NULL DEFAULT 1
+          is_active INTEGER NOT NULL DEFAULT 1,
+          is_income INTEGER NOT NULL DEFAULT 0
         )
       ''');
-
       await db.execute('''
         CREATE TABLE IF NOT EXISTS split_transactions (
           id TEXT PRIMARY KEY,
@@ -815,6 +816,17 @@ class AppDatabase {
         await db.execute('ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT');
       } catch (_) {
         // Column may already exist from _onCreate
+      }
+    }
+
+    if (oldVersion < 16) {
+      // v16: add is_income to recurring_transactions for proper income/expense classification
+      try {
+        await db.execute(
+          'ALTER TABLE recurring_transactions ADD COLUMN is_income INTEGER NOT NULL DEFAULT 0',
+        );
+      } catch (e) {
+        debugPrint('Migration v16: is_income column may already exist: $e');
       }
     }
   }
@@ -1673,10 +1685,6 @@ class AppDatabase {
     if (results.isNotEmpty) return results.first['receipt_image_path'] as String?;
     return null;
   }
-
-  // ========================
-  // TRIP OPERATIONS
-  // ========================
 
 
   // ========================

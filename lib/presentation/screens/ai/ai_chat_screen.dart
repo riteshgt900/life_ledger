@@ -8,6 +8,7 @@ import 'package:life_ledger/core/theme/text_tokens.dart';
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:life_ledger/core/theme/spacing.dart';
 import 'package:life_ledger/core/services/ai_service.dart';
+import 'package:life_ledger/core/services/permission_service.dart';
 import 'package:life_ledger/core/utils/app_state.dart';
 import 'package:life_ledger/core/constants/category_constants.dart';
 import 'package:life_ledger/domain/models/ai_parsed_response.dart';
@@ -32,6 +33,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
   XFile? _selectedImage;
 
   Future<void> _pickImage() async {
+    if (!await PermissionService.requestGallery(context)) return;
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
     if (image != null) {
@@ -125,6 +127,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
   void _listen() async {
     if (!_isListening) {
+      // Request microphone permission before starting
+      if (!await PermissionService.requestMicrophone(context)) return;
       bool available = await _speech.initialize(
         onStatus: (val) {
           if (val == 'done' || val == 'notListening') {

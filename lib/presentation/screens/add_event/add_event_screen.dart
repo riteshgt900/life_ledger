@@ -4,8 +4,8 @@ import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_theme.dart'; // This now uses V3 tokens
-import '../../../core/theme/color_tokens.dart'; // Direct token access
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/text_tokens.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/utils/app_state.dart';
@@ -13,6 +13,7 @@ import '../../../core/constants/category_constants.dart';
 import '../../../core/components/premium_button.dart';
 import '../../../core/components/custom_numpad.dart';
 import '../../../core/services/ocr_service.dart';
+import '../../../core/services/permission_service.dart';
 
 class AddEventScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -619,9 +620,15 @@ class _AddEventScreenState extends State<AddEventScreen> with SingleTickerProvid
 
     if (source == null) return;
 
+    // Request the appropriate permission before proceeding
+    if (source == 'camera') {
+      if (!await PermissionService.requestCamera(context)) return;
+    } else {
+      if (!await PermissionService.requestGallery(context)) return;
+    }
+
     setState(() => _isSaving = true);
     try {
-      // Gather existing category paths for AI context
       final catPaths = CategoryConstants.defaultCategories.map((c) => c.fullPath).toList();
 
       final result = await OCRService.instance.scanReceipt(

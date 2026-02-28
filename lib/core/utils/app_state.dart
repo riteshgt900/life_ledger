@@ -11,6 +11,9 @@ import '../../infrastructure/database/app_database.dart';
 import '../theme/color_tokens.dart';
 import '../theme/app_theme.dart';
 import '../services/secure_storage_service.dart';
+import '../services/notification_service.dart';
+import '../services/permission_service.dart';
+import '../services/recurring_engine_service.dart';
 
 class AppState extends ChangeNotifier {
   final AppDatabase _db = AppDatabase();
@@ -230,6 +233,25 @@ class AppState extends ChangeNotifier {
     await _loadTimeAndHabitsData();
     await _loadPhase14PlusData();
     _totalEventCount = await _db.getTotalEventCount();
+
+    // Schedule notifications based on loaded data
+    final notifSvc = NotificationService();
+    await notifSvc.scheduleBillReminders(_billReminders);
+    await notifSvc.scheduleHabitReminder(
+      id: 2000,
+      habitName: _habits.isNotEmpty ? _habits.map((h) => h.name).take(3).join(', ') : 'your habits',
+      hour: 8,
+      minute: 0,
+    );
+
+    // Auto-post any due recurring transactions (salary, subscriptions, loan EMIs)
+    // reuse existing 'prefs' declared above when loading theme/preferences
+    final deviceId = prefs.getString('device_id') ?? 'default_device';
+    await RecurringEngineService(_db, notifSvc)
+        .processPendingTransactions(deviceId: deviceId);
+
+    // Request notification permissions on startup (Android 13+)
+    await PermissionService.requestNotifications(null);
 
     _isLoading = false;
     notifyListeners();
@@ -532,7 +554,19 @@ class AppState extends ChangeNotifier {
 
   /// Delete an event (soft delete)
   Future<void> deleteEvent(String eventId) async {
+    // 1. Get event to check for tripId
+    final event = await _db.getEventById(eventId);
+    final tripId = event?.tripId;
+
+    // 2. Perform soft delete
     await _db.softDeleteEvent(eventId);
+
+    // 3. Recalculate trip total if necessary
+    if (tripId != null) {
+      await _db.updateTripSpent(tripId);
+      await _loadTrips(); // Refresh cached trips
+    }
+
     await _refresh();
   }
 
@@ -825,6 +859,8 @@ class AppState extends ChangeNotifier {
       notes: notes,
     );
     await _loadBillReminders();
+    // Reschedule bill notifications whenever bills change
+    await NotificationService().scheduleBillReminders(_billReminders);
     notifyListeners();
   }
 
@@ -891,12 +927,16 @@ class AppState extends ChangeNotifier {
   Future<void> markBillPaid(String id) async {
     await _db.markBillPaid(id);
     await _loadBillReminders();
+    // Reschedule - paid bill won't show up in future reminders
+    await NotificationService().scheduleBillReminders(_billReminders);
     notifyListeners();
   }
 
   Future<void> deleteBillReminder(String id) async {
     await _db.deleteBillReminder(id);
     await _loadBillReminders();
+    // Cancel removed bill notification
+    await NotificationService().scheduleBillReminders(_billReminders);
     notifyListeners();
   }
 
@@ -1041,6 +1081,16 @@ class AppState extends ChangeNotifier {
   Future<void> addWaterIntake(int amountMl) async {
     final currentWater = _todayHealthMetric?.waterIntake ?? 0;
     await saveHealthMetric(waterIntake: currentWater + amountMl);
+  }
+
+  Future<void> removeWaterIntake(int amountMl) async {
+    final currentWater = _todayHealthMetric?.waterIntake ?? 0;
+    final newAmount = (currentWater - amountMl).clamp(0, 99999);
+    await saveHealthMetric(waterIntake: newAmount);
+  }
+
+  Future<void> setWaterIntake(int amountMl) async {
+    await saveHealthMetric(waterIntake: amountMl.clamp(0, 99999));
   }
 
   Future<void> saveFitnessLog(FitnessLog log) async {

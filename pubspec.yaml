@@ -61,8 +61,10 @@ dependencies:
   csv: ^7.1.0
   google_mlkit_text_recognition: ^0.15.1
   flutter_local_notifications: ^20.1.0
+  timezone: ^0.10.1
   flutter_displaymode: ^0.7.0
   mobile_scanner: ^7.2.0
+  permission_handler: ^11.3.1
 
 dev_dependencies:
   flutter_test:

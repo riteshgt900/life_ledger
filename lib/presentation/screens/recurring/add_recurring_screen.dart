@@ -20,6 +20,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
   String _category = 'Housing';
   Frequency _frequency = Frequency.monthly;
   DateTime _nextDate = DateTime.now();
+  bool _isIncome = false; // true = salary/income, false = expense
 
   final List<String> _categories = [
     'Housing', 'Shopping', 'Subscriptions', 'Utilities', 'Food', 'Transport', 'Insurance', 'Income'
@@ -60,6 +61,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
       category: _category,
       frequency: _frequency,
       nextDueDate: _nextDate,
+      isIncome: _isIncome,
     );
 
     await _db.insertRecurringTransaction(tx);
@@ -117,6 +119,31 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                         return null;
                       },
                       onSaved: (val) => _amount = double.parse(val!),
+                    ),
+                    const SizedBox(height: 24),
+                    // Income vs Expense toggle
+                    Row(
+                      children: [
+                        Text('Type: ', style: TextStyle(color: AnalysisColors.textSecondary, fontSize: 14)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ToggleButtons(
+                            isSelected: [!_isIncome, _isIncome],
+                            onPressed: (i) => setState(() => _isIncome = i == 1),
+                            borderRadius: BorderRadius.circular(10),
+                            selectedColor: Colors.white,
+                            fillColor: _isIncome ? AnalysisColors.income : AnalysisColors.expense,
+                            color: AnalysisColors.textSecondary,
+                            borderColor: AnalysisColors.layer2,
+                            selectedBorderColor: _isIncome ? AnalysisColors.income : AnalysisColors.expense,
+                            constraints: const BoxConstraints(minWidth: 80, minHeight: 36),
+                            children: const [
+                              Text('💸 Expense'),
+                              Text('💰 Income'),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 24),
                     DropdownButtonFormField<String>(

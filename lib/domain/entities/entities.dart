@@ -769,6 +769,7 @@ class RecurringTransaction {
   final Frequency frequency;
   final DateTime nextDueDate;
   final bool isActive;
+  final bool isIncome; // true = salary/credit, false = expense/debit
 
   RecurringTransaction({
     required this.id,
@@ -778,6 +779,7 @@ class RecurringTransaction {
     required this.frequency,
     required this.nextDueDate,
     this.isActive = true,
+    this.isIncome = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -789,6 +791,7 @@ class RecurringTransaction {
       'frequency': frequency.name,
       'next_due_date': nextDueDate.millisecondsSinceEpoch,
       'is_active': isActive ? 1 : 0,
+      'is_income': isIncome ? 1 : 0,
     };
   }
 
@@ -804,6 +807,7 @@ class RecurringTransaction {
       ),
       nextDueDate: DateTime.fromMillisecondsSinceEpoch(map['next_due_date']),
       isActive: map['is_active'] == 1,
+      isIncome: (map['is_income'] as int? ?? 0) == 1,
     );
   }
 }

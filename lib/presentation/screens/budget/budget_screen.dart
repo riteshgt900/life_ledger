@@ -95,11 +95,11 @@ class BudgetScreen extends StatelessWidget {
                         SizedBox(height: 12),
                         Row(
                           children: [
-                            _summaryChip('Budget', 'â‚¹${_fmt(totalBudget)}', AnalysisColors.accentPrimary),
+                            _summaryChip('Budget', '₹${_fmt(totalBudget)}', AnalysisColors.accentPrimary),
                             SizedBox(width: 12),
-                            _summaryChip('Spent', 'â‚¹${_fmt(totalSpent)}', AnalysisColors.expense),
+                            _summaryChip('Spent', '₹${_fmt(totalSpent)}', AnalysisColors.expense),
                             SizedBox(width: 12),
-                            _summaryChip('Left', 'â‚¹${_fmt((totalBudget - totalSpent).clamp(0, double.infinity))}', AnalysisColors.income),
+                            _summaryChip('Left', '₹${_fmt((totalBudget - totalSpent).clamp(0, double.infinity))}', AnalysisColors.income),
                           ],
                         ),
                         SizedBox(height: 14),
@@ -196,7 +196,24 @@ class BudgetScreen extends StatelessWidget {
                                       color: AnalysisColors.layer2,
                                       onSelected: (v) {
                                         if (v == 'edit') _showBudgetDialog(context, existingId: id, existingCategory: category, existingAmount: limit);
-                                        if (v == 'delete') state.deleteBudget(id);
+                                        if (v == 'delete') showDialog(
+                                          context: context,
+                                          builder: (ctx) => AlertDialog(
+                                            backgroundColor: AnalysisColors.layer1,
+                                            title: Text('Delete Budget?', style: TextStyle(color: AnalysisColors.textPrimary)),
+                                            content: Text('Delete the "$category" budget? This cannot be undone.',
+                                                style: TextStyle(color: AnalysisColors.textSecondary)),
+                                            actions: [
+                                              TextButton(onPressed: () => Navigator.pop(ctx),
+                                                  child: Text('Cancel', style: TextStyle(color: AnalysisColors.textTertiary))),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.expense),
+                                                onPressed: () { state.deleteBudget(id); Navigator.pop(ctx); },
+                                                child: Text('Delete', style: TextStyle(color: Colors.white)),
+                                              ),
+                                            ],
+                                          ),
+                                        );
                                       },
                                       itemBuilder: (_) => [
                                         PopupMenuItem(value: 'edit', child: Text('Edit')),
@@ -223,12 +240,12 @@ class BudgetScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text(
-                                          'â‚¹${_fmt(spent)} spent',
+                                          '₹${_fmt(spent)} spent',
                                           style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
                                         ),
                                         Spacer(),
                                         Text(
-                                          'of â‚¹${_fmt(limit)}',
+                                          'of ₹${_fmt(limit)}',
                                           style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary),
                                         ),
                                       ],
@@ -303,10 +320,12 @@ class BudgetScreen extends StatelessWidget {
       backgroundColor: AnalysisColors.layer3,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: Padding(
+      builder: (ctx) {
+        String _errorMsg = '';
+        return StatefulBuilder(
+          builder: (ctx, setModalState) => Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: Padding(
             padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -345,7 +364,7 @@ class BudgetScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 // Amount
-                Text('Monthly Limit (â‚¹)', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary, fontWeight: FontWeight.w500)),
+                Text('Monthly Limit (₹)', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary, fontWeight: FontWeight.w500)),
                 SizedBox(height: 8),
                 TextField(
                   controller: amountCtrl,
@@ -353,7 +372,7 @@ class BudgetScreen extends StatelessWidget {
                   autofocus: !isEditing,
                   style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
                   decoration: InputDecoration(
-                    prefixText: 'â‚¹ ',
+                    prefixText: '₹ ',
                     hintText: '0',
                   ),
                 ),
@@ -369,23 +388,35 @@ class BudgetScreen extends StatelessWidget {
                     ),
                     onPressed: () async {
                       final amount = double.tryParse(amountCtrl.text);
-                      if (amount == null || amount <= 0) return;
+                      String err = '';
+                      if (amount == null || amount <= 0) err = 'Enter a valid monthly limit greater than 0.';
+                      if (err.isNotEmpty) { setModalState(() => _errorMsg = err); return; }
                       await state.saveBudget(
                         id: existingId,
                         category: selectedCategory,
-                        amount: amount,
+                        amount: amount!,
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
                     child: Text(isEditing ? 'Save Changes' : 'Set Budget', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
+                if (_errorMsg.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(children: [
+                      Icon(Icons.error_outline, color: AnalysisColors.expense, size: 16),
+                      SizedBox(width: 6),
+                      Expanded(child: Text(_errorMsg, style: TextStyle(color: AnalysisColors.expense, fontSize: 12))),
+                    ]),
+                  ),
                 SizedBox(height: 8),
               ],
             ),
           ),
         ),
-      ),
+        );
+      },
     );
     amountCtrl.dispose;
   }

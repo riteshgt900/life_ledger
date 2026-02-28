@@ -81,7 +81,11 @@ class HabitPlannerScreen extends StatelessWidget {
         title: Text('Habit Planner', style: TextTokens.textTheme.headlineSmall),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: Icon(Icons.arrow_back, color: AnalysisColors.textPrimary), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: AnalysisColors.textPrimary),
+          tooltip: 'Go back',
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AnalysisColors.accentPrimary,
@@ -150,7 +154,30 @@ class HabitPlannerScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.expenseDim, size: 20),
-                    onPressed: () => state.deleteHabit(habit.id),
+                    tooltip: 'Delete habit',
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        backgroundColor: AnalysisColors.layer1,
+                        title: Text('Delete Habit?', style: TextStyle(color: AnalysisColors.textPrimary)),
+                        content: Text('Delete "${habit.name}"? All completion history will be lost.',
+                            style: TextStyle(color: AnalysisColors.textSecondary)),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text('Cancel', style: TextStyle(color: AnalysisColors.textTertiary)),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: AnalysisColors.expense),
+                            onPressed: () {
+                              state.deleteHabit(habit.id);
+                              Navigator.pop(ctx);
+                            },
+                            child: Text('Delete', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ]),
               );

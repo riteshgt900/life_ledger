@@ -11,6 +11,7 @@ import 'core/theme/color_tokens.dart';
 import 'core/theme/spacing.dart';
 import 'core/theme/theme_schedule.dart';
 import 'core/utils/app_state.dart';
+import 'core/services/notification_service.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/finance/finance_hub_screen.dart';
 import 'presentation/screens/life_os/life_os_hub_screen.dart';
@@ -33,6 +34,11 @@ void main() async {
     }
   }
 
+  // Initialize notification service and schedule daily expense nudge
+  final notificationService = NotificationService();
+  await notificationService.init();
+  await notificationService.scheduleDailyExpenseNudge();
+
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppState()..initialize(),
@@ -40,6 +46,7 @@ void main() async {
     ),
   );
 }
+
 
 class LifeLedgerApp extends StatefulWidget {
   const LifeLedgerApp({super.key});

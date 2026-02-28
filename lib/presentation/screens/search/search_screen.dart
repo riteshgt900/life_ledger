@@ -209,7 +209,7 @@ class _SearchResultCard extends StatelessWidget {
         ),
         trailing: fd != null
             ? Text(
-                '${isExpense ? '-' : '+'}â‚¹${fd.amount.toStringAsFixed(0)}',
+                '${isExpense ? '-' : '+'}₹${fd.amount.toStringAsFixed(0)}',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: amountColor),
               )
             : null,
