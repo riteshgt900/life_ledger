@@ -595,6 +595,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<List<Person>> getPersons() async {
+    return await _db.getPersons();
+  }
+
   Future<List<Map<String, dynamic>>> getDebts() async {
     return await _db.getDebts();
   }
@@ -602,6 +606,11 @@ class AppState extends ChangeNotifier {
   Future<void> settleDebt(String personId) async {
     await _db.settleDebt(personId);
     notifyListeners();
+  }
+
+  Future<void> settleEventDebt(String eventId) async {
+    await _db.settleEventDebt(eventId);
+    await _refresh();
   }
 
   Future<void> deletePerson(String personId) async {

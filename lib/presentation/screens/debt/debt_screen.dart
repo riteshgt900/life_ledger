@@ -1,6 +1,7 @@
-﻿import 'package:life_ledger/core/theme/color_tokens.dart';
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../widgets/person_input_dialog.dart';
 import 'package:life_ledger/core/utils/app_toast.dart';
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -23,45 +24,12 @@ class _DebtScreenState extends State<DebtScreen> {
   }
 
   void _showAddPersonDialog() {
-    final nameController = TextEditingController();
-    final phoneController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        alignment: Alignment.topCenter,
-        backgroundColor: AnalysisColors.layer2,
-        title: Text('Add Person', style: TextStyle(color: AnalysisColors.textPrimary)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(labelText: 'Name', labelStyle: TextStyle(color: AnalysisColors.textSecondary)),
-              style: TextStyle(color: AnalysisColors.textPrimary),
-            ),
-            TextField(
-              controller: phoneController,
-              decoration: InputDecoration(labelText: 'Phone (Optional)', labelStyle: TextStyle(color: AnalysisColors.textSecondary)),
-              style: TextStyle(color: AnalysisColors.textPrimary),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                Provider.of<AppState>(context, listen: false).addPerson(
-                  nameController.text.trim(),
-                  phone: phoneController.text.trim(),
-                );
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text('Add', style: TextStyle(color: AnalysisColors.accentPurple, fontWeight: FontWeight.bold)),
-          ),
-        ],
+      builder: (ctx) => PersonInputDialog(
+        onAdd: (name, phone) {
+          Provider.of<AppState>(context, listen: false).addPerson(name, phone: phone);
+        },
       ),
     );
   }

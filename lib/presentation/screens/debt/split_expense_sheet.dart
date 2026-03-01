@@ -3,6 +3,9 @@ import '../../../../core/enums/app_enums.dart';
 import '../../../../domain/entities/entities.dart';
 import '../../../../infrastructure/database/app_database.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../presentation/widgets/person_input_dialog.dart';
+import '../../../../core/utils/app_state.dart';
+import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 class SplitExpenseSheet extends StatefulWidget {
@@ -138,7 +141,9 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
               Text('Add People to Split:', style: TextStyle(color: AnalysisColors.textSecondary, fontSize: 14)),
               Wrap(
                 spacing: 8,
-                children: _availablePersons.map((p) {
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ..._availablePersons.map((p) {
                   final isSelected = _splits.containsKey(p.id);
                   return FilterChip(
                     label: Text(p.name, style: TextStyle(color: isSelected ? Colors.white : AnalysisColors.textPrimary)),
@@ -154,6 +159,29 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
                     },
                   );
                 }).toList(),
+                  ActionChip(
+                    avatar: Icon(Icons.add, size: 16, color: AnalysisColors.accentPurple),
+                    label: Text('Add Person', style: TextStyle(color: AnalysisColors.accentPurple, fontSize: 12)),
+                    backgroundColor: AnalysisColors.accentPurple.withValues(alpha: 0.1),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: AnalysisColors.accentPurple.withValues(alpha: 0.2))),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => PersonInputDialog(
+                          onAdd: (name, phone) async {
+                            final state = Provider.of<AppState>(context, listen: false);
+                            await state.addPerson(name, phone: phone);
+                            await _loadPersons(); // Refresh local list
+                            // Find the newly added person and select them
+                            final newList = await _db.getPersons();
+                            final newlyAdded = newList.firstWhere((p) => p.name == name);
+                            _addPerson(newlyAdded);
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
 
               if (_splits.isNotEmpty) ...[

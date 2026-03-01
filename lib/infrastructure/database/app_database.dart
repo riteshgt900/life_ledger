@@ -1222,6 +1222,15 @@ class AppDatabase {
     });
   }
 
+  Future<void> settleEventDebt(String eventId) async {
+    final db = await database;
+    await db.rawUpdate('''
+      UPDATE financial_details 
+      SET is_reimbursed = 1, reimbursed_amount = amount
+      WHERE event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
+    ''', [eventId]);
+  }
+
   Future<void> deletePerson(String personId) async {
     final db = await database;
     await db.update('persons', {'is_deleted': 1}, where: 'id = ?', whereArgs: [personId]);

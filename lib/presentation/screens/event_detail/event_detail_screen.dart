@@ -146,6 +146,74 @@ class EventDetailScreen extends StatelessWidget {
                     SizedBox(height: 12),
                   ],
 
+                  // Debt Settlement Button
+                  if (fd != null && fd.isReimbursable && !fd.isReimbursed && fd.forPersonId != null) ...[
+                     FutureBuilder<List<Person>>(
+                       future: Provider.of<AppState>(context, listen: false).getPersons(),
+                       builder: (context, snapshot) {
+                         final person = snapshot.data?.where((p) => p.id == fd.forPersonId).firstOrNull;
+                         if (person == null) return const SizedBox.shrink();
+                         return Container(
+                           width: double.infinity,
+                           margin: const EdgeInsets.only(bottom: 12),
+                           padding: const EdgeInsets.all(16),
+                           decoration: BoxDecoration(
+                             color: AnalysisColors.income.withValues(alpha: 0.1),
+                             borderRadius: BorderRadius.circular(16),
+                             border: Border.all(color: AnalysisColors.income.withValues(alpha: 0.3)),
+                           ),
+                           child: Column(
+                             children: [
+                               Row(
+                                 children: [
+                                   Icon(Icons.person_outline_rounded, size: 20, color: AnalysisColors.income),
+                                   const SizedBox(width: 8),
+                                   Text(
+                                     'Owed by ${person.name}',
+                                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AnalysisColors.income),
+                                   ),
+                                 ],
+                               ),
+                               const SizedBox(height: 16),
+                               ElevatedButton.icon(
+                                 onPressed: () async {
+                                   final confirmed = await showDialog<bool>(
+                                     context: context,
+                                     builder: (ctx) => AlertDialog(
+                                       backgroundColor: AnalysisColors.layer2,
+                                       title: const Text('Settle Debt'),
+                                       content: Text('Mark this expense as paid by ${person.name}?'),
+                                       actions: [
+                                         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                         TextButton(
+                                           onPressed: () => Navigator.pop(ctx, true),
+                                           child: Text('Settle', style: TextStyle(color: AnalysisColors.income, fontWeight: FontWeight.bold)),
+                                         ),
+                                       ],
+                                     ),
+                                   );
+                                   if (confirmed == true && context.mounted) {
+                                     await Provider.of<AppState>(context, listen: false).settleEventDebt(event.id);
+                                     AppToast.show(context, 'Settled with ${person.name}', type: 'success');
+                                   }
+                                 },
+                                 icon: const Icon(Icons.check_circle_outline_rounded),
+                                 label: const Text('Settle this Debt', style: TextStyle(fontWeight: FontWeight.bold)),
+                                 style: ElevatedButton.styleFrom(
+                                   backgroundColor: AnalysisColors.income,
+                                   foregroundColor: Colors.white,
+                                   minimumSize: const Size(double.infinity, 48),
+                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                   elevation: 0,
+                                 ),
+                               ),
+                             ],
+                           ),
+                         );
+                       }
+                     ),
+                  ],
+
                   // Notes
                   if (event.notes != null && event.notes!.isNotEmpty) ...[
                     _detailCard(children: [
