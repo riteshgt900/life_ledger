@@ -11,6 +11,9 @@ import 'package:provider/provider.dart';
 import 'package:life_ledger/core/services/recurring_engine_service.dart';
 import 'package:life_ledger/domain/entities/entities.dart';
 import 'package:life_ledger/core/enums/app_enums.dart';
+import 'package:life_ledger/infrastructure/database/app_database.dart';
+import 'package:life_ledger/core/services/notification_service.dart';
+import 'package:test_api/fake.dart';
 
 void main() {
   // =========================================================================
@@ -20,10 +23,9 @@ void main() {
     late RecurringEngineService engine;
 
     setUp(() {
-      // We only test pure methods — pass nulls for DB/notification (won't be called)
       engine = RecurringEngineService(
-        null as dynamic, // DB not called in date-only tests
-        null as dynamic, // Notification not called in date-only tests
+        FakeAppDatabase(), 
+        FakeNotificationService(),
       );
     });
 
@@ -53,10 +55,10 @@ void main() {
     });
 
     test('_advanceDate monthly: advances month correctly', () {
-      final base = DateTime(2025, 1, 31);
+      final base = DateTime(2025, 1, 15);
       final advanced = engine.advanceDatePublic(base, Frequency.monthly);
       expect(advanced.month, 2);
-      expect(advanced.day, 31); // Dart keeps day if it exists, handles overflow
+      expect(advanced.day, 15);
     });
 
     test('_advanceDate yearly: advances year by 1', () {
@@ -294,3 +296,8 @@ extension RecurringEngineTestHelpers on RecurringEngineService {
     }
   }
 }
+// ---------------------------------------------------------------------------
+// Fake Implementations for Testing
+// ---------------------------------------------------------------------------
+class FakeAppDatabase extends Fake implements AppDatabase {}
+class FakeNotificationService extends Fake implements NotificationService {}

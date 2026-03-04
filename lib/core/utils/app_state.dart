@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/entities.dart';
 import '../../core/enums/app_enums.dart';
 import '../../infrastructure/database/app_database.dart';
-import '../theme/color_tokens.dart';
 import '../theme/app_theme.dart';
 import '../services/secure_storage_service.dart';
 import '../services/notification_service.dart';
@@ -603,14 +602,32 @@ class AppState extends ChangeNotifier {
     return await _db.getDebts();
   }
 
-  Future<void> settleDebt(String personId) async {
-    await _db.settleDebt(personId);
-    notifyListeners();
+  Future<void> settleDebt(String personId, {bool recordIncome = false}) async {
+    await _db.settleDebt(personId, recordIncome: recordIncome, deviceId: deviceId);
+    await _refresh();
   }
 
-  Future<void> settleEventDebt(String eventId) async {
-    await _db.settleEventDebt(eventId);
+  Future<void> settleEventDebt(String eventId, {bool recordIncome = false}) async {
+    await _db.settleEventDebt(eventId, recordIncome: recordIncome);
     await _refresh();
+  }
+
+  Future<List<SplitTransaction>> getSplitsForEvent(String eventId) async {
+    return await _db.getSplitsForEvent(eventId);
+  }
+
+  Future<void> clearUnsettledSplitsForEvent(String eventId) async {
+    await _db.clearUnsettledSplitsForEvent(eventId);
+  }
+
+  Future<List<Map<String, dynamic>>> getFullSplitLedger(String eventId) async {
+    return await _db.getFullSplitLedger(eventId);
+  }
+
+  Future<bool> unsplitEvent(String eventId) async {
+    final result = await _db.unsplitEvent(eventId);
+    if (result) await _refresh();
+    return result;
   }
 
   Future<void> deletePerson(String personId) async {
@@ -739,6 +756,9 @@ class AppState extends ChangeNotifier {
   Future<void> _loadAllEvents() async {
     _allEvents = await _db.getAllEvents();
   }
+
+  /// Public wrapper for refreshing all cached data — used after external DB operations.
+  Future<void> refreshData() async => await _refresh();
 
   Future<void> _refresh() async {
     await _loadDayData();
@@ -1014,11 +1034,10 @@ class AppState extends ChangeNotifier {
        buffer.writeln("\nBudgets:");
        for (var b in _budgets) {
          final cat = b['category'];
-         final limit = b['amount'];
-         final spent = _monthlySpentByCategory.entries
-               .where((e) => e.key == cat || e.key.startsWith('\$cat > '))
+         final spentAmt = _monthlySpentByCategory.entries
+               .where((e) => e.key == cat || e.key.startsWith('$cat > '))
                .fold(0.0, (s, e) => s + e.value);
-         buffer.writeln("- \$cat: \$spent / \$limit");
+         buffer.writeln('- $cat: $spentAmt / ${b['amount']}');
        }
     }
 

@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/entities.dart';
+import 'package:uuid/uuid.dart';
 
 List<LifeEvent> _parseLifeEvents(List<Map<String, dynamic>> results) {
   return results.map((r) => LifeEvent.fromMap(r)).toList();
@@ -862,13 +863,125 @@ class AppDatabase {
 
   Future<void> insertSplitTransaction(SplitTransaction split) async {
     final db = await database;
-    await db.insert('split_transactions', split.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    // Dedup: remove any unsettled record for same (event, person) before inserting
+    await db.delete('split_transactions',
+        where: 'transaction_id = ? AND person_name = ? AND is_settled = 0',
+        whereArgs: [split.transactionId, split.personName]);
+    await db.insert('split_transactions', split.toMap());
+  }
+
+  /// Clears all unsettled split debt events linked to [originalEventId].
+  /// Called before re-confirming a split to prevent duplicate debt accumulation.
+  Future<void> clearUnsettledSplitsForEvent(String originalEventId) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      // 1. Find all unsettled debt events linked to this original expense
+      final debtEvents = await txn.rawQuery('''
+        SELECT le.id 
+        FROM life_events le
+        JOIN financial_details fd ON fd.event_id = le.id
+        WHERE fd.linked_event_id = ? 
+          AND fd.is_reimbursable = 1 
+          AND fd.is_reimbursed = 0
+          AND le.is_deleted = 0
+      ''', [originalEventId]);
+
+      if (debtEvents.isNotEmpty) {
+        final ids = debtEvents.map((r) => r['id'] as String).toList();
+        // 2. Soft-delete those debt events
+        for (final id in ids) {
+          await txn.update('life_events', {'is_deleted': 1},
+              where: 'id = ?', whereArgs: [id]);
+        }
+        // 3. Delete their financial_details
+        for (final id in ids) {
+          await txn.delete('financial_details',
+              where: 'event_id = ?', whereArgs: [id]);
+        }
+        // 4. Delete their event_links
+        for (final id in ids) {
+          await txn.delete('event_links',
+              where: 'source_event_id = ? OR target_event_id = ?', whereArgs: [originalEventId, id]);
+        }
+      }
+
+      // 5. Delete unsettled split_transactions for this event
+      await txn.delete('split_transactions',
+          where: 'transaction_id = ? AND is_settled = 0',
+          whereArgs: [originalEventId]);
+
+      // 6. Reset any reimbursed_amount on the original expense that was set by previous splits
+      await txn.rawUpdate('''
+        UPDATE financial_details
+        SET reimbursed_amount = 0
+        WHERE event_id = ? AND is_reimbursable = 0 AND reimbursed_amount > 0
+      ''', [originalEventId]);
+    });
+  }
+
+  Future<List<SplitTransaction>> getSplitsForEvent(String eventId) async {
+    final db = await database;
+    final results = await db.query('split_transactions',
+        where: 'transaction_id = ? AND is_settled = 0',
+        whereArgs: [eventId]);
+    return results.map((m) => SplitTransaction.fromMap(m)).toList();
   }
 
   Future<List<SplitTransaction>> getSplitsForTransaction(String transactionId) async {
     final db = await database;
     final results = await db.query('split_transactions', where: 'transaction_id = ?', whereArgs: [transactionId]);
     return results.map((r) => SplitTransaction.fromMap(r)).toList();
+  }
+
+  /// Returns a rich ledger of all split entries (settled + unsettled) for an expense event,
+  /// including the debt sub-event ID (for settlement), and linked reimbursement income entry if any.
+  Future<List<Map<String, dynamic>>> getFullSplitLedger(String originalEventId) async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT 
+        st.id as split_id,
+        st.person_name,
+        st.share_amount,
+        st.is_settled,
+        fd_debt.event_id as debt_event_id,
+        fd_debt.for_person_id,
+        fd_debt.is_reimbursed,
+        le_income.id as income_event_id,
+        le_income.event_datetime as settled_at,
+        le_income.title as income_title
+      FROM split_transactions st
+      LEFT JOIN financial_details fd_debt 
+        ON fd_debt.linked_event_id = st.transaction_id
+        AND fd_debt.is_reimbursable = 1
+        AND fd_debt.event_id IN (
+          SELECT le2.id FROM life_events le2
+          JOIN financial_details fd2 ON fd2.event_id = le2.id
+          WHERE fd2.linked_event_id = st.transaction_id
+            AND fd2.is_reimbursable = 1
+            AND le2.is_deleted = 0
+        )
+      LEFT JOIN life_events le_debt ON le_debt.id = fd_debt.event_id AND le_debt.is_deleted = 0
+      LEFT JOIN financial_details fd_income
+        ON fd_income.linked_event_id = fd_debt.event_id
+        AND fd_income.transaction_type = 'credit'
+      LEFT JOIN life_events le_income ON le_income.id = fd_income.event_id AND le_income.is_deleted = 0
+      WHERE st.transaction_id = ?
+      ORDER BY st.is_settled ASC, st.share_amount DESC
+    ''', [originalEventId]);
+  }
+
+  /// Checks if all splits for an expense are unsettled, then clears them.
+  /// Returns true if unsplit succeeded, false if any split is already settled.
+  Future<bool> unsplitEvent(String originalEventId) async {
+    final db = await database;
+    // Check for any settled splits
+    final settled = await db.query('split_transactions',
+        where: 'transaction_id = ? AND is_settled = 1',
+        whereArgs: [originalEventId]);
+    if (settled.isNotEmpty) return false; // Cannot unsplit — settlements exist
+
+    await clearUnsettledSplitsForEvent(originalEventId);
+    return true;
   }
 
   Future<void> markSplitAsSettled(String splitId) async {
@@ -1210,25 +1323,149 @@ class AppDatabase {
     ''');
   }
 
-  Future<void> settleDebt(String personId) async {
+  Future<void> settleDebt(String personId, {bool recordIncome = false, String? deviceId}) async {
     final db = await database;
     await db.transaction((txn) async {
-      // 1. Mark all reimbursable items as reimbursed
+      // 1. Get all pending reimbursable details for this person to find linked events
+      final pending = await txn.query('financial_details', 
+          where: 'for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
+          whereArgs: [personId]);
+
+      if (pending.isEmpty) return;
+
+      // 2. Mark as reimbursed
       await txn.rawUpdate('''
         UPDATE financial_details 
         SET is_reimbursed = 1, reimbursed_amount = amount
         WHERE for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
       ''', [personId]);
+
+      // 3. Sync back to original events OR record income (Accounting Choice)
+      for (final row in pending) {
+        final linkedId = row['linked_event_id'] as String?;
+        final amount = (row['amount'] as num?)?.toDouble() ?? 0;
+        
+        if (recordIncome && deviceId != null) {
+          final now = DateTime.now();
+          final eventId = Uuid().v4();
+          
+          // Insert "Reimbursement" income event
+          await txn.insert('life_events', {
+            'id': eventId,
+            'title': 'Reimbursement: Received',
+            'event_datetime': now.millisecondsSinceEpoch,
+            'category': 'Income',
+            'event_type': 'income', // Corrected from 'general'
+            'is_deleted': 0,
+            'created_at': now.millisecondsSinceEpoch,
+            'updated_at': now.millisecondsSinceEpoch,
+            'device_id': deviceId,
+            'version': 1,
+            'schema_version': 1,
+          });
+
+          await txn.insert('financial_details', {
+            'id': Uuid().v4(),
+            'event_id': eventId,
+            'amount': amount,
+            'transaction_type': 'credit',
+            'currency': 'INR',
+            'is_reimbursable': 0,
+            'is_reimbursed': 0,
+            'reimbursed_amount': 0.0,
+          });
+        } else if (linkedId != null) {
+          // Only reduce expense if income entry was NOT recorded (to avoid double benefit)
+          await txn.rawUpdate('''
+            UPDATE financial_details 
+            SET reimbursed_amount = MIN(amount, reimbursed_amount + ?)
+            WHERE event_id = ?
+          ''', [amount, linkedId]);
+        }
+      }
+
+      // Mark SplitTransaction records as settled
+      await txn.update('split_transactions', {'is_settled': 1}, 
+          where: 'transaction_id IN (SELECT linked_event_id FROM financial_details WHERE for_person_id = ?) AND is_settled = 0',
+          whereArgs: [personId]);
     });
   }
 
-  Future<void> settleEventDebt(String eventId) async {
+  Future<void> settleEventDebt(String debtEventId, {bool recordIncome = false}) async {
     final db = await database;
-    await db.rawUpdate('''
-      UPDATE financial_details 
-      SET is_reimbursed = 1, reimbursed_amount = amount
-      WHERE event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
-    ''', [eventId]);
+    await db.transaction((txn) async {
+      // 1. Get the debt record
+      final results = await txn.query('financial_details', 
+          where: 'event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
+          whereArgs: [debtEventId]);
+      
+      if (results.isEmpty) return;
+      final row = results.first;
+      final linkedId = row['linked_event_id'] as String?;
+      final amount = (row['amount'] as num?)?.toDouble() ?? 0;
+
+      // 2. Mark as reimbursed
+      await txn.rawUpdate('''
+        UPDATE financial_details 
+        SET is_reimbursed = 1, reimbursed_amount = amount
+        WHERE event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
+      ''', [debtEventId]);
+
+      // 3. Choice-based bookkeeping
+      if (recordIncome) {
+        // Fetch original event to get deviceId
+        final evResults = await txn.query('life_events', where: 'id = ?', whereArgs: [debtEventId]);
+        final deviceId = evResults.isNotEmpty ? evResults.first['device_id'] as String : 'system';
+        
+        final now = DateTime.now();
+        final incomeEventId = Uuid().v4();
+        
+        await txn.insert('life_events', {
+          'id': incomeEventId,
+          'title': 'Reimbursement for Split',
+          'event_datetime': now.millisecondsSinceEpoch,
+          'category': 'Income',
+          'event_type': 'income', // Corrected from 'general'
+          'is_deleted': 0,
+          'created_at': now.millisecondsSinceEpoch,
+          'updated_at': now.millisecondsSinceEpoch,
+          'device_id': deviceId,
+          'version': 1,
+          'schema_version': 1,
+        });
+
+        await txn.insert('financial_details', {
+          'id': Uuid().v4(),
+          'event_id': incomeEventId,
+          'amount': amount,
+          'transaction_type': 'credit',
+          'currency': 'INR',
+          'is_reimbursable': 0,
+          'is_reimbursed': 0,
+          'reimbursed_amount': 0.0,
+          'linked_event_id': debtEventId, // Traceability: links income back to debt sub-event
+        });
+
+        // Still mark the split transaction record as settled if linked
+        if (linkedId != null) {
+          await txn.update('split_transactions', {'is_settled': 1}, 
+              where: 'transaction_id = ? AND share_amount = ?',
+              whereArgs: [linkedId, amount]);
+        }
+      } else if (linkedId != null) {
+        // Just settle: reduce parent expense
+        await txn.rawUpdate('''
+          UPDATE financial_details 
+          SET reimbursed_amount = MIN(amount, reimbursed_amount + ?)
+          WHERE event_id = ?
+        ''', [amount, linkedId]);
+        
+        // Mark the split transaction record as settled
+        await txn.update('split_transactions', {'is_settled': 1}, 
+            where: 'transaction_id = ? AND share_amount = ?',
+            whereArgs: [linkedId, amount]);
+      }
+    });
   }
 
   Future<void> deletePerson(String personId) async {

@@ -23,29 +23,68 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
   bool _isLoading = true;
 
   final Map<String, double> _splits = {};
+  final Map<String, TextEditingController> _controllers = {};
+  
   double get _totalAmount => widget.originalEvent.financialDetail?.amount ?? 0;
   double get _assignedAmount => _splits.values.fold(0, (sum, val) => sum + val);
+  double get _yourShare => _totalAmount - _assignedAmount;
 
   @override
   void initState() {
     super.initState();
-    _loadPersons();
+    _loadInitialData();
+  }
+
+  Future<void> _loadInitialData() async {
+    final persons = await _db.getPersons();
+    final splits = await _db.getSplitsForEvent(widget.originalEvent.id);
+    
+    setState(() {
+      _availablePersons = persons;
+      for (var s in splits) {
+        // Find person ID by name if needed, but SplitTransaction should ideally store personId
+        // The current SplitTransaction table stores person_name
+        // Let's find the person by name in _availablePersons
+        final p = _availablePersons.firstWhere((element) => element.name == s.personName, orElse: () => Person(id: 'unknown', name: s.personName, createdAt: DateTime.now(), updatedAt: DateTime.now()));
+        if (p.id != 'unknown') {
+          _splits[p.id] = s.shareAmount;
+          _controllers[p.id] = TextEditingController(text: s.shareAmount.toStringAsFixed(2));
+        }
+      }
+      _isLoading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   Future<void> _loadPersons() async {
     final list = await _db.getPersons();
     setState(() {
       _availablePersons = list;
-      _isLoading = false;
     });
   }
 
   void _addPerson(Person person) {
     if (_splits.containsKey(person.id)) return;
     setState(() {
-      double splitLeft = _totalAmount - _assignedAmount;
+      double splitLeft = _yourShare;
       if (splitLeft < 0) splitLeft = 0;
       _splits[person.id] = splitLeft;
+      _controllers[person.id] = TextEditingController(text: splitLeft.toStringAsFixed(2));
+    });
+  }
+
+  void _removePerson(String personId) {
+    setState(() {
+      _splits.remove(personId);
+      _controllers[personId]?.dispose();
+      _controllers.remove(personId);
     });
   }
 
@@ -55,6 +94,7 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
     setState(() {
       for (final k in _splits.keys) {
         _splits[k] = each;
+        _controllers[k]?.text = each.toStringAsFixed(2);
       }
     });
   }
@@ -63,7 +103,12 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
     if (_splits.isEmpty) return;
 
     final now = DateTime.now();
+    final state = Provider.of<AppState>(context, listen: false);
 
+    // Step 1: Clear all existing unsettled splits for this event to prevent duplicates
+    await _db.clearUnsettledSplitsForEvent(widget.originalEvent.id);
+
+    // Step 2: Insert fresh split records
     for (final entry in _splits.entries) {
       final personId = entry.key;
       final amount = entry.value;
@@ -71,6 +116,7 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
 
       final person = _availablePersons.firstWhere((p) => p.id == personId);
 
+      // Insert split_transaction record
       final splitRecord = SplitTransaction(
         id: const Uuid().v4(),
         transactionId: widget.originalEvent.id,
@@ -79,6 +125,7 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
       );
       await _db.insertSplitTransaction(splitRecord);
 
+      // Create a debt sub-event
       final debtEvent = LifeEvent.create(
         title: 'Split: ${widget.originalEvent.title}',
         category: 'Debt',
@@ -108,6 +155,9 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
       );
       await _db.insertEventLink(link);
     }
+
+    // Step 3: Refresh state so home screen totals are correct
+    await state.refreshData();
 
     if (mounted) {
       Navigator.pop(context, true);
@@ -154,7 +204,7 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
                       if (val) {
                         _addPerson(p);
                       } else {
-                        setState(() => _splits.remove(p.id));
+                        _removePerson(p.id);
                       }
                     },
                   );
@@ -207,17 +257,22 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
                         SizedBox(
                           width: 100,
                           child: TextFormField(
-                            initialValue: _splits[pid]!.toStringAsFixed(2),
+                            controller: _controllers[pid],
                             keyboardType: TextInputType.numberWithOptions(decimal: true),
                             style: TextStyle(color: AnalysisColors.textPrimary),
+                            textAlign: TextAlign.right,
                             decoration: InputDecoration(
                               prefixText: '₹ ',
                               prefixStyle: TextStyle(color: AnalysisColors.textSecondary),
                               isDense: true,
+                              border: UnderlineInputBorder(borderSide: BorderSide(color: AnalysisColors.accentPrimary.withOpacity(0.3))),
+                              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AnalysisColors.accentPrimary.withOpacity(0.1))),
                             ),
                             onChanged: (val) {
-                              final amt = double.tryParse(val) ?? 0;
-                              _splits[pid] = amt;
+                              setState(() {
+                                final amt = double.tryParse(val) ?? 0;
+                                _splits[pid] = amt;
+                              });
                             },
                           ),
                         ),
@@ -225,6 +280,20 @@ class _SplitExpenseSheetState extends State<SplitExpenseSheet> {
                     ),
                   );
                 }).toList(),
+                Divider(color: AnalysisColors.textPrimary.withOpacity(0.1), height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Your Share:', style: TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.bold)),
+                    Text('₹${_yourShare.toStringAsFixed(2)}', 
+                        style: TextStyle(color: _yourShare >= 0 ? AnalysisColors.accentSecondary : AnalysisColors.expense, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ],
+                ),
+                if (_yourShare < 0) 
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('Note: Shares exceed total amount', style: TextStyle(color: AnalysisColors.expense, fontSize: 10)),
+                  ),
               ],
 
               SizedBox(height: 24),

@@ -35,31 +35,108 @@ class _DebtScreenState extends State<DebtScreen> {
   }
 
   Future<void> _settleDebt(String personId, String name, double amount) async {
-    final confirm = await showDialog<bool>(
+    if (amount <= 0) return;
+
+    final choice = await showModalBottomSheet<int>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        alignment: Alignment.topCenter,
-        backgroundColor: AnalysisColors.layer2,
-        title: Text('Settle with $name?', style: TextStyle(color: AnalysisColors.textPrimary)),
-        content: Text(
-          'Mark ${NumberFormat.simpleCurrency(name: 'INR').format(amount)} as paid?',
-          style: TextStyle(color: AnalysisColors.textPrimary),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        decoration: BoxDecoration(
+          color: AnalysisColors.layer1,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Settle', style: TextStyle(color: AnalysisColors.income, fontWeight: FontWeight.bold)),
-          ),
-        ],
+        padding: EdgeInsets.only(
+          left: 24,
+          right: 24,
+          top: 24,
+          bottom: MediaQuery.of(context).viewPadding.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Settle with $name', style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text(
+              'Total owed: ${NumberFormat.simpleCurrency(name: 'INR').format(amount)}',
+              style: TextStyle(color: AnalysisColors.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Text('How would you like to record this?', style: TextStyle(color: AnalysisColors.textSecondary, fontSize: 13)),
+            const SizedBox(height: 24),
+            _buildOption(
+              ctx,
+              icon: Icons.auto_awesome_rounded,
+              title: 'Settle & Record Payment Received',
+              subtitle: 'Marks all debts paid and adds ${NumberFormat.simpleCurrency(name: 'INR').format(amount)} as Income.',
+              color: AnalysisColors.income,
+              value: 1,
+            ),
+            const SizedBox(height: 12),
+            _buildOption(
+              ctx,
+              icon: Icons.check_circle_outline_rounded,
+              title: 'Mark as Settled Only',
+              subtitle: 'Marks debts paid and reduces your net expense accordingly.',
+              color: AnalysisColors.accentPrimary,
+              value: 2,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx, 0),
+                child: Text('Cancel', style: TextStyle(color: AnalysisColors.textTertiary)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
-    if (confirm == true && mounted) {
-      await Provider.of<AppState>(context, listen: false).settleDebt(personId);
+    if (choice != null && choice > 0 && mounted) {
+      final recordIncome = choice == 1;
+      await Provider.of<AppState>(context, listen: false).settleDebt(personId, recordIncome: recordIncome);
       AppToast.show(context, 'Settled with $name', type: 'success');
-      setState(() {}); // Refresh list
+      setState(() {});
     }
+  }
+
+  Widget _buildOption(BuildContext ctx, {required IconData icon, required String title, required String subtitle, required Color color, required int value}) {
+    return InkWell(
+      onTap: () => Navigator.pop(ctx, value),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: TextStyle(color: AnalysisColors.textSecondary, fontSize: 11)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AnalysisColors.textTertiary, size: 18),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _deleteData(String personId, String name) async {
@@ -153,9 +230,12 @@ class _DebtScreenState extends State<DebtScreen> {
                       ),
                       SizedBox(width: 8),
                       IconButton(
-                        icon: Icon(Icons.check_circle_outline_rounded, color: AnalysisColors.income),
-                        onPressed: () => _settleDebt(debt['person_id'], debt['person_name'], amount),
-                        tooltip: 'Settle Up',
+                        icon: Icon(
+                          Icons.check_circle_outline_rounded, 
+                          color: amount > 0 ? AnalysisColors.income : AnalysisColors.textTertiary
+                        ),
+                        onPressed: amount > 0 ? () => _settleDebt(debt['person_id'], debt['person_name'], amount) : null,
+                        tooltip: amount > 0 ? 'Settle Up' : 'No pending debt',
                       ),
                       IconButton(
                         icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.textTertiary),
