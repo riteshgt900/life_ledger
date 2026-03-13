@@ -70,7 +70,7 @@ class _YouScreenState extends State<YouScreen> {
   Widget _buildNetWorthCard(BuildContext context, AppState state) {
     final nw = state.netWorth;
     final fmt = NumberFormat.currency(symbol: '₹', decimalDigits: 0);
-    return Padding(
+    final nwCard = Padding(
       padding: EdgeInsets.fromLTRB(SpacingTokens.p4, SpacingTokens.p2, SpacingTokens.p4, 0),
       child: GlassCard(
         gradient: AppTheme.cardGradient,
@@ -93,8 +93,10 @@ class _YouScreenState extends State<YouScreen> {
                 style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary)),
           ]),
         ]),
-      ).animate().fade(duration: 600.ms).slideY(begin: 0.05, end: 0),
+      ),
     );
+
+    return Animate(child: nwCard).fade(duration: 600.ms).slideY(begin: 0.05, end: 0);
   }
 
   // ── Section helpers ─────────────────────────────────────────────────────────

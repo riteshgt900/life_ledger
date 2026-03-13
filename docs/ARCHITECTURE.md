@@ -53,6 +53,11 @@ Handles communication with external systems.
     - `GoogleDriveService`: Backup and restore via Google Drive API.
     - `PermissionService`: Centralized permission handling.
 
+### 4.1 Resiliency Layer (Infrastructure Safety)
+To ensure the app is "Update-Friendly", a safety layer monitors initialization:
+- **Schema Repair**: `AppDatabase._verifyAllTableSchemas` cross-references the actual DB state with the expected version on every launch.
+- **Fail-Safe Init**: `AppState.initialize` wraps all data loading in try-catch boundaries, preventing a single table corruption from bricking the entire UI.
+
 ## Database Design
 
 Life Ledger uses SQLite (version 18 as of 3/13/2026).

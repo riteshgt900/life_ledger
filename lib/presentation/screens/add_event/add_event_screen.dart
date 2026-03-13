@@ -1,4 +1,5 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import 'package:life_ledger/core/utils/app_toast.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ import '../../../core/components/premium_button.dart';
 import '../../../core/components/custom_numpad.dart';
 import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/utils/haptic_system.dart';
 import '../../../core/components/glass_card.dart';
 
 class AddEventScreen extends StatefulWidget {
@@ -143,6 +145,7 @@ class _AddEventScreenState extends State<AddEventScreen>
     if (_amountStr.length > 9) return;
     if (value == '.' && _amountStr.contains('.')) return;
     setState(() {
+      HapticSystem.lightTap();
       if (_amountStr == '0' && value != '.') {
         _amountStr = value;
       } else {
@@ -153,6 +156,7 @@ class _AddEventScreenState extends State<AddEventScreen>
 
   void _onBackspace() {
     setState(() {
+      HapticSystem.lightTap();
       if (_amountStr.length > 1) {
         _amountStr = _amountStr.substring(0, _amountStr.length - 1);
       } else {
@@ -161,12 +165,16 @@ class _AddEventScreenState extends State<AddEventScreen>
     });
   }
 
-  void _onClear() => setState(() => _amountStr = '0');
+  void _onClear() {
+    HapticSystem.mediumConfirm();
+    setState(() => _amountStr = '0');
+  }
 
   void _addToAmount(double value) {
     final current = double.tryParse(_amountStr) ?? 0;
     final next = current + value;
     setState(() {
+      HapticSystem.lightTap();
       _amountStr = next == next.roundToDouble()
           ? next.toStringAsFixed(0)
           : next.toStringAsFixed(2);
@@ -228,11 +236,21 @@ class _AddEventScreenState extends State<AddEventScreen>
                   ),
                   child: Column(
                     children: [
-                      _buildAmountCard(compact: isCompact),
-                      _buildBudgetMeter(compact: isCompact),
+                      Animate(child: _buildAmountCard(compact: isCompact))
+                          .fadeIn(duration: 400.ms, delay: 100.ms)
+                          .slideY(begin: 0.05, end: 0),
+                      
+                      Animate(child: _buildBudgetMeter(compact: isCompact))
+                          .fadeIn(duration: 400.ms, delay: 200.ms),
+
                       SizedBox(height: isCompact ? 12 : 20),
-                      _buildQuickActionPanel(compact: isCompact),
-                      _buildFinanceInsight(compact: isCompact),
+                      
+                      Animate(child: _buildQuickActionPanel(compact: isCompact))
+                          .fadeIn(duration: 400.ms, delay: 300.ms)
+                          .slideY(begin: 0.05, end: 0),
+
+                      Animate(child: _buildFinanceInsight(compact: isCompact))
+                          .fadeIn(duration: 400.ms, delay: 400.ms),
                     ],
                   ),
                 ),
@@ -421,7 +439,7 @@ class _AddEventScreenState extends State<AddEventScreen>
   Widget _buildToggleItem(String label, bool isActive) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticSystem.lightTap();
         setState(() => _isExpense = label == 'Expense');
       },
       behavior: HitTestBehavior.opaque,
@@ -1534,7 +1552,7 @@ class _AddEventScreenState extends State<AddEventScreen>
           }
         });
         if (mounted) {
-          final prefix = usedAI ? '🤖 AI: ' : '📝 OCR: ';
+          final prefix = usedAI ? 'AI: ' : 'OCR: ';
           AppToast.show(
             context,
             parsed.isNotEmpty
@@ -1621,12 +1639,14 @@ class _AddEventScreenState extends State<AddEventScreen>
         );
       }
       if (mounted) {
+        HapticSystem.success();
         Navigator.pop(context);
-        AppToast.show(context, 'Transaction saved ✓', type: 'success');
+        AppToast.show(context, 'Transaction saved successfully', type: 'success');
       }
     } catch (e) {
       debugPrint('Save transaction failed: $e');
       if (mounted) {
+        HapticSystem.error();
         AppToast.show(context, _friendlySaveError(e), type: 'error');
       }
     } finally {

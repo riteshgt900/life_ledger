@@ -52,8 +52,22 @@ Life Ledger is a comprehensive system divided into three primary hubs: **Finance
 | **ECO-03** | Custom Theme Engine | Implemented | `custom_theme_screen.dart`, `ThemeScheduler` |
 
 ### Core Rules:
-- **AI-01**: Enforces a per-minute rate limit and tracks daily usage counts.
 - **ECO-03**: Supports schedule-based theme switching (e.g., specific theme for night).
+
+---
+
+## 4. Infrastructure & UX Improvements
+
+| ID | Feature | Status | Key Files |
+|----|---------|--------|-----------|
+| **INF-01** | Atomic Reliability | Implemented | `app_database.dart`, `app_state.dart` |
+| **UX-01** | Premium Haptic Engine | Implemented | `haptic_system.dart` |
+| **UX-02** | Fluid Motion Suite | Implemented | `app_theme.dart`, `home_screen.dart` |
+
+### Core Rules:
+- **INF-01**: Mandatory schema repair on every startup to ensure update-friendliness.
+- **UX-01**: Semantic haptics (Light/Medium/Heavy) based on action intent.
+- **UX-02**: Staggered list entries and global Cupertino transitions.
 
 ---
 

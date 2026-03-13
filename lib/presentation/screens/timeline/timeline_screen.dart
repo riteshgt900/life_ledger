@@ -8,6 +8,7 @@ import '../../../core/theme/text_tokens.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/utils/app_state.dart';
 import '../../../core/components/timeline_event_card.dart';
+import '../../../core/utils/haptic_system.dart';
 import '../../../core/enums/app_enums.dart';
 import '../../../domain/entities/entities.dart';
 
@@ -110,18 +111,20 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final event = monthEvents[index];
-                            return RepaintBoundary(
+                            return Animate(
                               child: TimelineEventCard(
                                 event: event,
                                 onTap: () {
+                                  HapticSystem.lightTap();
                                   // Navigate to edit/detail
                                 },
-                                onDelete: () => state.deleteEvent(event.id),
-                              )
-                              .animate()
-                              .fade(duration: 500.ms)
-                              .slideX(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
-                            );
+                                onDelete: () {
+                                  HapticSystem.heavyDelete();
+                                  state.deleteEvent(event.id);
+                                },
+                              ),
+                            ).fadeIn(duration: 500.ms, delay: (index % 10 * 50).ms)
+                             .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
                           },
                           childCount: monthEvents.length,
                         ),
@@ -158,7 +161,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 height: 48,
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (v) => setState(() => _searchQuery = v),
+                  onChanged: (v) {
+                    HapticSystem.lightTap();
+                    setState(() => _searchQuery = v);
+                  },
                   style: TextStyle(color: AnalysisColors.textPrimary),
                   decoration: InputDecoration(
                     hintText: 'Search transactions...',
@@ -202,7 +208,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
             return ChoiceChip(
               label: Text(filter),
               selected: isSelected,
-              onSelected: (_) => setState(() => _filterType = filter),
+              onSelected: (_) {
+                HapticSystem.lightTap();
+                setState(() => _filterType = filter);
+              },
               selectedColor: AnalysisColors.accentPrimary.withOpacity(0.2),
               backgroundColor: AnalysisColors.layer2,
               labelStyle: TextStyle(

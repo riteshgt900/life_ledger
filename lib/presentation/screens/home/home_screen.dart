@@ -38,29 +38,37 @@ class HomeScreen extends StatelessWidget {
             slivers: [
               _buildAppBar(context, state),
               SliverToBoxAdapter(
-                child: _buildHeroCard(context, state)
-                    .animate().fade(duration: 600.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
+                child: Animate(
+                  child: _buildHeroCard(context, state),
+                ).fadeIn(duration: 600.ms)
+                 .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
               ),
               SliverToBoxAdapter(
-                child: _buildQuickActions(context, state)
-                    .animate().fade(delay: 150.ms, duration: 600.ms).slideY(begin: 0.1, end: 0),
+                child: Animate(
+                  child: _buildQuickActions(context, state),
+                ).fade(delay: 150.ms, duration: 600.ms).slideY(begin: 0.1, end: 0),
               ),
               SliverToBoxAdapter(
-                child: _buildAINudge(context, state)
-                    .animate().fade(delay: 200.ms, duration: 500.ms),
+                child: Animate(
+                  child: _buildAINudge(context, state),
+                ).fade(delay: 200.ms, duration: 500.ms),
               ),
               SliverToBoxAdapter(
-                child: _buildUpcomingBills(context, state)
-                    .animate().fade(delay: 250.ms, duration: 500.ms),
+                child: Animate(
+                  child: _buildUpcomingBills(context, state),
+                ).fade(delay: 250.ms, duration: 500.ms),
               ),
               SliverToBoxAdapter(
-                child: _buildSavingsProgress(context, state)
-                    .animate().fade(delay: 300.ms, duration: 500.ms),
+                child: Animate(
+                  child: _buildSavingsProgress(context, state),
+                ).fade(delay: 300.ms, duration: 500.ms),
               ),
               SliverToBoxAdapter(
-                child: _buildSectionHeader(context, 'Recent Activity', onSeeAllTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => TimelineScreen()));
-                }).animate().fade(delay: 350.ms),
+                child: Animate(
+                  child: _buildSectionHeader(context, 'Recent Activity', onSeeAllTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => TimelineScreen()));
+                  }),
+                ).fade(delay: 350.ms),
               ),
               _buildRecentEvents(context, state),
               SliverPadding(padding: EdgeInsets.only(bottom: 100)),
@@ -134,6 +142,7 @@ class HomeScreen extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: SpacingTokens.p4, vertical: SpacingTokens.p2),
       child: GlassCard(
+        enableShimmer: true,
         gradient: AppTheme.cardGradient,
         borderRadius: SpacingTokens.r5,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -232,19 +241,21 @@ class HomeScreen extends StatelessWidget {
             padding: EdgeInsets.only(right: i < actions.length - 1 ? 8 : 0),
             child: GestureDetector(
               onTap: a.onTap,
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: a.color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: a.color.withOpacity(0.2), width: 0.5),
+              child: Animate(
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: a.color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: a.color.withOpacity(0.2), width: 0.5),
+                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(a.icon, color: a.color, size: 20),
+                    SizedBox(height: 4),
+                    Text(a.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AnalysisColors.textPrimary)),
+                  ]),
                 ),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(a.icon, color: a.color, size: 20),
-                  SizedBox(height: 4),
-                  Text(a.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AnalysisColors.textPrimary)),
-                ]),
-              ).animate().fade(duration: 400.ms, delay: (i * 60).ms).scale(begin: Offset(0.9, 0.9), end: Offset(1, 1)),
+              ).fade(duration: 400.ms, delay: (i * 60).ms).scale(begin: Offset(0.9, 0.9), end: Offset(1, 1)),
             ),
           ),
         );
@@ -454,17 +465,16 @@ class HomeScreen extends StatelessWidget {
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final event = recentEvents[index];
-          return TimelineEventCard(
-            event: event,
-            onTap: () {
-              // FIX: was empty — now navigates to EventDetailScreen
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => EventDetailScreen(event: event)));
-            },
-            onDelete: () => state.deleteEvent(event.id),
-          )
-          .animate()
-          .fade(delay: (400 + index * 50).ms, duration: 500.ms)
-          .slideX(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
+          return Animate(
+            child: TimelineEventCard(
+              event: event,
+              onTap: () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => EventDetailScreen(event: event)));
+              },
+              onDelete: () => state.deleteEvent(event.id),
+            ),
+          ).fadeIn(delay: (400 + index * 80).ms, duration: 600.ms)
+           .slideX(begin: 0.05, end: 0, curve: Curves.easeOutQuad);
         },
         childCount: recentEvents.length,
       ),

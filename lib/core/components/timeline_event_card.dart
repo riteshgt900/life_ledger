@@ -1,5 +1,4 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
-import 'package:haptic_feedback/haptic_feedback.dart';
+import '../../../core/utils/haptic_system.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../theme/color_tokens.dart';
@@ -45,16 +44,16 @@ class TimelineEventCard extends StatelessWidget {
         child: Icon(Icons.delete_outline, color: AnalysisColors.expense),
       ),
       confirmDismiss: (direction) async {
-        await Haptics.vibrate(HapticsType.medium);
+        HapticSystem.mediumConfirm();
         return true;
       },
       onDismissed: (direction) {
         if (onDelete != null) onDelete!();
       },
       child: GestureDetector(
-        onTap: () async {
+        onTap: () {
           if (onTap != null) {
-            await Haptics.vibrate(HapticsType.light);
+            HapticSystem.lightTap();
             onTap!();
           }
         },

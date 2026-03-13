@@ -133,7 +133,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
             const SizedBox(height: SpacingTokens.p4),
 
             // Life section  
-            _sectionHeader('🏠 Life Records', Icons.home_rounded, AnalysisColors.catFood),
+            _sectionHeader('Life Records', Icons.home_rounded, AnalysisColors.catFood),
             const SizedBox(height: SpacingTokens.p3),
             Row(children: [
               Expanded(child: _statCard('Vehicle Logs', '$vehicleCount', Icons.directions_car_rounded, AnalysisColors.expenseDim)),

@@ -20,7 +20,8 @@ When creating a new UI component:
 - [ ] Use `SpacingTokens` for all margins and padding.
 - [ ] Use `AnalysisColors` for all color definitions.
 - [ ] Ensure the component is `const` wherever possible.
-- [ ] Use `HapticFeedback` for interactive elements.
+- [ ] Use `HapticSystem` for all interactive tactile feedback.
+- [ ] For animations, use explicit `Animate(child: ...)` wrappers to avoid name collisions with component parameters.
 
 ## 3. Adding a New Feature Domain
 

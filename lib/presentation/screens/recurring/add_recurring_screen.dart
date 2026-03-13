@@ -5,6 +5,9 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/text_tokens.dart';
 import '../../../../core/components/glass_card.dart';
 import '../../../../core/enums/app_enums.dart';
+import '../../../../core/utils/haptic_system.dart';
+import '../../../../core/components/premium_button.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class AddRecurringScreen extends StatefulWidget {
   @override
@@ -65,6 +68,7 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
     );
 
     await _db.insertRecurringTransaction(tx);
+    HapticSystem.success();
     Navigator.pop(context);
   }
 
@@ -85,10 +89,11 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlassCard(
-                borderRadius: 16,
-                padding: const EdgeInsets.all(24),
-                child: Column(
+              Animate(
+                child: GlassCard(
+                  borderRadius: 16,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
                   children: [
                     TextFormField(
                       style: TextStyle(color: AnalysisColors.textPrimary, fontSize: 18),
@@ -129,7 +134,10 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                         Expanded(
                           child: ToggleButtons(
                             isSelected: [!_isIncome, _isIncome],
-                            onPressed: (i) => setState(() => _isIncome = i == 1),
+                            onPressed: (i) {
+                              HapticSystem.lightTap();
+                              setState(() => _isIncome = i == 1);
+                            },
                             borderRadius: BorderRadius.circular(10),
                             selectedColor: Colors.white,
                             fillColor: _isIncome ? AnalysisColors.income : AnalysisColors.expense,
@@ -156,7 +164,10 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                         enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AnalysisColors.layer2)),
                       ),
                       items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                      onChanged: (val) => setState(() => _category = val!),
+                      onChanged: (val) {
+                        HapticSystem.lightTap();
+                        setState(() => _category = val!);
+                      },
                     ),
                     const SizedBox(height: 24),
                     DropdownButtonFormField<Frequency>(
@@ -169,7 +180,10 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                         enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AnalysisColors.layer2)),
                       ),
                       items: Frequency.values.map((f) => DropdownMenuItem(value: f, child: Text(f.name.toUpperCase()))).toList(),
-                      onChanged: (val) => setState(() => _frequency = val!),
+                      onChanged: (val) {
+                        HapticSystem.lightTap();
+                        setState(() => _frequency = val!);
+                      },
                     ),
                     const SizedBox(height: 32),
                     InkWell(
@@ -199,20 +213,15 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                     ),
                   ],
                 ),
-              ),
+              )).fadeIn(duration: 400.ms, delay: 100.ms).slideY(begin: 0.05, end: 0),
               const SizedBox(height: 48),
-              ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AnalysisColors.accentPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              Animate(
+                child: PremiumButton(
+                  onTap: _save,
+                  label: 'Save Recurring Rule',
+                  variant: ButtonVariant.primary,
                 ),
-                child: const Text(
-                  'Save Recurring Rule',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-              ),
+              ).fadeIn(duration: 400.ms, delay: 400.ms),
             ],
           ),
         ),

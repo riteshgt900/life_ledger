@@ -1,4 +1,5 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import '../theme/color_tokens.dart';
 import '../theme/spacing.dart';
@@ -13,6 +14,7 @@ class GlassCard extends StatelessWidget {
   final Color? backgroundColor;
   final bool hasBorder;
   final BoxBorder? border;
+  final bool enableShimmer;
 
   const GlassCard({
     super.key,
@@ -25,6 +27,7 @@ class GlassCard extends StatelessWidget {
     this.backgroundColor,
     this.hasBorder = true,
     this.border,
+    this.enableShimmer = false,
   });
 
   @override
@@ -58,6 +61,16 @@ class GlassCard extends StatelessWidget {
         ),
       ),
     );
+
+    if (enableShimmer) {
+      return card
+          .animate(onPlay: (controller) => controller.repeat())
+          .shimmer(
+            delay: 2.seconds,
+            duration: 1500.ms,
+            color: Colors.white.withOpacity(0.05),
+          );
+    }
 
     return card;
   }

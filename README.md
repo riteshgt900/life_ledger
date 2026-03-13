@@ -8,6 +8,8 @@ Life Ledger is a high-fidelity, private-first mobile application built with Flut
 - **Financial Mastery**: Granular tracking of every rupee with AI-assisted categorization.
 - **Life OS**: Documenting your health, mind, habits, and travels in one unified timeline.
 - **Privacy First**: Local-first persistence with optional encrypted cloud backup.
+- **Premium UX**: Semantic haptics, staggered fluid animations, and high-fidelity glass surfaces.
+- **Atomic Reliability**: Self-healing database architecture for resilient app updates.
 
 ## 🚀 Technical Features
 - **Frontend**: Flutter (Provider + Custom Design System).

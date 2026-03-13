@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/color_tokens.dart';
 import '../theme/spacing.dart';
 import '../theme/text_tokens.dart';
+import '../utils/haptic_system.dart';
 
 enum ButtonVariant { primary, secondary, ghost, destructive }
 
@@ -54,7 +55,13 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
   void _handleTapDown(TapDownDetails details) {
     if (widget.onTap != null && !widget.isLoading) {
       _controller.forward();
-      HapticFeedback.lightImpact();
+      if (widget.variant == ButtonVariant.destructive) {
+        HapticSystem.heavyDelete();
+      } else if (widget.variant == ButtonVariant.primary) {
+        HapticSystem.mediumConfirm();
+      } else {
+        HapticSystem.lightTap();
+      }
     }
   }
 

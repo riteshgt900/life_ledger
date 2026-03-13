@@ -263,7 +263,7 @@ class _CategoryBuilderScreenState extends State<CategoryBuilderScreen> {
               items: [
                 DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('🏠 Root Category (no parent)', style: TextStyle(color: AnalysisColors.textSecondary)),
+                  child: Text('Root Category (no parent)', style: TextStyle(color: AnalysisColors.textSecondary)),
                 ),
                 ...parents.map((cat) => DropdownMenuItem<String?>(
                   value: cat.fullPath,

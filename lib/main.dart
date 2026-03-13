@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
@@ -21,6 +22,7 @@ import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/widgets/auth_gate.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/settings/custom_theme_screen.dart';
+import 'core/utils/haptic_system.dart';
 
 
 void main() async {
@@ -209,7 +211,7 @@ class MainShell extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: GestureDetector(
                   onTap: () {
-                    HapticFeedback.mediumImpact();
+                    HapticSystem.mediumConfirm();
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -230,6 +232,13 @@ class MainShell extends StatelessWidget {
                       border: Border.all(color: AnalysisColors.textPrimary.withValues(alpha: 0.2), width: 1),
                     ),
                     child: Icon(Icons.add_rounded, color: AnalysisColors.textPrimary, size: 30),
+                  )
+                  .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                  .scale(
+                    begin: const Offset(1, 1),
+                    end: const Offset(1.08, 1.08),
+                    duration: 1200.ms,
+                    curve: Curves.easeInOut,
                   ),
                 ),
               ),
@@ -260,7 +269,7 @@ class MainShell extends StatelessWidget {
         preferBelow: false,
         child: GestureDetector(
           onTap: () {
-            HapticFeedback.lightImpact();
+            HapticSystem.lightTap();
             context.read<AppState>().setTabIndex(index);
           },
           behavior: HitTestBehavior.opaque,

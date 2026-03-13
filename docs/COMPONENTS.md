@@ -4,24 +4,16 @@ This document catalogues the UI components and design system used in Life Ledger
 
 ## Design System Summary
 
-- **Theme**: Premium Dark (Glassmorphism inspired).
-- **Core Colors**:
-    - Background: `AnalysisColors.layer0` (#080D18)
-    - Surface: `AnalysisColors.layer1` / `layer2` (semi-transparent with blur)
-    - Accents: `AnalysisColors.accentPrimary` (Gold/Citrus), `AnalysisColors.accentSecondary` (Blue)
-    - Semantic: `AnalysisColors.expense` (Red), `AnalysisColors.income` (Green)
-- **Typography**: Inter (via Google Fonts).
-- **Spacing**: Token-based system in `SpacingTokens`.
+- **Iconography**: Minimalist & Professional (Moving away from emojis to vector icons).
+- **Feedback**: Semantic Haptics & Fluid Motion.
 
 ## Core UI Components (`lib/core/components`)
 
 | Component | Purpose | Key Props |
 |-----------|---------|-----------|
-| `PremiumButton` | Unified button with primary/secondary/ghost variants | `label`, `onTap`, `variant`, `isLoading` |
-| `MetricCard` | Displaying KPIs with trend indicators | `title`, `value`, `icon`, `color` |
-| `CustomNumpad` | Custom financial input pad | `onKeyPressed`, `onBackspace`, `onClear` |
-| `GlassContainer` | Standard container with backdrop blur and border | `child`, `opacity`, `blur` |
-| `CategoryPill` | Displaying category icons and names with color-coding | `category`, `onTap` |
+| `GlassCard` | Semi-transparent card with blur and shimmer | `child`, `enableShimmer`, `onTap` |
+| `HapticSystem` | Unified tactile feedback utility | `lightTap()`, `success()`, `heavyDelete()` |
+| `SuccessCheckmark` | Drawing animation for positive reinforcement | `size`, `color` |
 
 ## Navigation System
 

@@ -7,6 +7,7 @@ import '../../../core/theme/spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/components/glass_card.dart';
 import '../../../core/utils/app_state.dart';
+import '../../../core/utils/haptic_system.dart';
 import '../health/health_dashboard_screen.dart';
 import '../mind/mindfulness_hub_screen.dart';
 import '../productivity/productivity_hub_screen.dart';
@@ -80,9 +81,10 @@ class LifeOSHubScreen extends StatelessWidget {
     final streak = state.currentStreak;
     final habitsDone = state.todayHabitCompletions.length;
     final habitsTotal = state.habits.length;
-    return Padding(
+    final wellnessCard = Padding(
       padding: EdgeInsets.fromLTRB(SpacingTokens.p4, SpacingTokens.p2, SpacingTokens.p4, 0),
       child: GlassCard(
+        enableShimmer: true,
         gradient: LinearGradient(
           colors: [AnalysisColors.accentSecondary.withOpacity(0.18), AnalysisColors.accentPrimary.withOpacity(0.08)],
           begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -95,8 +97,10 @@ class LifeOSHubScreen extends StatelessWidget {
           SizedBox(width: SpacingTokens.p4),
           _statPill(Icons.nightlight_round, state.todaySleepLog != null ? '${state.todaySleepLog!.durationMins ~/ 60}h' : '--', 'Sleep'),
         ]),
-      ).animate().fade(duration: 500.ms).slideY(begin: 0.05, end: 0),
+      ),
     );
+
+    return Animate(child: wellnessCard).fadeIn(duration: 600.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
   }
 
   Widget _statPill(IconData icon, String value, String label) {
@@ -143,16 +147,22 @@ class LifeOSHubScreen extends StatelessWidget {
     return items.asMap().entries.map((e) {
       final i = e.key; final item = e.value;
       return GestureDetector(
-        onTap: item.onTap,
-        child: GlassCard(
-          borderRadius: SpacingTokens.r4,
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [item.color.withOpacity(0.14), AnalysisColors.layer2.withOpacity(0.6)]),
-          border: Border.all(color: item.color.withOpacity(0.25), width: 0.5),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Container(padding: EdgeInsets.all(8), decoration: BoxDecoration(color: item.color.withOpacity(0.18), borderRadius: BorderRadius.circular(SpacingTokens.r3)), child: Icon(item.icon, color: item.color, size: 20)),
-            Text(item.title, style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600)),
-          ]),
-        ).animate().fade(duration: 400.ms, delay: ((startDelay + i) * 40).ms).scale(begin: Offset(0.90, 0.90), end: Offset(1, 1)),
+        onTap: () {
+          HapticSystem.lightTap();
+          item.onTap();
+        },
+        child: Animate(
+          child: GlassCard(
+            borderRadius: SpacingTokens.r4,
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [item.color.withOpacity(0.14), AnalysisColors.layer2.withOpacity(0.6)]),
+            border: Border.all(color: item.color.withOpacity(0.25), width: 0.5),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Container(padding: EdgeInsets.all(8), decoration: BoxDecoration(color: item.color.withOpacity(0.18), borderRadius: BorderRadius.circular(SpacingTokens.r3)), child: Icon(item.icon, color: item.color, size: 20)),
+              Text(item.title, style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ).fadeIn(duration: 500.ms, delay: ((startDelay + i) * 60).ms)
+         .scale(begin: const Offset(0.85, 0.85), end: const Offset(1, 1), curve: Curves.elasticOut),
       );
     }).toList();
   }

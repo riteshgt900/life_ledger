@@ -8,6 +8,7 @@ import '../../../core/theme/spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/components/glass_card.dart';
 import '../../../core/utils/app_state.dart';
+import '../../../core/utils/haptic_system.dart';
 import '../timeline/timeline_screen.dart';
 import '../budget/budget_screen.dart';
 import '../bills/bill_reminder_screen.dart';
@@ -87,9 +88,10 @@ class FinanceHubScreen extends StatelessWidget {
     final budgets = state.budgets.take(3).toList();
     if (budgets.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
+    final budgetCard = Padding(
       padding: EdgeInsets.fromLTRB(SpacingTokens.p4, SpacingTokens.p2, SpacingTokens.p4, 0),
       child: GlassCard(
+        enableShimmer: true,
         gradient: AppTheme.cardGradient,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,8 +140,10 @@ class FinanceHubScreen extends StatelessWidget {
             }),
           ],
         ),
-      ).animate().fade(duration: 500.ms).slideY(begin: 0.05, end: 0),
+      ),
     );
+
+    return Animate(child: budgetCard).fadeIn(duration: 600.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
   }
 
   Widget _buildSectionLabel(String label) {
@@ -169,19 +173,25 @@ class FinanceHubScreen extends StatelessWidget {
     return items.asMap().entries.map((e) {
       final i = e.key; final item = e.value;
       return GestureDetector(
-        onTap: item.onTap,
-        child: GlassCard(
-          borderRadius: SpacingTokens.r4,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [item.color.withOpacity(0.14), AnalysisColors.layer2.withOpacity(0.6)],
+        onTap: () {
+          HapticSystem.lightTap();
+          item.onTap();
+        },
+        child: Animate(
+          child: GlassCard(
+            borderRadius: SpacingTokens.r4,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [item.color.withOpacity(0.14), AnalysisColors.layer2.withOpacity(0.6)],
+            ),
+            border: Border.all(color: item.color.withOpacity(0.25), width: 0.5),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Container(padding: EdgeInsets.all(8), decoration: BoxDecoration(color: item.color.withOpacity(0.18), borderRadius: BorderRadius.circular(SpacingTokens.r3)), child: Icon(item.icon, color: item.color, size: 20)),
+              Text(item.title, style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600)),
+            ]),
           ),
-          border: Border.all(color: item.color.withOpacity(0.25), width: 0.5),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Container(padding: EdgeInsets.all(8), decoration: BoxDecoration(color: item.color.withOpacity(0.18), borderRadius: BorderRadius.circular(SpacingTokens.r3)), child: Icon(item.icon, color: item.color, size: 20)),
-            Text(item.title, style: TextTokens.textTheme.labelMedium?.copyWith(color: AnalysisColors.textPrimary, fontWeight: FontWeight.w600)),
-          ]),
-        ).animate().fade(duration: 400.ms, delay: (i * 40).ms).scale(begin: Offset(0.90, 0.90), end: Offset(1, 1)),
+        ).fadeIn(duration: 500.ms, delay: (i * 60).ms)
+         .scale(begin: const Offset(0.85, 0.85), end: const Offset(1, 1), curve: Curves.elasticOut),
       );
     }).toList();
   }

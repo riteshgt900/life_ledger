@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-03-13
+
+### Added
+- **Premium UX Suite**: 
+  - Centralized `HapticSystem` for semantic tactile feedback.
+  - Global `PageTransitionsTheme` (Cupertino-style fluidity).
+  - Advanced micro-animations (Shimmers, Pulsed FAB, Staggered entries).
+- **Update-Friendly Infrastructure**: 
+  - Dynamic schema validation and auto-repair.
+  - Resilient state initialization with error boundaries.
+
+### Changed
+- **Professionalism Overhaul**: Removed all emojis; replaced with high-end Phosphor/Material icons for a minimalist aesthetic.
+- **Glass System**: Enhanced `GlassCard` with integrated shimmer support for better visual hierarchy.
+
+---
+
 ## [1.0.0] - 2026-03-13
 
 ### Added
