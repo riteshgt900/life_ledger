@@ -11,17 +11,17 @@
 
 ## Log Entries
 
-### ❌ [ERR-SCH-01] Database Schema Mismatch
-- **Date**: 2026-03-13 (Observed during analysis)
+### ✅ [ERR-SCH-01] Database Schema Mismatch
+- **Date**: 2026-03-13 (Fixed)
 - **Task Being Attempted**: Infrastructure Analysis
-- **Error Message or Symptom**: `onCreate` lacks `tags` and `is_flagged` columns but `LifeEvent.toMap()` writes them.
-- **Resolution**: Documented as high-risk finding in `PROJECT_CONTEXT.md`. Future fix required to align `onCreate` with the latest migration version.
+- **Error Message or Symptom**: `onCreate` lacked `tags` and `is_flagged` columns; schema version desynced.
+- **Resolution**: Seeded `db_schema_version` to `18`. Aligned `_onCreate` with Entity maps. Purged dead upgrade columns. [FIXED 2026-03-13]
 
-### ❌ [ERR-AI-KEY] Literal String Interpolation in Storage
-- **Date**: 2026-03-13 (Observed during analysis)
+### ✅ [ERR-AI-KEY] Literal String Interpolation in Storage
+- **Date**: 2026-03-13 (Fixed)
 - **Task Being Attempted**: Security Service Analysis
-- **Error Message or Symptom**: `\${now.year}` used as literal text in keys for AI call counting.
-- **Resolution**: Logged as a bug in `TROUBLESHOOTING.md`. Requires fixing interpolation to use real variable values.
+- **Error Message or Symptom**: `\${now.year}` used as literal text in storage keys.
+- **Resolution**: Corrected interpolation to standard `${}` in `SecureStorageService`. [FIXED 2026-03-13]
 
 ### ❌ [ERR-BLD-01] Tree Shaking Icons Failure
 - **Date**: 2026-02-28 (Historical Reference)

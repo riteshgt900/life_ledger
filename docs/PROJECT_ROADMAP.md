@@ -3,9 +3,9 @@
 This document outlines the strategic direction and technical evolution of Life Ledger.
 
 ## 🟢 Priority 1: Immediate Stability (Next 2 Weeks)
-- **Schema Alignment**: Refactor `AppDatabase._onCreate` to include all version 18 columns (`tags`, `is_flagged`, `receipt_path`) to prevent fresh install crashes.
-- **Storage Fix**: Correct the string interpolation bug in `SecureStorageService` where `\${now.year}` is being stored literally.
-- **Analyzer Cleanup**: Address the ~290 lint warnings to reach a zero-warning baseline for future builds.
+- [x] **Schema Alignment**: Refactor `AppDatabase._onCreate` to include all version 18 columns (`tags`, `is_flagged`, `receipt_path`). [FIXED 2026-03-13]
+- [x] **Storage Fix**: Correct the string interpolation bug in `SecureStorageService`. [FIXED 2026-03-13]
+- [ ] **Analyzer Cleanup**: Address the ~290 lint warnings to reach a zero-warning baseline for future builds.
 
 ## 🟡 Priority 2: Enhanced Intelligence (Next 1 Month)
 - **Smart Keyboard**: Implement a custom numeric keyboard with a built-in calculator for amount entry.

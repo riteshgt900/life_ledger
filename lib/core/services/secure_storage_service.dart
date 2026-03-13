@@ -38,7 +38,7 @@ class SecureStorageService {
 
   Future<void> incrementApiCallCount() async {
     final now = DateTime.now();
-    final dateStr = '\${now.year}-\${now.month}-\${now.day}';
+    final dateStr = '${now.year}-${now.month}-${now.day}';
     final savedDate = await _storage.read(key: _callsDateKey);
 
     int count = 0;
@@ -55,7 +55,7 @@ class SecureStorageService {
 
   Future<int> getApiCallCount() async {
     final now = DateTime.now();
-    final dateStr = '\${now.year}-\${now.month}-\${now.day}';
+    final dateStr = '${now.year}-${now.month}-${now.day}';
     final savedDate = await _storage.read(key: _callsDateKey);
 
     if (savedDate == dateStr) {

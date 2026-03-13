@@ -579,7 +579,7 @@ class AppDatabase {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.insert('app_metadata', {
       'key': 'db_schema_version',
-      'value': '4',
+      'value': '18',
       'updated_at': now,
     });
     await db.insert('app_metadata', {
@@ -590,12 +590,7 @@ class AppDatabase {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      // Add recurring_rule to life_events
-      await db.execute(
-        "ALTER TABLE life_events ADD COLUMN recurring_rule TEXT",
-      );
-    }
+
 
     // Always ensure these tables exist safely via IF NOT EXISTS to prevent silent failures on version skips
     await db.execute('''
