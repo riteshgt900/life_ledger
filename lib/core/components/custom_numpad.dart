@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../utils/haptic_system.dart';
 import '../theme/color_tokens.dart';
 import '../theme/text_tokens.dart';
 import '../theme/spacing.dart';
@@ -75,7 +75,7 @@ class CustomNumpad extends StatelessWidget {
       height: height,
       isAction: isAction,
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticSystem.lightTap();
         if (value == '⌫') {
           onBackspace();
         } else {

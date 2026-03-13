@@ -63,11 +63,13 @@ Life Ledger is a comprehensive system divided into three primary hubs: **Finance
 | **INF-01** | Atomic Reliability | Implemented | `app_database.dart`, `app_state.dart` |
 | **UX-01** | Premium Haptic Engine | Implemented | `haptic_system.dart` |
 | **UX-02** | Fluid Motion Suite | Implemented | `app_theme.dart`, `home_screen.dart` |
+| **UX-03** | Smart Currency Formatting | Implemented | `formatting_utils.dart`, `AppFormat` |
 
 ### Core Rules:
 - **INF-01**: Mandatory schema repair on every startup to ensure update-friendliness.
 - **UX-01**: Semantic haptics (Light/Medium/Heavy) based on action intent.
 - **UX-02**: Staggered list entries and global Cupertino transitions.
+- **UX-03**: Intelligent scaling (L/Cr/KCr) with `FittedBox` overflow prevention for high-value resilience.
 
 ---
 

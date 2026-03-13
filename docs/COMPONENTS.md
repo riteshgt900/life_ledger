@@ -14,6 +14,7 @@ This document catalogues the UI components and design system used in Life Ledger
 | `GlassCard` | Semi-transparent card with blur and shimmer | `child`, `enableShimmer`, `onTap` |
 | `HapticSystem` | Unified tactile feedback utility | `lightTap()`, `success()`, `heavyDelete()` |
 | `SuccessCheckmark` | Drawing animation for positive reinforcement | `size`, `color` |
+| `AppFormat` | Smart currency formatting utility | `smartCurrency()`, `compactCurrency()` |
 
 ## Navigation System
 
@@ -49,3 +50,4 @@ The app uses standard `showModalBottomSheet` with custom styling for its entry f
 - **Vanilla Flutter**: Most styling is done via `BoxDecoration` and `TextStyle`.
 - **Tokens**: Colors are centralized in `AnalysisColors` (lib/core/theme/color_tokens.dart).
 - **Animations**: Powered by `flutter_animate` for subtle entry and hover effects.
+- **Resiliency**: The app uses `FittedBox` scaling patterns in the `HomeScreen` and `AddEventScreen` to ensure typography remains readable and overflow-free even with extremely large currency values.

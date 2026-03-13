@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/text_tokens.dart';
@@ -69,7 +70,7 @@ class FinanceHubScreen extends StatelessWidget {
           children: [
             Text('Finance', style: TextTokens.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
             Text(
-              '${NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹').format(state.monthlySavings)} saved this month',
+              '${AppFormat.smartCurrency(state.monthlySavings)} saved this month',
               style: TextTokens.textTheme.labelSmall?.copyWith(color: state.monthlySavings >= 0 ? AnalysisColors.income : AnalysisColors.expense),
             ),
           ],
@@ -120,7 +121,7 @@ class FinanceHubScreen extends StatelessWidget {
                     children: [
                       Expanded(child: Text(b['category'] ?? '', style: TextTokens.textTheme.labelMedium, overflow: TextOverflow.ellipsis)),
                       Text(
-                        '${NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹').format(spent)} / ${NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹').format(limit)}',
+                        '${AppFormat.compactCurrency(spent)} / ${AppFormat.compactCurrency(limit)}',
                         style: TextTokens.textTheme.labelSmall?.copyWith(color: over ? AnalysisColors.expense : AnalysisColors.textSecondary),
                       ),
                     ],

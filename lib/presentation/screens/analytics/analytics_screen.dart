@@ -1,6 +1,7 @@
-﻿import 'package:life_ledger/core/theme/color_tokens.dart';
+import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:life_ledger/core/utils/app_toast.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -132,7 +133,7 @@ class AnalyticsScreen extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              Money.fromRupees(amount).format(),
+              AppFormat.smartCurrency(amount),
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: color),
             ),
           ),
@@ -190,7 +191,7 @@ class AnalyticsScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    Money.fromRupees(savings.abs()).format(showSign: true),
+                    AppFormat.smartCurrency(savings.abs()),
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color),
                   ),
                 ],
@@ -310,7 +311,7 @@ class AnalyticsScreen extends StatelessWidget {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          Money.fromRupees(amount).format(),
+                          AppFormat.compactCurrency(amount),
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
                         ),
                       ],
@@ -670,10 +671,10 @@ class AnalyticsScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              Text(
-                                Money.fromRupees(amount).format(showSign: true),
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
-                              ),
+                                Text(
+                                  AppFormat.smartCurrency(amount),
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
+                                ),
                             ],
                           ),
                         );

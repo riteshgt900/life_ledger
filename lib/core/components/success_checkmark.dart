@@ -19,32 +19,29 @@ class SuccessCheckmark extends StatelessWidget {
     final primaryColor = color ?? AnalysisColors.accentSecondary;
 
     return Center(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: primaryColor.withOpacity(0.1),
-          shape: BoxShape.circle,
+      child: Animate(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: primaryColor.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.check_rounded,
+            color: primaryColor,
+            size: size * 0.6,
+          ),
         ),
-        child: Icon(
-          Icons.check_rounded,
-          color: primaryColor,
-          size: size * 0.6,
-        ),
-      )
-      .animate()
-      .scale(
+      ).scale(
         duration: 400.ms,
         curve: Curves.elasticOut,
-      )
-      .rotate(
+      ).rotate(
         begin: -0.2,
         end: 0,
         duration: 500.ms,
         curve: Curves.elasticOut,
-      )
-      .then()
-      .shimmer(
+      ).then().shimmer(
         duration: 800.ms,
         color: Colors.white.withOpacity(0.3),
       ),

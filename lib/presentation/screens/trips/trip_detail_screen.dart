@@ -1,5 +1,6 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -163,7 +164,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                    Text('Total Spent', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13)),
                    SizedBox(height: 4),
                    Text(
-                     NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent),
+                     AppFormat.smartCurrency(trip.totalSpent),
                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AnalysisColors.textPrimary),
                    ),
                 ],
@@ -174,14 +175,14 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   children: [
                      Text('Remaining', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13)),
                      SizedBox(height: 4),
-                     Text(
-                       NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(remaining),
-                       style: TextStyle(
-                         fontSize: 18, 
-                         fontWeight: FontWeight.w600, 
-                         color: remaining < 0 ? AnalysisColors.expense : AnalysisColors.income
-                       ),
-                     ),
+                      Text(
+                        AppFormat.smartCurrency(remaining),
+                        style: TextStyle(
+                          fontSize: 18, 
+                          fontWeight: FontWeight.w600, 
+                          color: remaining < 0 ? AnalysisColors.expense : AnalysisColors.income
+                        ),
+                      ),
                   ],
                 ),
             ],
@@ -249,10 +250,10 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               ],
             ),
           ),
-          Text(
-            '-${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(amount)}',
-            style: TextStyle(fontWeight: FontWeight.bold, color: AnalysisColors.expense),
-          ),
+            Text(
+              '-${AppFormat.compactCurrency(amount)}',
+              style: TextStyle(fontWeight: FontWeight.bold, color: AnalysisColors.expense),
+            ),
         ],
       ),
     );

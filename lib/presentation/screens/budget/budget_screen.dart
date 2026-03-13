@@ -1,5 +1,6 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -95,11 +96,11 @@ class BudgetScreen extends StatelessWidget {
                         SizedBox(height: 12),
                         Row(
                           children: [
-                            _summaryChip('Budget', '₹${_fmt(totalBudget)}', AnalysisColors.accentPrimary),
+                            _summaryChip('Budget', AppFormat.smartCurrency(totalBudget), AnalysisColors.accentPrimary),
                             SizedBox(width: 12),
-                            _summaryChip('Spent', '₹${_fmt(totalSpent)}', AnalysisColors.expense),
+                            _summaryChip('Spent', AppFormat.smartCurrency(totalSpent), AnalysisColors.expense),
                             SizedBox(width: 12),
-                            _summaryChip('Left', '₹${_fmt((totalBudget - totalSpent).clamp(0, double.infinity))}', AnalysisColors.income),
+                            _summaryChip('Left', AppFormat.smartCurrency((totalBudget - totalSpent).clamp(0, double.infinity)), AnalysisColors.income),
                           ],
                         ),
                         SizedBox(height: 14),
@@ -240,12 +241,12 @@ class BudgetScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text(
-                                          '₹${_fmt(spent)} spent',
+                                          '${AppFormat.compactCurrency(spent)} spent',
                                           style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
                                         ),
                                         Spacer(),
                                         Text(
-                                          'of ₹${_fmt(limit)}',
+                                          'of ${AppFormat.compactCurrency(limit)}',
                                           style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary),
                                         ),
                                       ],
@@ -280,11 +281,7 @@ class BudgetScreen extends StatelessWidget {
     return total;
   }
 
-  String _fmt(double value) {
-    if (value >= 100000) return '${(value / 100000).toStringAsFixed(1)}L';
-    if (value >= 1000) return '${(value / 1000).toStringAsFixed(1)}K';
-    return value.toStringAsFixed(0);
-  }
+  String _fmt(double value) => AppFormat.smartCurrency(value);
 
   Widget _summaryChip(String label, String value, Color color) {
     return Expanded(

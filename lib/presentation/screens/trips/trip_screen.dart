@@ -1,5 +1,6 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -97,7 +98,7 @@ class TripScreen extends StatelessWidget {
                   Text('Total Trip Spending', style: TextStyle(color: AnalysisColors.textTertiary, fontSize: 13)),
                   SizedBox(height: 4),
                   Text(
-                    NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(totalSpent),
+                    AppFormat.smartCurrency(totalSpent),
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AnalysisColors.textPrimary),
                   ),
                 ],
@@ -200,11 +201,11 @@ class TripScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Spent: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent)}',
+                    'Spent: ${AppFormat.compactCurrency(trip.totalSpent)}',
                     style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary),
                   ),
                   Text(
-                    'Budget: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.budget)}',
+                    'Budget: ${AppFormat.compactCurrency(trip.budget!)}',
                     style: TextStyle(fontSize: 13, color: AnalysisColors.textPrimary),
                   ),
                 ],
@@ -223,7 +224,7 @@ class TripScreen extends StatelessWidget {
               ),
             ] else
               Text(
-                'Spent: ${NumberFormat.simpleCurrency(name: 'INR', decimalDigits: 0).format(trip.totalSpent)}',
+                'Spent: ${AppFormat.smartCurrency(trip.totalSpent)}',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AnalysisColors.accentPurple),
               ),
             

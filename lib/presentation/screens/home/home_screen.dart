@@ -3,13 +3,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/color_tokens.dart';
-import '../../../core/theme/text_tokens.dart';
-import '../../../core/theme/spacing.dart';
-import '../../../core/utils/app_state.dart';
-import '../../../core/components/glass_card.dart';
-import '../../../core/components/timeline_event_card.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
+import 'package:life_ledger/core/theme/app_theme.dart';
+import 'package:life_ledger/core/theme/text_tokens.dart';
+import 'package:life_ledger/core/theme/spacing.dart';
+import 'package:life_ledger/core/utils/app_state.dart';
+import 'package:life_ledger/core/components/glass_card.dart';
+import 'package:life_ledger/core/components/timeline_event_card.dart';
 import '../search/search_screen.dart';
 import '../ai/ai_chat_screen.dart';
 import '../timeline/timeline_screen.dart';
@@ -178,9 +178,18 @@ class HomeScreen extends StatelessWidget {
             ),
           ]),
           SizedBox(height: SpacingTokens.p2),
-          Text(
-            NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(netSavings),
-            style: TextTokens.amountXL.copyWith(color: isPositive ? AnalysisColors.accentSecondary : AnalysisColors.expense, fontSize: 40),
+          SizedBox(
+            height: 48,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                AppFormat.smartCurrency(netSavings),
+                style: TextTokens.amountXL.copyWith(
+                  color: isPositive ? AnalysisColors.accentSecondary : AnalysisColors.expense,
+                ),
+              ),
+            ),
           ),
           SizedBox(height: SpacingTokens.p4),
           Row(children: [
@@ -220,7 +229,7 @@ class HomeScreen extends StatelessWidget {
         Text(label, style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textSecondary)),
       ]),
       SizedBox(height: 2),
-      Text(NumberFormat.compactSimpleCurrency(locale: 'en_IN').format(amount), style: TextTokens.amountS.copyWith(color: AnalysisColors.textPrimary)),
+      Text(AppFormat.compactCurrency(amount), style: TextTokens.amountS.copyWith(color: AnalysisColors.textPrimary)),
     ]);
   }
 

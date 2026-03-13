@@ -1,6 +1,7 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -247,7 +248,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
           ),
           Text(
-            NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(total),
+            AppFormat.smartCurrency(total),
             style: TextTokens.amountS.copyWith(
               color: total >= 0 ? AnalysisColors.income : AnalysisColors.expense,
               fontSize: 12,

@@ -14,9 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Centralized `HapticSystem` for semantic tactile feedback.
   - Global `PageTransitionsTheme` (Cupertino-style fluidity).
   - Advanced micro-animations (Shimmers, Pulsed FAB, Staggered entries).
+- **Tester Agent Suite (In Progress)**: Comprehensive automated verification for UI Vibe, Math Integrity, and AI Logic.
 - **Update-Friendly Infrastructure**: 
   - Dynamic schema validation and auto-repair.
   - Resilient state initialization with error boundaries.
+- **Smart Currency Formatting & Scaling**:
+  - Global `AppFormat` integration for intelligent abbreviations (K, L, Cr, KCr).
+  - UI scaling resiliency using `FittedBox` to prevent overflow in hero areas.
 
 ### Changed
 - **Professionalism Overhaul**: Removed all emojis; replaced with high-end Phosphor/Material icons for a minimalist aesthetic.

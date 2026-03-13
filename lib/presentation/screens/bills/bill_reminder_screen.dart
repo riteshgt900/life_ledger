@@ -1,5 +1,6 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_state.dart';
@@ -135,7 +136,7 @@ class BillReminderScreen extends StatelessWidget {
               children: [
                 Text('Monthly Bills', style: TextStyle(fontSize: 12, color: AnalysisColors.textTertiary)),
                 SizedBox(height: 4),
-                Text('₹${_fmt(totalMonthly)}', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
+                Text(AppFormat.smartCurrency(totalMonthly), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
               ],
             ),
           ),
@@ -256,7 +257,7 @@ class BillReminderScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('₹${_fmt(amount)}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
+                Text(AppFormat.smartCurrency(amount), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AnalysisColors.textPrimary)),
                 SizedBox(height: 4),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -268,7 +269,7 @@ class BillReminderScreen extends StatelessWidget {
                           builder: (ctx) => AlertDialog(
                             backgroundColor: AnalysisColors.layer1,
                             title: Text('Mark as Paid?'),
-                            content: Text('Mark "$title" (₹${_fmt(amount)}) as paid for this month?',
+                            content: Text('Mark "$title" (${AppFormat.compactCurrency(amount)}) as paid for this month?',
                                 style: TextStyle(color: AnalysisColors.textSecondary)),
                             actions: [
                               TextButton(
@@ -486,11 +487,7 @@ class BillReminderScreen extends StatelessWidget {
     );
   }
 
-  String _fmt(double v) {
-    if (v >= 100000) return '${(v / 100000).toStringAsFixed(1)}L';
-    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
-    return v.toStringAsFixed(0);
-  }
+  String _fmt(double v) => AppFormat.smartCurrency(v);
 
   String _ordinal(int day) {
     if (day >= 11 && day <= 13) return '${day}th';

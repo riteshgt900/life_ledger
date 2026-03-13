@@ -1,5 +1,6 @@
 import '../../../core/utils/haptic_system.dart';
 import 'package:flutter/material.dart';
+import '../../core/utils/formatting_utils.dart';
 import 'package:intl/intl.dart';
 import '../theme/color_tokens.dart';
 import '../theme/text_tokens.dart';
@@ -111,7 +112,7 @@ class TimelineEventCard extends StatelessWidget {
                 children: [
                   if (fd != null)
                     Text(
-                      '$prefix${NumberFormat.currency(symbol: '₹', decimalDigits: 0).format(fd.amount)}',
+                      '$prefix${AppFormat.smartCurrency(fd.amount)}',
                       style: TextTokens.amountS.copyWith(
                         color: amountColor,
                       ),

@@ -1,5 +1,6 @@
 import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:life_ledger/core/utils/formatting_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -210,8 +211,8 @@ class SavingsGoalScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(children: [
-                                        Text('₹${_fmt(current)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
-                                        Text(' / ₹${_fmt(target)}', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary)),
+                                        Text(AppFormat.compactCurrency(current), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
+                                        Text(' / ${AppFormat.compactCurrency(target)}', style: TextStyle(fontSize: 13, color: AnalysisColors.textTertiary)),
                                       ]),
                                       SizedBox(height: 4),
                                       Text(
@@ -259,11 +260,7 @@ class SavingsGoalScreen extends StatelessWidget {
     );
   }
 
-  String _fmt(double v) {
-    if (v >= 100000) return '${(v / 100000).toStringAsFixed(1)}L';
-    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
-    return v.toStringAsFixed(0);
-  }
+  String _fmt(double v) => AppFormat.smartCurrency(v);
 
   void _showAddMoneyDialog(BuildContext context, String id, double current, double target) {
     final ctrl = TextEditingController();

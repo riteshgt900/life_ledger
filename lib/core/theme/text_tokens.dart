@@ -124,7 +124,7 @@ class TextTokens {
   // MONOSPACE HELPERS
   // ===========================================================================
   static TextStyle get amountXL => monoFamily.copyWith(
-    fontSize: 40,
+    fontSize: 38,
     fontWeight: FontWeight.w600,
     letterSpacing: -1.0,
     color: AnalysisColors.textPrimary,

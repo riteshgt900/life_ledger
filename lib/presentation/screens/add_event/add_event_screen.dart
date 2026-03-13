@@ -15,6 +15,7 @@ import '../../../core/components/custom_numpad.dart';
 import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/utils/haptic_system.dart';
+import '../../../core/utils/formatting_utils.dart';
 import '../../../core/components/glass_card.dart';
 
 class AddEventScreen extends StatefulWidget {
@@ -506,17 +507,18 @@ class _AddEventScreenState extends State<AddEventScreen>
                   ),
                 ),
                 Flexible(
-                  child: AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 200),
-                    style: TextStyle(
-                      color: hasAmount ? _activeColor : AnalysisColors.textSecondary,
-                      fontSize: compact ? 48 : 56,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -1,
-                    ),
-                    child: Text(
-                      _amountStr,
-                      overflow: TextOverflow.ellipsis,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        color: hasAmount ? _activeColor : AnalysisColors.textSecondary,
+                        fontSize: compact ? 48 : 56,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -1,
+                      ),
+                      child: Text(_amountStr),
                     ),
                   ),
                 ),
@@ -629,8 +631,8 @@ class _AddEventScreenState extends State<AddEventScreen>
             children: [
               Text(
                 isOver
-                    ? '?? Over budget by ${fmt.format(afterThis - budgetLimit)}'
-                    : '${fmt.format(afterThis)} of ${fmt.format(budgetLimit)} budget',
+                    ? '⚠️ Over budget by ${AppFormat.smartCurrency(afterThis - budgetLimit)}'
+                    : '${AppFormat.smartCurrency(afterThis)} of ${AppFormat.smartCurrency(budgetLimit)} budget',
                 style: TextStyle(
                   fontSize: compact ? 9 : 10,
                   color: barColor,
@@ -706,7 +708,7 @@ class _AddEventScreenState extends State<AddEventScreen>
                 ),
                 const Spacer(),
                 Text(
-                  '${isPositive ? '+' : '-'}${fmt.format(netChange.abs())}',
+                  '${isPositive ? '+' : '-'}${AppFormat.smartCurrency(netChange.abs())}',
                   style: TextStyle(
                     fontSize: compact ? 11 : 12,
                     fontWeight: FontWeight.w700,
@@ -721,7 +723,7 @@ class _AddEventScreenState extends State<AddEventScreen>
                 Expanded(
                   child: _insightMetric(
                     label: 'Month income',
-                    value: fmt.format(projectedIncome),
+                    value: AppFormat.smartCurrency(projectedIncome),
                     color: AnalysisColors.income,
                     compact: compact,
                   ),
@@ -730,7 +732,7 @@ class _AddEventScreenState extends State<AddEventScreen>
                 Expanded(
                   child: _insightMetric(
                     label: 'Month expense',
-                    value: fmt.format(projectedExpense),
+                    value: AppFormat.smartCurrency(projectedExpense),
                     color: AnalysisColors.expense,
                     compact: compact,
                   ),
@@ -739,7 +741,7 @@ class _AddEventScreenState extends State<AddEventScreen>
                 Expanded(
                   child: _insightMetric(
                     label: 'Projected savings',
-                    value: fmt.format(projectedSavings),
+                    value: AppFormat.smartCurrency(projectedSavings),
                     color: projectedSavings >= 0
                         ? AnalysisColors.accentTertiary
                         : AnalysisColors.expense,
@@ -864,7 +866,7 @@ class _AddEventScreenState extends State<AddEventScreen>
               child: InkWell(
                 borderRadius: BorderRadius.circular(compact ? 16 : 18),
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticSystem.lightTap();
                   _addToAmount(value);
                 },
                 child: Container(
@@ -996,7 +998,7 @@ class _AddEventScreenState extends State<AddEventScreen>
               color: Colors.transparent,
               child: InkWell(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticSystem.lightTap();
                   setState(() => _paymentMethod = pm['label'] as String);
                 },
                 borderRadius: BorderRadius.circular(20),
