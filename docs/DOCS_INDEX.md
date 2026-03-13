@@ -8,15 +8,19 @@ This hub provides quick navigation to the specialized documentation suite for th
 |------|---------|--------------|
 | [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) | Master reference for business logic & goals. | Before starting any new feature domain. |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Technical deep-dive into layers & patterns. | Before making structural code changes. |
-| [COMPONENTS.md](./COMPONENTS.md) | UI Registry and design system guide. | When building or refactoring UI components. |
-| [DATA_FLOW.md](./DATA_FLOW.md) | Mapping of data movement & state cycles. | When debugging persistence or reactivity issues. |
-| [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) | Coding rules, naming, and PR checklists. | **Mandatory** for all new developers/AI. |
-| [FEATURES.md](./FEATURES.md) | Registry of all functional modules. | To understand existing functionality before work. |
+| [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) | Field-by-field reference for 30+ tables. | When modifying DB or writing queries. |
+| [AI_INTEGRATION_SPEC.md](./AI_INTEGRATION_SPEC.md) | Gemini prompts, rate limits & OCR logic. | Before working on Assistant/Vision features. |
+| [UI_DESIGN_TOKENS.md](./UI_DESIGN_TOKENS.md) | Visual guide for colors, themes & glassmorphism. | When building new UI components. |
+| [DATA_FLOW.md](./DATA_FLOW.md) | Mapping of data movement & state cycles. | When debugging persistence or reactivity. |
+| [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) | Coding rules, naming, and PR checklists. | **Mandatory** for all work. |
+| [FEATURES.md](./FEATURES.md) | Registry of all functional modules. | To understand existing functionality. |
 | [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) | Fixes for common build & runtime errors. | When encountered with known project quirks. |
-| [ENVIRONMENT_SETUP.md](./ENVIRONMENT_SETUP.md) | Installation & API key configuration. | When setting up a new machine or environment. |
-| [AI_SUCCESS_LOG.md](./AI_SUCCESS_LOG.md) | Living log of completed work. | At the start of a session to see recent progress. |
+| [TESTING_STRATEGY.md](./TESTING_STRATEGY.md) | Playbook for verifying correctness. | Before submitting a pull request. |
+| [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md) | Strategic direction and tech debt tracker. | To align on long-term project goals. |
+| [ENVIRONMENT_SETUP.md](./ENVIRONMENT_SETUP.md) | Installation & API key configuration. | When setting up a new machine. |
+| [AI_SUCCESS_LOG.md](./AI_SUCCESS_LOG.md) | Living log of completed work. | To see recent session progress. |
 | [AI_ERROR_LOG.md](./AI_ERROR_LOG.md) | Log of failed approaches and bugs. | Before attempting risky refactors. |
-| [CHANGELOG.md](./CHANGELOG.md) | Version history and release notes. | To track high-level project evolution. |
+| [CHANGELOG.md](./CHANGELOG.md) | Version history and release notes. | To track high-level evolution. |
 
 ---
 

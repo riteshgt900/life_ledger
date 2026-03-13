@@ -24,6 +24,11 @@
   - `docs/FEATURES.md` — Feature registry.
   - `docs/TROUBLESHOOTING.md` — Fixes.
   - `docs/ENVIRONMENT_SETUP.md` — Config guide.
+  - `docs/DATABASE_SCHEMA.md` — Table & relationship reference.
+  - `docs/AI_INTEGRATION_SPEC.md` — AI configuration & prompts.
+  - `docs/UI_DESIGN_TOKENS.md` — Visual styling rules.
+  - `docs/TESTING_STRATEGY.md` — Verification playbook.
+  - `docs/PROJECT_ROADMAP.md` — Future vision.
   - `docs/AI_SUCCESS_LOG.md` — This file.
   - `docs/AI_ERROR_LOG.md` — Failure log.
   - `docs/CHANGELOG.md` — History.
