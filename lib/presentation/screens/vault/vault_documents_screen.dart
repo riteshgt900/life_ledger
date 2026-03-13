@@ -88,7 +88,7 @@ class VaultDocumentsScreen extends StatelessWidget {
                 Text(d.title, style: TextTokens.textTheme.titleMedium),
                 Text(d.category, style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textSecondary)),
                 if (d.expiryDate != null) Text(
-                  expiring ? '⚠ Expires ${d.expiryDate!.day}/${d.expiryDate!.month}/${d.expiryDate!.year}' : 'Expires ${d.expiryDate!.day}/${d.expiryDate!.month}/${d.expiryDate!.year}',
+                  expiring ? 'Expires ${d.expiryDate!.day}/${d.expiryDate!.month}/${d.expiryDate!.year}' : 'Expires ${d.expiryDate!.day}/${d.expiryDate!.month}/${d.expiryDate!.year}',
                   style: TextTokens.textTheme.bodySmall?.copyWith(color: expiring ? AnalysisColors.expense : AnalysisColors.textTertiary)),
               ])),
               IconButton(icon: Icon(Icons.delete_outline_rounded, color: AnalysisColors.expenseDim, size: 20), onPressed: () => state.deleteVaultDocument(d.id)),

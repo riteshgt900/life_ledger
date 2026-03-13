@@ -114,7 +114,7 @@ class _DayPlannerScreenState extends State<DayPlannerScreen> {
               Text(d.plan ?? '', style: TextTokens.textTheme.bodyMedium?.copyWith(height: 1.5)),
               if (d.notes != null) ...[
                 const SizedBox(height: 6),
-                Text('📝 ${d.notes}', style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textTertiary)),
+                Text(d.notes!, style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textTertiary)),
               ],
             ]));
           },

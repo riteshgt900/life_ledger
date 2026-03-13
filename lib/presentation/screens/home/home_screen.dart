@@ -288,7 +288,7 @@ class HomeScreen extends StatelessWidget {
       nudgeIcon = Icons.trending_up_rounded;
       nudgeColor = AnalysisColors.accentTertiary;
     } else {
-      nudgeText = 'Great job! You\'re on track to save this month. Keep it up 🎯';
+      nudgeText = 'Great job! You\'re on track to save this month. Keep it up';
       nudgeIcon = Icons.check_circle_outline_rounded;
       nudgeColor = AnalysisColors.income;
     }

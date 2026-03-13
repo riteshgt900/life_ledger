@@ -89,7 +89,7 @@ class ReturnTrackerScreen extends StatelessWidget {
                 Text(r.itemName, style: TextTokens.textTheme.titleMedium),
                 Text('${r.storeName} • ₹${r.amount.toStringAsFixed(0)}',
                   style: TextTokens.textTheme.bodySmall?.copyWith(color: AnalysisColors.textSecondary)),
-                Text(r.isReturned ? 'Returned ✓' : (daysLeft < 0 ? 'Deadline passed!' : '$daysLeft days left'),
+                Text(r.isReturned ? 'Returned' : (daysLeft < 0 ? 'Deadline passed!' : '$daysLeft days left'),
                   style: TextTokens.textTheme.bodySmall?.copyWith(
                     color: r.isReturned ? AnalysisColors.income : (isUrgent ? AnalysisColors.expense : AnalysisColors.textTertiary))),
               ])),

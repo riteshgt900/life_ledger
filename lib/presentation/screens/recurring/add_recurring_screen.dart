@@ -138,8 +138,8 @@ class _AddRecurringScreenState extends State<AddRecurringScreen> {
                             selectedBorderColor: _isIncome ? AnalysisColors.income : AnalysisColors.expense,
                             constraints: const BoxConstraints(minWidth: 80, minHeight: 36),
                             children: const [
-                              Text('💸 Expense'),
-                              Text('💰 Income'),
+                              Text('Expense'),
+                              Text('Income'),
                             ],
                           ),
                         ),

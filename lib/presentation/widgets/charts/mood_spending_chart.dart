@@ -61,7 +61,7 @@ class MoodSpendingChart extends StatelessWidget {
                         final score = data[value.toInt()]['mood_score'] as int;
                         return Padding(
                           padding: EdgeInsets.only(top: 8),
-                          child: Text(_moodEmoji(score), style: TextStyle(fontSize: 16)),
+                          child: Icon(_moodIcon(score), size: 16, color: _moodColor(score)),
                         );
                       },
                     ),
@@ -103,14 +103,14 @@ class MoodSpendingChart extends StatelessWidget {
     );
   }
 
-  String _moodEmoji(int score) {
+  IconData _moodIcon(int score) {
     switch (score) {
-      case 1: return '\u{1F62B}'; // 😫
-      case 2: return '\u{1F614}'; // 😔
-      case 3: return '\u{1F610}'; // 😐
-      case 4: return '\u{1F642}'; // 🙂
-      case 5: return '\u{1F929}'; // 🤩
-      default: return '?';
+      case 1: return Icons.sentiment_very_dissatisfied_rounded;
+      case 2: return Icons.sentiment_dissatisfied_rounded;
+      case 3: return Icons.sentiment_neutral_rounded;
+      case 4: return Icons.sentiment_satisfied_rounded;
+      case 5: return Icons.sentiment_very_satisfied_rounded;
+      default: return Icons.help_outline_rounded;
     }
   }
 

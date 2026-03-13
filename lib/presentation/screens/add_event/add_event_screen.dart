@@ -13,6 +13,7 @@ import '../../../core/components/premium_button.dart';
 import '../../../core/components/custom_numpad.dart';
 import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/components/glass_card.dart';
 
 class AddEventScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -200,81 +201,95 @@ class _AddEventScreenState extends State<AddEventScreen>
 
     return Scaffold(
       backgroundColor: AnalysisColors.layer0,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: EdgeInsets.fromLTRB(
-          isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
-          isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
-          isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
-          isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
+      bottomNavigationBar: _buildBottomAction(isCompact),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              _activeColor.withValues(alpha: 0.05),
+              AnalysisColors.layer0,
+            ],
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (saveHint != null)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
-                ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    saveHint,
-                    style: TextStyle(
-                      color: AnalysisColors.textSecondary,
-                      fontSize: isCompact ? 11 : 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildHeader(),
+              SizedBox(height: isCompact ? 4 : 8),
+              _buildToggle(),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.symmetric(
+                    vertical: isCompact ? SpacingTokens.p2 : SpacingTokens.p4,
+                  ),
+                  child: Column(
+                    children: [
+                      _buildAmountCard(compact: isCompact),
+                      _buildBudgetMeter(compact: isCompact),
+                      SizedBox(height: isCompact ? 12 : 20),
+                      _buildQuickActionPanel(compact: isCompact),
+                      _buildFinanceInsight(compact: isCompact),
+                    ],
                   ),
                 ),
               ),
-            PremiumButton(
-              label: _isExpense ? 'Save Expense' : 'Save Income',
-              variant: ButtonVariant.primary,
-              onTap: _canSubmit ? _validateAndSave : null,
-              isLoading: _isSaving,
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
+                ),
+                child: CustomNumpad(
+                  onKeyPressed: _onNumpadKey,
+                  onBackspace: _onBackspace,
+                  onClear: _onClear,
+                  compact: isCompact,
+                ),
+              ),
+              SizedBox(height: isCompact ? SpacingTokens.p1 : SpacingTokens.p2),
+            ],
+          ),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildToggle(),
-            SizedBox(height: isCompact ? 6 : 8),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
-                ),
-                child: Column(
-                  children: [
-                    _buildFinanceInsight(compact: isCompact),
-                    _buildBudgetMeter(compact: isCompact),
-                    SizedBox(height: isCompact ? 6 : 8),
-                    _buildQuickActionPanel(compact: isCompact),
-                  ],
-                ),
-              ),
-            ),
-            _buildAmountDisplay(compact: isCompact),
-            SizedBox(height: isCompact ? 6 : 8),
+    );
+  }
+
+  Widget _buildBottomAction(bool isCompact) {
+    final saveHint = _saveHint;
+    return SafeArea(
+      top: false,
+      minimum: EdgeInsets.fromLTRB(
+        isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
+        isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
+        isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
+        isCompact ? SpacingTokens.p1 : SpacingTokens.p3,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (saveHint != null)
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? SpacingTokens.p3 : SpacingTokens.p4,
+              padding: EdgeInsets.only(
+                bottom: isCompact ? SpacingTokens.p1 : SpacingTokens.p2,
               ),
-              child: CustomNumpad(
-                onKeyPressed: _onNumpadKey,
-                onBackspace: _onBackspace,
-                onClear: _onClear,
-                compact: isCompact,
+              child: Text(
+                saveHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AnalysisColors.textTertiary,
+                  fontSize: isCompact ? 11 : 12,
+                ),
               ),
             ),
-            SizedBox(height: isCompact ? SpacingTokens.p1 : SpacingTokens.p2),
-          ],
-        ),
+          PremiumButton(
+            label: _isExpense ? 'Save Expense' : 'Save Income',
+            variant: ButtonVariant.primary,
+            onTap: _canSubmit ? _validateAndSave : null,
+            isLoading: _isSaving,
+          ),
+        ],
       ),
     );
   }
@@ -425,30 +440,91 @@ class _AddEventScreenState extends State<AddEventScreen>
   // ───────────────────────────────────────────────
   // AMOUNT
   // ───────────────────────────────────────────────
-  Widget _buildAmountDisplay({bool compact = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(top: compact ? 6 : 8, right: 4),
-          child: Text(
-            '?',
-            style: TextTokens.textTheme.displaySmall?.copyWith(
-              color: AnalysisColors.textSecondary,
-              fontWeight: FontWeight.w400,
+  Widget _buildAmountCard({bool compact = false}) {
+    final amount = double.tryParse(_amountStr) ?? 0;
+    final hasAmount = amount > 0;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? SpacingTokens.p4 : SpacingTokens.p6,
+      ),
+      child: GlassCard(
+        padding: EdgeInsets.symmetric(
+          vertical: compact ? SpacingTokens.p3 : SpacingTokens.p5,
+          horizontal: SpacingTokens.p4,
+        ),
+        backgroundColor: AnalysisColors.layer2.withValues(alpha: 0.6),
+        border: Border.all(
+          color: hasAmount
+              ? _activeColor.withValues(alpha: 0.3)
+              : AnalysisColors.borderDefault,
+          width: 1.5,
+        ),
+        child: Column(
+          children: [
+            Text(
+              _isExpense ? 'AMOUNT SPENT' : 'AMOUNT RECEIVED',
+              style: TextStyle(
+                color: AnalysisColors.textTertiary,
+                fontSize: 10,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, right: 4),
+                  child: Text(
+                    '₹',
+                    style: TextStyle(
+                      color: hasAmount ? _activeColor : AnalysisColors.textSecondary,
+                      fontSize: compact ? 24 : 32,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    style: TextStyle(
+                      color: hasAmount ? _activeColor : AnalysisColors.textSecondary,
+                      fontSize: compact ? 48 : 56,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1,
+                    ),
+                    child: Text(
+                      _amountStr,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (hasAmount) ...[
+              const SizedBox(height: 4),
+              Container(
+                height: 4,
+                width: 40,
+                decoration: BoxDecoration(
+                  color: _activeColor.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _activeColor.withValues(alpha: 0.5),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
-        AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 150),
-          style: TextTokens.amountXL.copyWith(
-            color: _activeColor,
-            fontSize: compact ? 46 : 56,
-          ),
-          child: Text(_amountStr),
-        ),
-      ],
+      ),
     );
   }
 
@@ -497,7 +573,7 @@ class _AddEventScreenState extends State<AddEventScreen>
     final isOver = afterThis > budgetLimit;
     final fmt = NumberFormat.currency(
       locale: 'en_IN',
-      symbol: '?',
+      symbol: '₹',
       decimalDigits: 0,
     );
 
@@ -573,7 +649,7 @@ class _AddEventScreenState extends State<AddEventScreen>
         : AnalysisColors.expense;
     final fmt = NumberFormat.currency(
       locale: 'en_IN',
-      symbol: 'INR ',
+      symbol: '₹',
       decimalDigits: 0,
     );
 
@@ -762,7 +838,7 @@ class _AddEventScreenState extends State<AddEventScreen>
           children: values.map((value) {
             final label = NumberFormat.compactCurrency(
               locale: 'en_IN',
-              symbol: '+INR ',
+              symbol: '+₹',
               decimalDigits: 0,
             ).format(value);
             return Material(

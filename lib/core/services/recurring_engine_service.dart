@@ -43,7 +43,7 @@ class RecurringEngineService {
           final typeLabel = tx.isIncome ? 'Income' : 'Expense';
           await _notificationService.showNotification(
             id: tx.id.hashCode,
-            title: '✅ Auto-Posted: ${tx.title}',
+            title: 'Auto-Posted: ${tx.title}',
             body: '$typeLabel of ₹${tx.amount.toStringAsFixed(0)} recorded for today.',
           );
         } else if (tx.nextDueDate.difference(now).inDays <= 3) {
@@ -52,7 +52,7 @@ class RecurringEngineService {
           final dayStr = daysLeft == 0 ? 'today' : 'in $daysLeft day${daysLeft > 1 ? 's' : ''}';
           await _notificationService.showNotification(
             id: tx.id.hashCode ^ 0xFF,
-            title: '🔔 Upcoming: ${tx.title}',
+            title: 'Upcoming: ${tx.title}',
             body: '₹${tx.amount.toStringAsFixed(0)} is due $dayStr',
           );
         }

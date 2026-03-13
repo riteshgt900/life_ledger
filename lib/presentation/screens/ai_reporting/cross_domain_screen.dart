@@ -55,11 +55,11 @@ class CrossDomainScreen extends StatelessWidget {
               _correlationRow('Habit Completion Rate', '${(habitRate * 100).toStringAsFixed(0)}%', Icons.repeat_rounded, AnalysisColors.accentPrimary),
               const SizedBox(height: SpacingTokens.p3),
               if (habitRate >= 0.8 && netSavings >= 0)
-                _insightChip('🔥 Great discipline month! High habits + positive savings.', AnalysisColors.income)
+                _insightChip('Great discipline month! High habits + positive savings.', AnalysisColors.income)
               else if (habitRate < 0.5)
-                _insightChip('💡 Tip: Build your habit routine to boost financial discipline.', AnalysisColors.accentTertiary)
+                _insightChip('Tip: Build your habit routine to boost financial discipline.', AnalysisColors.accentTertiary)
               else
-                _insightChip('📈 Keep going! Consistent habits lead to better financial decisions.', AnalysisColors.accentPrimary),
+                _insightChip('Keep going! Consistent habits lead to better financial decisions.', AnalysisColors.accentPrimary),
             ])),
             const SizedBox(height: SpacingTokens.p3),
 
@@ -73,11 +73,11 @@ class CrossDomainScreen extends StatelessWidget {
                 avgMood >= 4 ? AnalysisColors.income : avgMood > 0 ? AnalysisColors.accentTertiary : AnalysisColors.textTertiary),
               const SizedBox(height: SpacingTokens.p3),
               if (avgSleep < 6 && avgSleep > 0)
-                _insightChip('😴 Low sleep detected. Poor sleep often leads to impulse spending.', AnalysisColors.expense)
+                _insightChip('Low sleep detected. Poor sleep often leads to impulse spending.', AnalysisColors.expense)
               else if (avgMood >= 4)
-                _insightChip('😊 Good mood today! You\'re less likely to make emotional purchases.', AnalysisColors.income)
+                _insightChip('Good mood today! You\'re less likely to make emotional purchases.', AnalysisColors.income)
               else
-                _insightChip('📊 Log sleep & mood daily for better cross-domain patterns.', AnalysisColors.textSecondary),
+                _insightChip('Log sleep & mood daily for better cross-domain patterns.', AnalysisColors.textSecondary),
             ])),
             const SizedBox(height: SpacingTokens.p3),
 

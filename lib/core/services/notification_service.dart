@@ -182,7 +182,7 @@ class NotificationService {
 
       await _scheduleNotification(
         id: 1000 + i,
-        title: '📅 Bill Due in 2 Days',
+        title: 'Bill Due in 2 Days',
         body: '$title — $amtStr due on the ${dueDay}th',
         scheduledDate: notifyDate,
         channelId: _billChannelId,
@@ -217,7 +217,7 @@ class NotificationService {
 
     await _scheduleNotification(
       id: id,
-      title: '🌟 Habit Check-In',
+      title: 'Habit Check-In',
       body: 'Time to check off $habitName for today!',
       scheduledDate: scheduledTime,
       channelId: _habitChannelId,
@@ -242,7 +242,7 @@ class NotificationService {
 
     await _scheduleNotification(
       id: id,
-      title: '📝 Log Today\'s Expenses',
+      title: 'Log Today\'s Expenses',
       body: 'Don\'t forget to add any unlogged transactions from today!',
       scheduledDate: scheduledTime,
       channelId: _nudgeChannelId,

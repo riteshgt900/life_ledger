@@ -87,7 +87,7 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
           const SizedBox(height: SpacingTokens.p6),
           
           Center(
-             child: Text(_getMoodEmoji(_moodScore.toInt()), style: const TextStyle(fontSize: 48)),
+             child: Icon(_getMoodIcon(_moodScore.toInt()), size: 48, color: AnalysisColors.catFood),
           ),
           const SizedBox(height: SpacingTokens.p2),
           Center(
@@ -173,7 +173,7 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
              padding: const EdgeInsets.all(SpacingTokens.p4),
              child: Row(
                 children: [
-                  Text(_getMoodEmoji(e.moodScore), style: const TextStyle(fontSize: 32)),
+                                    Icon(_getMoodIcon(e.moodScore), size: 32, color: AnalysisColors.catFood),
                   const SizedBox(width: SpacingTokens.p4),
                   Expanded(
                     child: Column(
@@ -239,14 +239,14 @@ class _MoodCalendarScreenState extends State<MoodCalendarScreen> {
     }
   }
 
-  String _getMoodEmoji(int score) {
+  IconData _getMoodIcon(int score) {
     switch (score) {
-      case 1: return '😫';
-      case 2: return '😔';
-      case 3: return '😐';
-      case 4: return '🙂';
-      case 5: return '🥳';
-      default: return '😐';
+      case 1: return Icons.sentiment_very_dissatisfied_rounded;
+      case 2: return Icons.sentiment_dissatisfied_rounded;
+      case 3: return Icons.sentiment_neutral_rounded;
+      case 4: return Icons.sentiment_satisfied_rounded;
+      case 5: return Icons.sentiment_very_satisfied_rounded;
+      default: return Icons.sentiment_neutral_rounded;
     }
   }
 }

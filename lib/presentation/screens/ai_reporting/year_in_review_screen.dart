@@ -85,7 +85,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
             const SizedBox(height: SpacingTokens.p4),
 
             // Finance section
-            _sectionHeader('💰 Finance', Icons.account_balance_wallet_rounded, AnalysisColors.income),
+            _sectionHeader('Finance', Icons.account_balance_wallet_rounded, AnalysisColors.income),
             const SizedBox(height: SpacingTokens.p3),
             Row(children: [
               Expanded(child: _statCard('Transactions', '${yearEvents.length}', Icons.receipt_rounded, AnalysisColors.accentPrimary)),
@@ -123,7 +123,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
             ],
 
             // Productivity section
-            _sectionHeader('⏱️ Productivity', Icons.timer_rounded, AnalysisColors.accentTertiary),
+            _sectionHeader('Productivity', Icons.timer_rounded, AnalysisColors.accentTertiary),
             const SizedBox(height: SpacingTokens.p3),
             Row(children: [
               Expanded(child: _statCard('Habits', '${habits.length} total', Icons.repeat_rounded, AnalysisColors.accentPrimary)),

@@ -312,7 +312,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
         if (water >= goal)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('🎉 Daily goal reached!', style: TextStyle(fontSize: 12, color: AnalysisColors.income, fontWeight: FontWeight.w600)),
+            child: Text('Daily goal reached!', style: TextStyle(fontSize: 12, color: AnalysisColors.income, fontWeight: FontWeight.w600)),
           ),
       ]),
     );

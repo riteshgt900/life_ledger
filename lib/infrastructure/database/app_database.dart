@@ -32,31 +32,44 @@ class AppDatabase {
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {
-        await _ensureCriticalSchema(db);
+        await _verifyAllTableSchemas(db);
       },
     );
   }
 
-  Future<void> _ensureCriticalSchema(Database db) async {
-    await _ensureColumn(
-      db,
-      table: 'life_events',
-      column: 'tags',
-      alterSql: 'ALTER TABLE life_events ADD COLUMN tags TEXT',
-    );
-    await _ensureColumn(
-      db,
-      table: 'life_events',
-      column: 'is_flagged',
-      alterSql:
-          'ALTER TABLE life_events ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0',
-    );
-    await _ensureColumn(
-      db,
-      table: 'custom_categories',
-      column: 'parent_path',
-      alterSql: 'ALTER TABLE custom_categories ADD COLUMN parent_path TEXT',
-    );
+  Future<void> _verifyAllTableSchemas(Database db) async {
+    // Define expected schema: Table Name -> Map of Column Name -> Alter SQL
+    final expectedColumns = {
+      'life_events': {
+        'receipt_image_path': 'ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT',
+        'tags': 'ALTER TABLE life_events ADD COLUMN tags TEXT',
+        'is_flagged': 'ALTER TABLE life_events ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0',
+      },
+      'accounts': {
+        'credit_limit': 'ALTER TABLE accounts ADD COLUMN credit_limit REAL',
+      },
+      'custom_categories': {
+        'parent_path': 'ALTER TABLE custom_categories ADD COLUMN parent_path TEXT',
+      },
+      'recurring_transactions': {
+        'is_income': 'ALTER TABLE recurring_transactions ADD COLUMN is_income INTEGER NOT NULL DEFAULT 0',
+      },
+    };
+
+    for (final tableEntry in expectedColumns.entries) {
+      final table = tableEntry.key;
+      final columns = tableEntry.value;
+
+      for (final colEntry in columns.entries) {
+        await _ensureColumn(db, table: table, column: colEntry.key, alterSql: colEntry.value);
+      }
+    }
+  }
+
+  Future<void> repairDatabase() async {
+    final db = await database;
+    await _verifyAllTableSchemas(db);
+    debugPrint('Database repair: Schema verification completed.');
   }
 
   Future<void> _ensureColumn(
@@ -73,14 +86,17 @@ class AppDatabase {
           ),
         ) ==
         1;
-    if (!tableExists) {
-      return;
-    }
+    if (!tableExists) return;
 
-    final columns = await db.rawQuery('PRAGMA table_info($table)');
-    final hasColumn = columns.any((c) => c['name'] == column);
+    final tableInfo = await db.rawQuery('PRAGMA table_info($table)');
+    final hasColumn = tableInfo.any((c) => c['name'] == column);
     if (!hasColumn) {
-      await db.execute(alterSql);
+      try {
+        await db.execute(alterSql);
+        debugPrint('Database Migration: Added column $column to $table');
+      } catch (e) {
+        debugPrint('Database Migration Error: Failed to add $column to $table: $e');
+      }
     }
   }
 
@@ -961,7 +977,7 @@ class AppDatabase {
     }
 
     if (oldVersion < 18) {
-      await _ensureCriticalSchema(db);
+      await _verifyAllTableSchemas(db);
     }
   }
 
@@ -1221,7 +1237,7 @@ class AppDatabase {
     FinancialDetail? financial,
   }) async {
     final db = await database;
-    await _ensureCriticalSchema(db);
+    await _verifyAllTableSchemas(db);
     await db.transaction((txn) async {
       await txn.insert('life_events', event.toMap());
       if (financial != null) {

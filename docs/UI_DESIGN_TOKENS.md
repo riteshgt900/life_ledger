@@ -53,3 +53,11 @@ Standardized glass effect for premium feel:
 - **Headlines**: `Outfit` (Bold/Medium).
 - **Body**: `Inter` (Regular).
 - **Mono**: `JetBrains Mono` (Used in specific analysis screens).
+
+## 6. Iconography Strategy
+### No-Emoji Policy
+To maintain a professional, high-end aesthetic, the use of standard Unicode emojis is **strictly prohibited** in the UI.
+- **Why**: Emojis feel cartoonish and inconsistent across platforms.
+- **Replacement**: Use Material Symbols/Icons exclusively.
+- **Mood Icons**: All mood levels map to `Icons.sentiment_*` variants.
+- **Semantic Icons**: Use `Icons.savings_rounded`, `Icons.receipt_long_rounded`, etc.

@@ -216,26 +216,32 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    await _updateStreaks();
+    try { await _updateStreaks(); } catch (e) { debugPrint('AppState Error: _updateStreaks: $e'); }
 
-    await _loadDayData();
-    await _loadMonthData();
-    await _loadAllEvents();
-    await _loadPersons();
-    await _loadAccounts();
-    await _loadTrips();
-    await _loadBudgets();
-    await _loadSavingsGoals();
-    await _loadLast6Months();
-    await _loadBillReminders();
-    await _loadDailySpending();
-    await _loadAIModels();
-    await _loadInvestments();
-    await _loadHealthData();
-    await _loadMindData();
-    await _loadTimeAndHabitsData();
-    await _loadPhase14PlusData();
-    _totalEventCount = await _db.getTotalEventCount();
+    try { await _loadDayData(); } catch (e) { debugPrint('AppState Error: _loadDayData: $e'); }
+    try { await _loadMonthData(); } catch (e) { debugPrint('AppState Error: _loadMonthData: $e'); }
+    try { await _loadAllEvents(); } catch (e) { debugPrint('AppState Error: _loadAllEvents: $e'); }
+    try { await _loadPersons(); } catch (e) { debugPrint('AppState Error: _loadPersons: $e'); }
+    try { await _loadAccounts(); } catch (e) { debugPrint('AppState Error: _loadAccounts: $e'); }
+    try { await _loadTrips(); } catch (e) { debugPrint('AppState Error: _loadTrips: $e'); }
+    try { await _loadBudgets(); } catch (e) { debugPrint('AppState Error: _loadBudgets: $e'); }
+    try { await _loadSavingsGoals(); } catch (e) { debugPrint('AppState Error: _loadSavingsGoals: $e'); }
+    try { await _loadLast6Months(); } catch (e) { debugPrint('AppState Error: _loadLast6Months: $e'); }
+    try { await _loadBillReminders(); } catch (e) { debugPrint('AppState Error: _loadBillReminders: $e'); }
+    try { await _loadDailySpending(); } catch (e) { debugPrint('AppState Error: _loadDailySpending: $e'); }
+    try { await _loadAIModels(); } catch (e) { debugPrint('AppState Error: _loadAIModels: $e'); }
+    try { await _loadInvestments(); } catch (e) { debugPrint('AppState Error: _loadInvestments: $e'); }
+    try { await _loadHealthData(); } catch (e) { debugPrint('AppState Error: _loadHealthData: $e'); }
+    try { await _loadMindData(); } catch (e) { debugPrint('AppState Error: _loadMindData: $e'); }
+    try { await _loadTimeAndHabitsData(); } catch (e) { debugPrint('AppState Error: _loadTimeAndHabitsData: $e'); }
+    try { await _loadPhase14PlusData(); } catch (e) { debugPrint('AppState Error: _loadPhase14PlusData: $e'); }
+    
+    try {
+      _totalEventCount = await _db.getTotalEventCount();
+    } catch (e) {
+      debugPrint('AppState Error: getTotalEventCount: $e');
+      _totalEventCount = 0;
+    }
 
     // Schedule notifications based on loaded data
     final notifSvc = NotificationService();

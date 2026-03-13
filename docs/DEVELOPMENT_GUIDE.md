@@ -28,11 +28,19 @@ Follow these steps to ensure consistency across the monolithic architecture:
 1. **Entity**: Define the class in `lib/domain/entities/entities.dart` or a new file if complex.
 2. **Schema**: Add `CREATE TABLE` to `AppDatabase._onCreate`.
 3. **Migration**: Add `onUpgrade` logic in `AppDatabase` for existing users.
-4. **CRUD**: Add methods to `AppDatabase` for that table.
-5. **State**: Add a cache list and `_load...`, `add...`, `delete...` methods to `AppState`.
-6. **Init**: Call your new `_load` method in `AppState.initialize()`.
-7. **Backup**: Add your new table to `AppDatabase.exportToJson` and `importFromJson`.
-8. **Documentation**: Update [FEATURES.md](./FEATURES.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and [COMPONENTS.md](./COMPONENTS.md) as applicable.
+4. **Resiliency**: Add any new columns to `AppDatabase._verifyAllTableSchemas` map to ensure auto-fix on startup.
+5. **CRUD**: Add methods to `AppDatabase` for that table.
+6. **State**: Add a cache list and `_load...`, `add...`, `delete...` methods to `AppState`.
+7. **Init**: Call your new `_load` method in `AppState.initialize()` wrapped in a `try-catch` block.
+8. **Backup**: Add your new table to `AppDatabase.exportToJson` and `importFromJson`.
+9. **Documentation**: Update [FEATURES.md](./FEATURES.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and [COMPONENTS.md](./COMPONENTS.md) as applicable.
+
+### 3.1 Database Protocol
+
+To ensure the app remains "Update-Friendly":
+- **Never** perform destructive schema changes (dropping columns/tables).
+- **Always** add new columns to `_verifyAllTableSchemas` in `AppDatabase`. This acts as a safety net for users skipping multiple versions.
+- **Idempotency**: All migration scripts in `onUpgrade` must be idempotent (use `IF NOT EXISTS` or check for column existence before adding).
 
 ## 4. State Management Rules
 

@@ -281,7 +281,7 @@ class BillReminderScreen extends StatelessWidget {
                                   Provider.of<AppState>(context, listen: false).markBillPaid(id);
                                   Navigator.pop(ctx);
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                    content: Text('"$title" marked as paid ✓'),
+                                    content: Text('"$title" marked as paid'),
                                     backgroundColor: AnalysisColors.income,
                                     behavior: SnackBarBehavior.floating,
                                     margin: EdgeInsets.fromLTRB(16, 0, 16, 100),

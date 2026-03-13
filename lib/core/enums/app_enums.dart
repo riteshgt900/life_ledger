@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 /// Event types for the Life Ledger application
 enum EventType {
   expense,
@@ -64,22 +66,22 @@ enum TransactionType {
 
 /// Mood levels
 enum MoodLevel {
-  terrible(1, '😫', 'Terrible'),
-  bad(2, '😢', 'Bad'),
-  poor(3, '😞', 'Poor'),
-  belowAverage(4, '😕', 'Below Average'),
-  neutral(5, '😐', 'Neutral'),
-  okay(6, '🙂', 'Okay'),
-  good(7, '😊', 'Good'),
-  great(8, '😄', 'Great'),
-  excellent(9, '🤩', 'Excellent'),
-  amazing(10, '🥳', 'Amazing');
+  terrible(1, Icons.sentiment_very_dissatisfied, 'Terrible'),
+  bad(2, Icons.sentiment_dissatisfied, 'Bad'),
+  poor(3, Icons.sentiment_dissatisfied, 'Poor'),
+  belowAverage(4, Icons.sentiment_neutral, 'Below Average'),
+  neutral(5, Icons.sentiment_neutral, 'Neutral'),
+  okay(6, Icons.sentiment_satisfied, 'Okay'),
+  good(7, Icons.sentiment_satisfied, 'Good'),
+  great(8, Icons.sentiment_satisfied_alt, 'Great'),
+  excellent(9, Icons.sentiment_very_satisfied, 'Excellent'),
+  amazing(10, Icons.sentiment_very_satisfied, 'Amazing');
 
   final int score;
-  final String emoji;
+  final IconData icon;
   final String label;
 
-  const MoodLevel(this.score, this.emoji, this.label);
+  const MoodLevel(this.score, this.icon, this.label);
 }
 
 /// Link types between events  

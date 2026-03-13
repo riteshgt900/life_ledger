@@ -28,3 +28,9 @@
 - **Task Being Attempted**: Release Build Generation
 - **Error Message or Symptom**: `Error: Avoid non-constant invocations of IconData or try to build again with --no-tree-shake-icons.`
 - **Lesson Learned**: Always use `--no-tree-shake-icons` for release builds of this project due to dynamic icon data in constants.
+### ❌ [ERR-IMP-01] Missing Import after UI Refactor
+- **Date**: 2026-03-13
+- **Task Being Attempted**: AddEventScreen Redesign
+- **Error Message or Symptom**: `Error: The getter 'PermissionService' isn't defined for the type '_AddEventScreenState'.`
+- **Resolution**: Restored missing `PermissionService` import that was accidentally deleted during the `multi_replace_file_content` call.
+- **Lesson Learned**: Always double-check imports when doing large-scale file overhauls, especially when adding new components.

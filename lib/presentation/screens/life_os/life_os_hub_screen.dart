@@ -89,20 +89,20 @@ class LifeOSHubScreen extends StatelessWidget {
         ),
         border: Border.all(color: AnalysisColors.accentSecondary.withOpacity(0.3), width: 0.5),
         child: Row(children: [
-          _statPill('🔥', '$streak', 'Day Streak'),
+          _statPill(Icons.local_fire_department_rounded, '$streak', 'Day Streak'),
           SizedBox(width: SpacingTokens.p4),
-          _statPill('✅', '$habitsDone/$habitsTotal', 'Today\'s Habits'),
+          _statPill(Icons.check_circle_rounded, '$habitsDone/$habitsTotal', 'Today\'s Habits'),
           SizedBox(width: SpacingTokens.p4),
-          _statPill('💤', state.todaySleepLog != null ? '${state.todaySleepLog!.durationMins ~/ 60}h' : '--', 'Sleep'),
+          _statPill(Icons.nightlight_round, state.todaySleepLog != null ? '${state.todaySleepLog!.durationMins ~/ 60}h' : '--', 'Sleep'),
         ]),
       ).animate().fade(duration: 500.ms).slideY(begin: 0.05, end: 0),
     );
   }
 
-  Widget _statPill(String emoji, String value, String label) {
+  Widget _statPill(IconData icon, String value, String label) {
     return Expanded(
       child: Column(children: [
-        Text(emoji, style: TextStyle(fontSize: 20)),
+        Icon(icon, color: AnalysisColors.textPrimary, size: 20),
         SizedBox(height: 2),
         Text(value, style: TextTokens.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         Text(label, style: TextTokens.textTheme.labelSmall?.copyWith(color: AnalysisColors.textTertiary, fontSize: 10), textAlign: TextAlign.center),
