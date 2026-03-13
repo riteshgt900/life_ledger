@@ -10,9 +10,10 @@ class CategoryConstants {
     _customCategories = data.map((e) {
       final colorHex = e['color_hex'] as String;
       final color = Color(int.parse(colorHex.replaceAll('#', '0xFF')));
+      final parentPath = e['parent_path'] as String?;
       return CategoryDef(
         e['title'] as String,
-        null, // Custom categories are root level by default in this implementation
+        parentPath,
         IconData(e['icon_code'] as int, fontFamily: 'MaterialIcons'),
         color,
       );

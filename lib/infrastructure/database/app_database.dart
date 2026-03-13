@@ -9,7 +9,6 @@ List<LifeEvent> _parseLifeEvents(List<Map<String, dynamic>> results) {
   return results.map((r) => LifeEvent.fromMap(r)).toList();
 }
 
-
 class AppDatabase {
   static final AppDatabase _instance = AppDatabase._internal();
   factory AppDatabase() => _instance;
@@ -29,10 +28,60 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 16,
+      version: 18,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      onOpen: (db) async {
+        await _ensureCriticalSchema(db);
+      },
     );
+  }
+
+  Future<void> _ensureCriticalSchema(Database db) async {
+    await _ensureColumn(
+      db,
+      table: 'life_events',
+      column: 'tags',
+      alterSql: 'ALTER TABLE life_events ADD COLUMN tags TEXT',
+    );
+    await _ensureColumn(
+      db,
+      table: 'life_events',
+      column: 'is_flagged',
+      alterSql:
+          'ALTER TABLE life_events ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0',
+    );
+    await _ensureColumn(
+      db,
+      table: 'custom_categories',
+      column: 'parent_path',
+      alterSql: 'ALTER TABLE custom_categories ADD COLUMN parent_path TEXT',
+    );
+  }
+
+  Future<void> _ensureColumn(
+    Database db, {
+    required String table,
+    required String column,
+    required String alterSql,
+  }) async {
+    final tableExists =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?",
+            [table],
+          ),
+        ) ==
+        1;
+    if (!tableExists) {
+      return;
+    }
+
+    final columns = await db.rawQuery('PRAGMA table_info($table)');
+    final hasColumn = columns.any((c) => c['name'] == column);
+    if (!hasColumn) {
+      await db.execute(alterSql);
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -60,7 +109,9 @@ class AppDatabase {
         device_id TEXT NOT NULL,
         version INTEGER NOT NULL DEFAULT 1,
         schema_version INTEGER NOT NULL DEFAULT 1,
-        receipt_image_path TEXT
+        receipt_image_path TEXT,
+        tags TEXT,
+        is_flagged INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -201,14 +252,28 @@ class AppDatabase {
     ''');
 
     // Indexes
-    await db.execute('CREATE INDEX idx_events_datetime ON life_events(event_datetime)');
-    await db.execute('CREATE INDEX idx_events_category ON life_events(category)');
+    await db.execute(
+      'CREATE INDEX idx_events_datetime ON life_events(event_datetime)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_events_category ON life_events(category)',
+    );
     await db.execute('CREATE INDEX idx_events_type ON life_events(event_type)');
-    await db.execute('CREATE INDEX idx_events_deleted ON life_events(is_deleted)');
-    await db.execute('CREATE INDEX idx_financial_event ON financial_details(event_id)');
-    await db.execute('CREATE INDEX idx_financial_type ON financial_details(transaction_type)');
-    await db.execute('CREATE INDEX idx_links_source ON event_links(source_event_id)');
-    await db.execute('CREATE INDEX idx_links_target ON event_links(target_event_id)');
+    await db.execute(
+      'CREATE INDEX idx_events_deleted ON life_events(is_deleted)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_financial_event ON financial_details(event_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_financial_type ON financial_details(transaction_type)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_links_source ON event_links(source_event_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_links_target ON event_links(target_event_id)',
+    );
 
     await db.execute('''
       CREATE TABLE savings_goals (
@@ -270,7 +335,8 @@ class AppDatabase {
         title TEXT NOT NULL,
         icon_code INTEGER NOT NULL,
         color_hex TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        parent_path TEXT
       )
     ''');
 
@@ -511,14 +577,24 @@ class AppDatabase {
     // Seed default metadata
 
     final now = DateTime.now().millisecondsSinceEpoch;
-    await db.insert('app_metadata', {'key': 'db_schema_version', 'value': '4', 'updated_at': now});
-    await db.insert('app_metadata', {'key': 'last_backup_timestamp', 'value': '0', 'updated_at': now});
+    await db.insert('app_metadata', {
+      'key': 'db_schema_version',
+      'value': '4',
+      'updated_at': now,
+    });
+    await db.insert('app_metadata', {
+      'key': 'last_backup_timestamp',
+      'value': '0',
+      'updated_at': now,
+    });
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       // Add recurring_rule to life_events
-      await db.execute("ALTER TABLE life_events ADD COLUMN recurring_rule TEXT");
+      await db.execute(
+        "ALTER TABLE life_events ADD COLUMN recurring_rule TEXT",
+      );
     }
 
     // Always ensure these tables exist safely via IF NOT EXISTS to prevent silent failures on version skips
@@ -581,9 +657,13 @@ class AppDatabase {
     if (oldVersion < 5) {
       // Ensure columns added in v4 but missed in onCreate are present
       final tableInfo = await db.rawQuery("PRAGMA table_info(life_events)");
-      final hasReceiptPath = tableInfo.any((column) => column['name'] == 'receipt_image_path');
+      final hasReceiptPath = tableInfo.any(
+        (column) => column['name'] == 'receipt_image_path',
+      );
       if (!hasReceiptPath) {
-        await db.execute("ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT");
+        await db.execute(
+          "ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT",
+        );
       }
     }
 
@@ -596,13 +676,24 @@ class AppDatabase {
           is_deleted INTEGER NOT NULL DEFAULT 0
         )
       ''');
-      
+
       final now = DateTime.now().millisecondsSinceEpoch;
-      await db.insert('ai_models', {'id': 'model_1', 'name': 'gemini-1.5-flash', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
-      await db.insert('ai_models', {'id': 'model_2', 'name': 'gemini-1.5-pro', 'created_at': now, 'is_deleted': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
+      await db.insert('ai_models', {
+        'id': 'model_1',
+        'name': 'gemini-1.5-flash',
+        'created_at': now,
+        'is_deleted': 0,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      await db.insert('ai_models', {
+        'id': 'model_2',
+        'name': 'gemini-1.5-pro',
+        'created_at': now,
+        'is_deleted': 0,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
 
-    if (oldVersion < 9) { // Bumped from < 8 to < 9
+    if (oldVersion < 9) {
+      // Bumped from < 8 to < 9
       // Phase 10A: Recurring & Split Expenses
       await db.execute('''
         CREATE TABLE IF NOT EXISTS recurring_transactions (
@@ -629,10 +720,12 @@ class AppDatabase {
 
     if (oldVersion < 10) {
       // Phase 10C: Wealth & Investments
-      
+
       // Add credit_limit to accounts table
       final tableInfo = await db.rawQuery("PRAGMA table_info(accounts)");
-      final hasCreditLimit = tableInfo.any((column) => column['name'] == 'credit_limit');
+      final hasCreditLimit = tableInfo.any(
+        (column) => column['name'] == 'credit_limit',
+      );
       if (!hasCreditLimit) {
         await db.execute("ALTER TABLE accounts ADD COLUMN credit_limit REAL");
       }
@@ -795,26 +888,50 @@ class AppDatabase {
 
     if (oldVersion < 14) {
       // Phase 14A: Learning, Career & Home
-      await db.execute('CREATE TABLE IF NOT EXISTS learning_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, topic TEXT NOT NULL, duration_mins INTEGER NOT NULL, notes TEXT)');
-      await db.execute('CREATE TABLE IF NOT EXISTS career_events (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL, notes TEXT)');
-      await db.execute('CREATE TABLE IF NOT EXISTS home_tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, due_date_ms INTEGER NOT NULL, is_completed INTEGER NOT NULL DEFAULT 0, notes TEXT)');
-      await db.execute('CREATE TABLE IF NOT EXISTS vehicle_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, vehicle_name TEXT NOT NULL, log_type TEXT NOT NULL, cost REAL, notes TEXT)');
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS learning_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, topic TEXT NOT NULL, duration_mins INTEGER NOT NULL, notes TEXT)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS career_events (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL, notes TEXT)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS home_tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, due_date_ms INTEGER NOT NULL, is_completed INTEGER NOT NULL DEFAULT 0, notes TEXT)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS vehicle_logs (id TEXT PRIMARY KEY, date_ms INTEGER NOT NULL, vehicle_name TEXT NOT NULL, log_type TEXT NOT NULL, cost REAL, notes TEXT)',
+      );
       // Phase 14B: Travel Expansion
-      await db.execute('CREATE TABLE IF NOT EXISTS packing_items (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, is_packed INTEGER NOT NULL DEFAULT 0)');
-      await db.execute('CREATE TABLE IF NOT EXISTS forex_rates (id TEXT PRIMARY KEY, from_currency TEXT NOT NULL, to_currency TEXT NOT NULL, rate REAL NOT NULL, recorded_at_ms INTEGER NOT NULL)');
-      await db.execute('CREATE TABLE IF NOT EXISTS trip_days (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, date_ms INTEGER NOT NULL, plan TEXT, notes TEXT)');
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS packing_items (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, is_packed INTEGER NOT NULL DEFAULT 0)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS forex_rates (id TEXT PRIMARY KEY, from_currency TEXT NOT NULL, to_currency TEXT NOT NULL, rate REAL NOT NULL, recorded_at_ms INTEGER NOT NULL)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS trip_days (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL, date_ms INTEGER NOT NULL, plan TEXT, notes TEXT)',
+      );
       // Phase 15: Document Vault
-      await db.execute('CREATE TABLE IF NOT EXISTS vault_documents (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, file_path TEXT NOT NULL, expiry_date_ms INTEGER, added_at_ms INTEGER NOT NULL)');
-      await db.execute('CREATE TABLE IF NOT EXISTS gift_logs (id TEXT PRIMARY KEY, person_name TEXT NOT NULL, occasion TEXT NOT NULL, gift_description TEXT NOT NULL, cost REAL, date_ms INTEGER NOT NULL)');
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS vault_documents (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, file_path TEXT NOT NULL, expiry_date_ms INTEGER, added_at_ms INTEGER NOT NULL)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS gift_logs (id TEXT PRIMARY KEY, person_name TEXT NOT NULL, occasion TEXT NOT NULL, gift_description TEXT NOT NULL, cost REAL, date_ms INTEGER NOT NULL)',
+      );
       // Phase 16: Shopping Intelligence
-      await db.execute('CREATE TABLE IF NOT EXISTS wishlist_items (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, target_price REAL, notes TEXT, is_purchased INTEGER NOT NULL DEFAULT 0)');
-      await db.execute('CREATE TABLE IF NOT EXISTS return_trackers (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, store_name TEXT NOT NULL, amount REAL NOT NULL, purchase_date_ms INTEGER NOT NULL, return_deadline_ms INTEGER NOT NULL, is_returned INTEGER NOT NULL DEFAULT 0)');
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS wishlist_items (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, target_price REAL, notes TEXT, is_purchased INTEGER NOT NULL DEFAULT 0)',
+      );
+      await db.execute(
+        'CREATE TABLE IF NOT EXISTS return_trackers (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, store_name TEXT NOT NULL, amount REAL NOT NULL, purchase_date_ms INTEGER NOT NULL, return_deadline_ms INTEGER NOT NULL, is_returned INTEGER NOT NULL DEFAULT 0)',
+      );
     }
 
     if (oldVersion < 15) {
       // Add receipt_image_path column for receipt scanning feature
       try {
-        await db.execute('ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT');
+        await db.execute(
+          'ALTER TABLE life_events ADD COLUMN receipt_image_path TEXT',
+        );
       } catch (_) {
         // Column may already exist from _onCreate
       }
@@ -830,6 +947,27 @@ class AppDatabase {
         debugPrint('Migration v16: is_income column may already exist: $e');
       }
     }
+
+    if (oldVersion < 17) {
+      // v17: Tags, flags, and subcategory support for custom categories
+      try {
+        await db.execute('ALTER TABLE life_events ADD COLUMN tags TEXT');
+      } catch (_) {}
+      try {
+        await db.execute(
+          'ALTER TABLE life_events ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0',
+        );
+      } catch (_) {}
+      try {
+        await db.execute(
+          'ALTER TABLE custom_categories ADD COLUMN parent_path TEXT',
+        );
+      } catch (_) {}
+    }
+
+    if (oldVersion < 18) {
+      await _ensureCriticalSchema(db);
+    }
   }
 
   // =================================
@@ -838,12 +976,21 @@ class AppDatabase {
 
   Future<void> insertRecurringTransaction(RecurringTransaction tx) async {
     final db = await database;
-    await db.insert('recurring_transactions', tx.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'recurring_transactions',
+      tx.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateRecurringTransaction(RecurringTransaction tx) async {
     final db = await database;
-    await db.update('recurring_transactions', tx.toMap(), where: 'id = ?', whereArgs: [tx.id]);
+    await db.update(
+      'recurring_transactions',
+      tx.toMap(),
+      where: 'id = ?',
+      whereArgs: [tx.id],
+    );
   }
 
   Future<void> deleteRecurringTransaction(String id) async {
@@ -853,7 +1000,11 @@ class AppDatabase {
 
   Future<List<RecurringTransaction>> getActiveRecurringTransactions() async {
     final db = await database;
-    final results = await db.query('recurring_transactions', where: 'is_active = 1', orderBy: 'next_due_date ASC');
+    final results = await db.query(
+      'recurring_transactions',
+      where: 'is_active = 1',
+      orderBy: 'next_due_date ASC',
+    );
     return results.map((r) => RecurringTransaction.fromMap(r)).toList();
   }
 
@@ -864,9 +1015,11 @@ class AppDatabase {
   Future<void> insertSplitTransaction(SplitTransaction split) async {
     final db = await database;
     // Dedup: remove any unsettled record for same (event, person) before inserting
-    await db.delete('split_transactions',
-        where: 'transaction_id = ? AND person_name = ? AND is_settled = 0',
-        whereArgs: [split.transactionId, split.personName]);
+    await db.delete(
+      'split_transactions',
+      where: 'transaction_id = ? AND person_name = ? AND is_settled = 0',
+      whereArgs: [split.transactionId, split.personName],
+    );
     await db.insert('split_transactions', split.toMap());
   }
 
@@ -876,7 +1029,8 @@ class AppDatabase {
     final db = await database;
     await db.transaction((txn) async {
       // 1. Find all unsettled debt events linked to this original expense
-      final debtEvents = await txn.rawQuery('''
+      final debtEvents = await txn.rawQuery(
+        '''
         SELECT le.id 
         FROM life_events le
         JOIN financial_details fd ON fd.event_id = le.id
@@ -884,60 +1038,88 @@ class AppDatabase {
           AND fd.is_reimbursable = 1 
           AND fd.is_reimbursed = 0
           AND le.is_deleted = 0
-      ''', [originalEventId]);
+      ''',
+        [originalEventId],
+      );
 
       if (debtEvents.isNotEmpty) {
         final ids = debtEvents.map((r) => r['id'] as String).toList();
         // 2. Soft-delete those debt events
         for (final id in ids) {
-          await txn.update('life_events', {'is_deleted': 1},
-              where: 'id = ?', whereArgs: [id]);
+          await txn.update(
+            'life_events',
+            {'is_deleted': 1},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
         }
         // 3. Delete their financial_details
         for (final id in ids) {
-          await txn.delete('financial_details',
-              where: 'event_id = ?', whereArgs: [id]);
+          await txn.delete(
+            'financial_details',
+            where: 'event_id = ?',
+            whereArgs: [id],
+          );
         }
         // 4. Delete their event_links
         for (final id in ids) {
-          await txn.delete('event_links',
-              where: 'source_event_id = ? OR target_event_id = ?', whereArgs: [originalEventId, id]);
+          await txn.delete(
+            'event_links',
+            where: 'source_event_id = ? OR target_event_id = ?',
+            whereArgs: [originalEventId, id],
+          );
         }
       }
 
       // 5. Delete unsettled split_transactions for this event
-      await txn.delete('split_transactions',
-          where: 'transaction_id = ? AND is_settled = 0',
-          whereArgs: [originalEventId]);
+      await txn.delete(
+        'split_transactions',
+        where: 'transaction_id = ? AND is_settled = 0',
+        whereArgs: [originalEventId],
+      );
 
       // 6. Reset any reimbursed_amount on the original expense that was set by previous splits
-      await txn.rawUpdate('''
+      await txn.rawUpdate(
+        '''
         UPDATE financial_details
         SET reimbursed_amount = 0
         WHERE event_id = ? AND is_reimbursable = 0 AND reimbursed_amount > 0
-      ''', [originalEventId]);
+      ''',
+        [originalEventId],
+      );
     });
   }
 
   Future<List<SplitTransaction>> getSplitsForEvent(String eventId) async {
     final db = await database;
-    final results = await db.query('split_transactions',
-        where: 'transaction_id = ? AND is_settled = 0',
-        whereArgs: [eventId]);
+    final results = await db.query(
+      'split_transactions',
+      where: 'transaction_id = ? AND is_settled = 0',
+      whereArgs: [eventId],
+    );
     return results.map((m) => SplitTransaction.fromMap(m)).toList();
   }
 
-  Future<List<SplitTransaction>> getSplitsForTransaction(String transactionId) async {
+  Future<List<SplitTransaction>> getSplitsForTransaction(
+    String transactionId,
+  ) async {
     final db = await database;
-    final results = await db.query('split_transactions', where: 'transaction_id = ?', whereArgs: [transactionId]);
+    final results = await db.query(
+      'split_transactions',
+      where: 'transaction_id = ?',
+      whereArgs: [transactionId],
+    );
     return results.map((r) => SplitTransaction.fromMap(r)).toList();
   }
 
   /// Returns a rich ledger of all split entries (settled + unsettled) for an expense event,
   /// including the debt sub-event ID (for settlement), and linked reimbursement income entry if any.
-  Future<List<Map<String, dynamic>>> getFullSplitLedger(String originalEventId) async {
+  Future<List<Map<String, dynamic>>> getFullSplitLedger(
+    String originalEventId,
+  ) async {
     final db = await database;
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT 
         st.id as split_id,
         st.person_name,
@@ -967,7 +1149,9 @@ class AppDatabase {
       LEFT JOIN life_events le_income ON le_income.id = fd_income.event_id AND le_income.is_deleted = 0
       WHERE st.transaction_id = ?
       ORDER BY st.is_settled ASC, st.share_amount DESC
-    ''', [originalEventId]);
+    ''',
+      [originalEventId],
+    );
   }
 
   /// Checks if all splits for an expense are unsettled, then clears them.
@@ -975,9 +1159,11 @@ class AppDatabase {
   Future<bool> unsplitEvent(String originalEventId) async {
     final db = await database;
     // Check for any settled splits
-    final settled = await db.query('split_transactions',
-        where: 'transaction_id = ? AND is_settled = 1',
-        whereArgs: [originalEventId]);
+    final settled = await db.query(
+      'split_transactions',
+      where: 'transaction_id = ? AND is_settled = 1',
+      whereArgs: [originalEventId],
+    );
     if (settled.isNotEmpty) return false; // Cannot unsplit — settlements exist
 
     await clearUnsettledSplitsForEvent(originalEventId);
@@ -986,7 +1172,12 @@ class AppDatabase {
 
   Future<void> markSplitAsSettled(String splitId) async {
     final db = await database;
-    await db.update('split_transactions', {'is_settled': 1}, where: 'id = ?', whereArgs: [splitId]);
+    await db.update(
+      'split_transactions',
+      {'is_settled': 1},
+      where: 'id = ?',
+      whereArgs: [splitId],
+    );
   }
 
   // ========================
@@ -995,12 +1186,20 @@ class AppDatabase {
 
   Future<void> insertAIModel(AIModel model) async {
     final db = await database;
-    await db.insert('ai_models', model.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'ai_models',
+      model.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<AIModel>> getAIModels() async {
     final db = await database;
-    final results = await db.query('ai_models', where: 'is_deleted = 0', orderBy: 'created_at ASC');
+    final results = await db.query(
+      'ai_models',
+      where: 'is_deleted = 0',
+      orderBy: 'created_at ASC',
+    );
     return results.map((r) => AIModel.fromMap(r)).toList();
   }
 
@@ -1018,13 +1217,16 @@ class AppDatabase {
   // TRIP OPERATIONS
   // ========================
 
-
   // ========================
   // LIFE EVENT OPERATIONS
   // ========================
 
-  Future<String> insertEvent(LifeEvent event, {FinancialDetail? financial}) async {
+  Future<String> insertEvent(
+    LifeEvent event, {
+    FinancialDetail? financial,
+  }) async {
     final db = await database;
+    await _ensureCriticalSchema(db);
     await db.transaction((txn) async {
       await txn.insert('life_events', event.toMap());
       if (financial != null) {
@@ -1036,7 +1238,12 @@ class AppDatabase {
 
   Future<void> updateEvent(LifeEvent event) async {
     final db = await database;
-    await db.update('life_events', event.toMap(), where: 'id = ?', whereArgs: [event.id]);
+    await db.update(
+      'life_events',
+      event.toMap(),
+      where: 'id = ?',
+      whereArgs: [event.id],
+    );
   }
 
   Future<void> softDeleteEvent(String eventId) async {
@@ -1051,18 +1258,29 @@ class AppDatabase {
 
   Future<LifeEvent?> getEventById(String id) async {
     final db = await database;
-    final results = await db.query('life_events', where: 'id = ?', whereArgs: [id]);
+    final results = await db.query(
+      'life_events',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (results.isEmpty) return null;
     final event = LifeEvent.fromMap(results.first);
     // Load financial detail
-    final financials = await db.query('financial_details', where: 'event_id = ?', whereArgs: [id]);
+    final financials = await db.query(
+      'financial_details',
+      where: 'event_id = ?',
+      whereArgs: [id],
+    );
     if (financials.isNotEmpty) {
       event.financialDetail = FinancialDetail.fromMap(financials.first);
     }
     return event;
   }
 
-  Future<List<LifeEvent>> getEventsByDateRange(DateTime start, DateTime end) async {
+  Future<List<LifeEvent>> getEventsByDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'life_events',
@@ -1072,7 +1290,7 @@ class AppDatabase {
     );
 
     final events = await compute(_parseLifeEvents, results);
-    
+
     // Load financial details for all events
     for (final event in events) {
       final financials = await db.query(
@@ -1097,7 +1315,7 @@ class AppDatabase {
     );
 
     final events = await compute(_parseLifeEvents, results);
-    
+
     for (final event in events) {
       final financials = await db.query(
         'financial_details',
@@ -1130,15 +1348,29 @@ class AppDatabase {
 
   Future<void> updateFinancialDetail(FinancialDetail detail) async {
     final db = await database;
-    await db.update('financial_details', detail.toMap(), where: 'id = ?', whereArgs: [detail.id]);
+    await db.update(
+      'financial_details',
+      detail.toMap(),
+      where: 'id = ?',
+      whereArgs: [detail.id],
+    );
   }
 
   Future<Map<String, double>> getMonthlySummary(int year, int month) async {
     final db = await database;
     final start = DateTime(year, month, 1).millisecondsSinceEpoch;
-    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+    final end = DateTime(
+      year,
+      month + 1,
+      0,
+      23,
+      59,
+      59,
+      999,
+    ).millisecondsSinceEpoch;
 
-    final incomeResult = await db.rawQuery('''
+    final incomeResult = await db.rawQuery(
+      '''
       SELECT COALESCE(SUM(fd.amount), 0) as total
       FROM financial_details fd
       JOIN life_events le ON fd.event_id = le.id
@@ -1146,9 +1378,12 @@ class AppDatabase {
         AND fd.transaction_type = 'credit'
         AND le.is_deleted = 0
         AND le.event_type = 'income'
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
 
-    final expenseResult = await db.rawQuery('''
+    final expenseResult = await db.rawQuery(
+      '''
       SELECT COALESCE(SUM(fd.amount - fd.reimbursed_amount), 0) as total
       FROM financial_details fd
       JOIN life_events le ON fd.event_id = le.id
@@ -1156,7 +1391,9 @@ class AppDatabase {
         AND fd.transaction_type = 'debit'
         AND le.is_deleted = 0
         AND le.event_type = 'expense'
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
 
     return {
       'income': (incomeResult.first['total'] as num?)?.toDouble() ?? 0,
@@ -1164,12 +1401,24 @@ class AppDatabase {
     };
   }
 
-  Future<List<Map<String, dynamic>>> getCategoryBreakdown(int year, int month) async {
+  Future<List<Map<String, dynamic>>> getCategoryBreakdown(
+    int year,
+    int month,
+  ) async {
     final db = await database;
     final start = DateTime(year, month, 1).millisecondsSinceEpoch;
-    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+    final end = DateTime(
+      year,
+      month + 1,
+      0,
+      23,
+      59,
+      59,
+      999,
+    ).millisecondsSinceEpoch;
 
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT le.category,
              COUNT(*) as count,
              SUM(fd.amount) as total,
@@ -1181,15 +1430,26 @@ class AppDatabase {
         AND le.is_deleted = 0
       GROUP BY le.category
       ORDER BY total DESC
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
   }
 
   Future<List<Map<String, dynamic>>> getDailyTotals(int year, int month) async {
     final db = await database;
     final start = DateTime(year, month, 1).millisecondsSinceEpoch;
-    final end = DateTime(year, month + 1, 0, 23, 59, 59, 999).millisecondsSinceEpoch;
+    final end = DateTime(
+      year,
+      month + 1,
+      0,
+      23,
+      59,
+      59,
+      999,
+    ).millisecondsSinceEpoch;
 
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT date(le.event_datetime / 1000, 'unixepoch', 'localtime') as day,
              SUM(CASE WHEN fd.transaction_type = 'debit' THEN fd.amount ELSE 0 END) as expense,
              SUM(CASE WHEN fd.transaction_type = 'credit' THEN fd.amount ELSE 0 END) as income
@@ -1199,14 +1459,17 @@ class AppDatabase {
         AND le.is_deleted = 0
       GROUP BY day
       ORDER BY day
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
   }
 
   // ========================
   // SEARCH OPERATIONS
   // ========================
 
-  Future<List<LifeEvent>> searchEvents(String query, {
+  Future<List<LifeEvent>> searchEvents(
+    String query, {
     String? category,
     double? minAmount,
     double? maxAmount,
@@ -1218,7 +1481,9 @@ class AppDatabase {
     final args = <dynamic>[];
 
     if (query.isNotEmpty) {
-      where.write(' AND (le.title LIKE ? OR le.description LIKE ? OR le.notes LIKE ? OR le.category LIKE ?)');
+      where.write(
+        ' AND (le.title LIKE ? OR le.description LIKE ? OR le.notes LIKE ? OR le.category LIKE ?)',
+      );
       final q = '%$query%';
       args.addAll([q, q, q, q]);
     }
@@ -1292,7 +1557,6 @@ class AppDatabase {
   // PERSON OPERATIONS
   // ========================
 
-
   // PERSON & DEBT OPERATIONS
   // ========================
 
@@ -1303,7 +1567,11 @@ class AppDatabase {
 
   Future<List<Person>> getPersons() async {
     final db = await database;
-    final maps = await db.query('persons', where: 'is_deleted = 0', orderBy: 'name ASC');
+    final maps = await db.query(
+      'persons',
+      where: 'is_deleted = 0',
+      orderBy: 'name ASC',
+    );
     return maps.map((e) => Person.fromMap(e)).toList();
   }
 
@@ -1323,32 +1591,42 @@ class AppDatabase {
     ''');
   }
 
-  Future<void> settleDebt(String personId, {bool recordIncome = false, String? deviceId}) async {
+  Future<void> settleDebt(
+    String personId, {
+    bool recordIncome = false,
+    String? deviceId,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
       // 1. Get all pending reimbursable details for this person to find linked events
-      final pending = await txn.query('financial_details', 
-          where: 'for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
-          whereArgs: [personId]);
+      final pending = await txn.query(
+        'financial_details',
+        where:
+            'for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
+        whereArgs: [personId],
+      );
 
       if (pending.isEmpty) return;
 
       // 2. Mark as reimbursed
-      await txn.rawUpdate('''
+      await txn.rawUpdate(
+        '''
         UPDATE financial_details 
         SET is_reimbursed = 1, reimbursed_amount = amount
         WHERE for_person_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
-      ''', [personId]);
+      ''',
+        [personId],
+      );
 
       // 3. Sync back to original events OR record income (Accounting Choice)
       for (final row in pending) {
         final linkedId = row['linked_event_id'] as String?;
         final amount = (row['amount'] as num?)?.toDouble() ?? 0;
-        
+
         if (recordIncome && deviceId != null) {
           final now = DateTime.now();
           final eventId = Uuid().v4();
-          
+
           // Insert "Reimbursement" income event
           await txn.insert('life_events', {
             'id': eventId,
@@ -1376,50 +1654,71 @@ class AppDatabase {
           });
         } else if (linkedId != null) {
           // Only reduce expense if income entry was NOT recorded (to avoid double benefit)
-          await txn.rawUpdate('''
+          await txn.rawUpdate(
+            '''
             UPDATE financial_details 
             SET reimbursed_amount = MIN(amount, reimbursed_amount + ?)
             WHERE event_id = ?
-          ''', [amount, linkedId]);
+          ''',
+            [amount, linkedId],
+          );
         }
       }
 
       // Mark SplitTransaction records as settled
-      await txn.update('split_transactions', {'is_settled': 1}, 
-          where: 'transaction_id IN (SELECT linked_event_id FROM financial_details WHERE for_person_id = ?) AND is_settled = 0',
-          whereArgs: [personId]);
+      await txn.update(
+        'split_transactions',
+        {'is_settled': 1},
+        where:
+            'transaction_id IN (SELECT linked_event_id FROM financial_details WHERE for_person_id = ?) AND is_settled = 0',
+        whereArgs: [personId],
+      );
     });
   }
 
-  Future<void> settleEventDebt(String debtEventId, {bool recordIncome = false}) async {
+  Future<void> settleEventDebt(
+    String debtEventId, {
+    bool recordIncome = false,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
       // 1. Get the debt record
-      final results = await txn.query('financial_details', 
-          where: 'event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
-          whereArgs: [debtEventId]);
-      
+      final results = await txn.query(
+        'financial_details',
+        where: 'event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0',
+        whereArgs: [debtEventId],
+      );
+
       if (results.isEmpty) return;
       final row = results.first;
       final linkedId = row['linked_event_id'] as String?;
       final amount = (row['amount'] as num?)?.toDouble() ?? 0;
 
       // 2. Mark as reimbursed
-      await txn.rawUpdate('''
+      await txn.rawUpdate(
+        '''
         UPDATE financial_details 
         SET is_reimbursed = 1, reimbursed_amount = amount
         WHERE event_id = ? AND is_reimbursable = 1 AND is_reimbursed = 0
-      ''', [debtEventId]);
+      ''',
+        [debtEventId],
+      );
 
       // 3. Choice-based bookkeeping
       if (recordIncome) {
         // Fetch original event to get deviceId
-        final evResults = await txn.query('life_events', where: 'id = ?', whereArgs: [debtEventId]);
-        final deviceId = evResults.isNotEmpty ? evResults.first['device_id'] as String : 'system';
-        
+        final evResults = await txn.query(
+          'life_events',
+          where: 'id = ?',
+          whereArgs: [debtEventId],
+        );
+        final deviceId = evResults.isNotEmpty
+            ? evResults.first['device_id'] as String
+            : 'system';
+
         final now = DateTime.now();
         final incomeEventId = Uuid().v4();
-        
+
         await txn.insert('life_events', {
           'id': incomeEventId,
           'title': 'Reimbursement for Split',
@@ -1443,34 +1742,49 @@ class AppDatabase {
           'is_reimbursable': 0,
           'is_reimbursed': 0,
           'reimbursed_amount': 0.0,
-          'linked_event_id': debtEventId, // Traceability: links income back to debt sub-event
+          'linked_event_id':
+              debtEventId, // Traceability: links income back to debt sub-event
         });
 
         // Still mark the split transaction record as settled if linked
         if (linkedId != null) {
-          await txn.update('split_transactions', {'is_settled': 1}, 
-              where: 'transaction_id = ? AND share_amount = ?',
-              whereArgs: [linkedId, amount]);
+          await txn.update(
+            'split_transactions',
+            {'is_settled': 1},
+            where: 'transaction_id = ? AND share_amount = ?',
+            whereArgs: [linkedId, amount],
+          );
         }
       } else if (linkedId != null) {
         // Just settle: reduce parent expense
-        await txn.rawUpdate('''
+        await txn.rawUpdate(
+          '''
           UPDATE financial_details 
           SET reimbursed_amount = MIN(amount, reimbursed_amount + ?)
           WHERE event_id = ?
-        ''', [amount, linkedId]);
-        
+        ''',
+          [amount, linkedId],
+        );
+
         // Mark the split transaction record as settled
-        await txn.update('split_transactions', {'is_settled': 1}, 
-            where: 'transaction_id = ? AND share_amount = ?',
-            whereArgs: [linkedId, amount]);
+        await txn.update(
+          'split_transactions',
+          {'is_settled': 1},
+          where: 'transaction_id = ? AND share_amount = ?',
+          whereArgs: [linkedId, amount],
+        );
       }
     });
   }
 
   Future<void> deletePerson(String personId) async {
     final db = await database;
-    await db.update('persons', {'is_deleted': 1}, where: 'id = ?', whereArgs: [personId]);
+    await db.update(
+      'persons',
+      {'is_deleted': 1},
+      where: 'id = ?',
+      whereArgs: [personId],
+    );
   }
   // ========================
 
@@ -1533,9 +1847,17 @@ class AppDatabase {
     final db = await database;
     await db.transaction((txn) async {
       // Clear existing data
-      for (final table in ['event_tags', 'event_links', 'financial_details', 
-                           'life_events', 'accounts', 'persons', 'tags', 
-                           'trips', 'life_periods']) {
+      for (final table in [
+        'event_tags',
+        'event_links',
+        'financial_details',
+        'life_events',
+        'accounts',
+        'persons',
+        'tags',
+        'trips',
+        'life_periods',
+      ]) {
         await txn.delete(table);
       }
 
@@ -1588,9 +1910,14 @@ class AppDatabase {
   }) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
-    
+
     // Check if exists to preserve created_at
-    final existing = await db.query('trips', columns: ['created_at'], where: 'id = ?', whereArgs: [id]);
+    final existing = await db.query(
+      'trips',
+      columns: ['created_at'],
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     int createdAt = now;
     if (existing.isNotEmpty) {
       createdAt = existing.first['created_at'] as int;
@@ -1615,39 +1942,55 @@ class AppDatabase {
 
   Future<List<Trip>> getTrips() async {
     final db = await database;
-    final results = await db.query('trips', where: 'is_deleted = 0', orderBy: 'created_at DESC');
+    final results = await db.query(
+      'trips',
+      where: 'is_deleted = 0',
+      orderBy: 'created_at DESC',
+    );
     return results.map((r) => Trip.fromMap(r)).toList();
   }
 
   Future<void> updateTripStatus(String tripId, String status) async {
     final db = await database;
-    await db.update('trips', {
-      'status': status,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [tripId]);
+    await db.update(
+      'trips',
+      {'status': status, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [tripId],
+    );
   }
 
   Future<void> updateTripSpent(String tripId) async {
     final db = await database;
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT COALESCE(SUM(fd.amount), 0) as total
       FROM financial_details fd
       JOIN life_events le ON fd.event_id = le.id
       WHERE le.trip_id = ? AND le.is_deleted = 0 AND fd.transaction_type = 'debit'
-    ''', [tripId]);
+    ''',
+      [tripId],
+    );
     final total = (result.first['total'] as num?)?.toDouble() ?? 0;
-    await db.update('trips', {
-      'total_spent': total,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [tripId]);
+    await db.update(
+      'trips',
+      {
+        'total_spent': total,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [tripId],
+    );
   }
 
   Future<void> deleteTrip(String tripId) async {
     final db = await database;
-    await db.update('trips', {
-      'is_deleted': 1,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [tripId]);
+    await db.update(
+      'trips',
+      {'is_deleted': 1, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [tripId],
+    );
   }
 
   Future<List<LifeEvent>> getEventsForTrip(String tripId) async {
@@ -1660,7 +2003,11 @@ class AppDatabase {
     );
     final events = results.map((r) => LifeEvent.fromMap(r)).toList();
     for (final event in events) {
-      final financials = await db.query('financial_details', where: 'event_id = ?', whereArgs: [event.id]);
+      final financials = await db.query(
+        'financial_details',
+        where: 'event_id = ?',
+        whereArgs: [event.id],
+      );
       if (financials.isNotEmpty) {
         event.financialDetail = FinancialDetail.fromMap(financials.first);
       }
@@ -1680,11 +2027,14 @@ class AppDatabase {
   Future<void> upsertBudget(String id, String category, double amount) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
-    await db.insert(
-      'budgets',
-      {'id': id, 'category': category, 'amount': amount, 'period': 'monthly', 'created_at': now, 'updated_at': now},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('budgets', {
+      'id': id,
+      'category': category,
+      'amount': amount,
+      'period': 'monthly',
+      'created_at': now,
+      'updated_at': now,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> deleteBudget(String id) async {
@@ -1693,11 +2043,15 @@ class AppDatabase {
   }
 
   /// Returns a map of category → total spent in the given month
-  Future<Map<String, double>> getMonthlySpentByCategory(int year, int month) async {
+  Future<Map<String, double>> getMonthlySpentByCategory(
+    int year,
+    int month,
+  ) async {
     final db = await database;
     final start = DateTime(year, month, 1).millisecondsSinceEpoch;
     final end = DateTime(year, month + 1, 1).millisecondsSinceEpoch;
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT le.category, COALESCE(SUM(fd.amount), 0) as total
       FROM life_events le
       JOIN financial_details fd ON fd.event_id = le.id
@@ -1705,7 +2059,9 @@ class AppDatabase {
         AND fd.transaction_type = 'debit'
         AND le.event_datetime >= ? AND le.event_datetime < ?
       GROUP BY le.category
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
     final map = <String, double>{};
     for (final row in results) {
       map[row['category'] as String] = (row['total'] as num).toDouble();
@@ -1743,18 +2099,24 @@ class AppDatabase {
     for (int i = 5; i >= 0; i--) {
       int year = now.year;
       int month = now.month - i;
-      while (month <= 0) { month += 12; year--; }
+      while (month <= 0) {
+        month += 12;
+        year--;
+      }
       final start = DateTime(year, month, 1).millisecondsSinceEpoch;
       final end = DateTime(year, month + 1, 1).millisecondsSinceEpoch;
 
-      final rows = await db.rawQuery('''
+      final rows = await db.rawQuery(
+        '''
         SELECT
           COALESCE(SUM(CASE WHEN fd.transaction_type = 'credit' THEN fd.amount ELSE 0 END), 0) AS income,
           COALESCE(SUM(CASE WHEN fd.transaction_type = 'debit'  THEN fd.amount ELSE 0 END), 0) AS expense
         FROM life_events le
         JOIN financial_details fd ON fd.event_id = le.id
         WHERE le.is_deleted = 0 AND le.event_datetime >= ? AND le.event_datetime < ?
-      ''', [start, end]);
+      ''',
+        [start, end],
+      );
 
       results.add({
         'year': year,
@@ -1801,10 +2163,15 @@ class AppDatabase {
 
   Future<void> updateGoalAmount(String id, double amount) async {
     final db = await database;
-    await db.update('savings_goals', {
-      'current_amount': amount,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'savings_goals',
+      {
+        'current_amount': amount,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> deleteSavingsGoal(String id) async {
@@ -1820,7 +2187,8 @@ class AppDatabase {
     final db = await database;
     final start = DateTime(year, month, 1);
     final end = DateTime(year, month + 1, 1);
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT
         le.event_datetime,
         COALESCE(SUM(fd.amount), 0) as total
@@ -1831,7 +2199,13 @@ class AppDatabase {
         AND le.event_datetime >= ?
         AND le.event_datetime < ?
       GROUP BY CAST((le.event_datetime - ?) / 86400000 AS INTEGER)
-    ''', [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch, start.millisecondsSinceEpoch]);
+    ''',
+      [
+        start.millisecondsSinceEpoch,
+        end.millisecondsSinceEpoch,
+        start.millisecondsSinceEpoch,
+      ],
+    );
 
     final map = <int, double>{};
     for (final row in results) {
@@ -1878,10 +2252,15 @@ class AppDatabase {
 
   Future<void> markBillPaid(String id) async {
     final db = await database;
-    await db.update('bill_reminders', {
-      'last_paid_at': DateTime.now().millisecondsSinceEpoch,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'bill_reminders',
+      {
+        'last_paid_at': DateTime.now().millisecondsSinceEpoch,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> deleteBillReminder(String id) async {
@@ -1896,7 +2275,8 @@ class AppDatabase {
   Future<List<Map<String, dynamic>>> getTripEvents(String tripId) async {
     final db = await database;
     // Join with financial_details to get amount and populated LifeEvent.fromMap
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT le.*, 
              fd.amount, 
              fd.transaction_type, 
@@ -1908,7 +2288,9 @@ class AppDatabase {
       LEFT JOIN financial_details fd ON le.id = fd.event_id
       WHERE le.trip_id = ? AND le.is_deleted = 0
       ORDER BY le.event_datetime DESC
-    ''', [tripId]);
+    ''',
+      [tripId],
+    );
   }
 
   // ========================
@@ -1917,21 +2299,30 @@ class AppDatabase {
 
   Future<void> updateReceiptPath(String eventId, String? path) async {
     final db = await database;
-    await db.update('life_events', {
-      'receipt_image_path': path,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
-    }, where: 'id = ?', whereArgs: [eventId]);
+    await db.update(
+      'life_events',
+      {
+        'receipt_image_path': path,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [eventId],
+    );
   }
 
   Future<String?> getReceiptPath(String eventId) async {
     final db = await database;
-    final results = await db.query('life_events',
+    final results = await db.query(
+      'life_events',
       columns: ['receipt_image_path'],
-      where: 'id = ?', whereArgs: [eventId]);
-    if (results.isNotEmpty) return results.first['receipt_image_path'] as String?;
+      where: 'id = ?',
+      whereArgs: [eventId],
+    );
+    if (results.isNotEmpty) {
+      return results.first['receipt_image_path'] as String?;
+    }
     return null;
   }
-
 
   // ========================
   // INVESTMENTS (PHASE 10C)
@@ -1939,12 +2330,21 @@ class AppDatabase {
 
   Future<void> insertInvestment(Investment investment) async {
     final db = await database;
-    await db.insert('investments', investment.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'investments',
+      investment.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateInvestment(Investment investment) async {
     final db = await database;
-    await db.update('investments', investment.toMap(), where: 'id = ?', whereArgs: [investment.id]);
+    await db.update(
+      'investments',
+      investment.toMap(),
+      where: 'id = ?',
+      whereArgs: [investment.id],
+    );
   }
 
   Future<void> deleteInvestment(String id) async {
@@ -1969,8 +2369,11 @@ class AppDatabase {
 
   Future<void> upsertSubscription(Subscription sub) async {
     final db = await database;
-    await db.insert('subscriptions', sub.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'subscriptions',
+      sub.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteSubscription(String id) async {
@@ -1984,17 +2387,50 @@ class AppDatabase {
 
   Future<List<Map<String, dynamic>>> getCustomCategories() async {
     final db = await database;
-    return await db.query('custom_categories', orderBy: 'created_at ASC');
+    return await db.query(
+      'custom_categories',
+      orderBy: 'parent_path ASC, created_at ASC',
+    );
   }
 
   Future<void> insertCustomCategory(Map<String, dynamic> data) async {
     final db = await database;
-    await db.insert('custom_categories', data, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'custom_categories',
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteCustomCategory(String id) async {
     final db = await database;
     await db.delete('custom_categories', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateEventTags(String eventId, List<String> tags) async {
+    final db = await database;
+    await db.update(
+      'life_events',
+      {
+        'tags': tags.join(','),
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [eventId],
+    );
+  }
+
+  Future<void> toggleEventFlag(String eventId, bool flagged) async {
+    final db = await database;
+    await db.update(
+      'life_events',
+      {
+        'is_flagged': flagged ? 1 : 0,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'id = ?',
+      whereArgs: [eventId],
+    );
   }
 
   // ========================
@@ -2003,10 +2439,17 @@ class AppDatabase {
 
   Future<void> insertHealthMetric(HealthMetric metric) async {
     final db = await database;
-    await db.insert('health_metrics', metric.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'health_metrics',
+      metric.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
-  Future<List<HealthMetric>> getHealthMetricsForDateRange(DateTime start, DateTime end) async {
+  Future<List<HealthMetric>> getHealthMetricsForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'health_metrics',
@@ -2030,10 +2473,17 @@ class AppDatabase {
 
   Future<void> insertFitnessLog(FitnessLog log) async {
     final db = await database;
-    await db.insert('fitness_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'fitness_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
-  Future<List<FitnessLog>> getFitnessLogsForDateRange(DateTime start, DateTime end) async {
+  Future<List<FitnessLog>> getFitnessLogsForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'fitness_logs',
@@ -2051,7 +2501,11 @@ class AppDatabase {
 
   Future<void> insertNutritionLog(NutritionLog log) async {
     final db = await database;
-    await db.insert('nutrition_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'nutrition_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<NutritionLog>> getNutritionLogsForDate(DateTime date) async {
@@ -2079,7 +2533,11 @@ class AppDatabase {
   // Sleep Logs
   Future<void> insertSleepLog(SleepLog log) async {
     final db = await database;
-    await db.insert('sleep_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'sleep_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteSleepLog(String id) async {
@@ -2087,7 +2545,10 @@ class AppDatabase {
     await db.delete('sleep_logs', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<List<SleepLog>> getSleepLogsForDateRange(DateTime start, DateTime end) async {
+  Future<List<SleepLog>> getSleepLogsForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'sleep_logs',
@@ -2101,7 +2562,11 @@ class AppDatabase {
   // Mood Entries
   Future<void> insertMoodEntry(MoodEntry entry) async {
     final db = await database;
-    await db.insert('mood_entries', entry.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'mood_entries',
+      entry.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteMoodEntry(String id) async {
@@ -2109,7 +2574,10 @@ class AppDatabase {
     await db.delete('mood_entries', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<List<MoodEntry>> getMoodEntriesForDateRange(DateTime start, DateTime end) async {
+  Future<List<MoodEntry>> getMoodEntriesForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'mood_entries',
@@ -2129,7 +2597,11 @@ class AppDatabase {
   // Journal Entries
   Future<void> insertJournalEntry(JournalEntry entry) async {
     final db = await database;
-    await db.insert('journal_entries', entry.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'journal_entries',
+      entry.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteJournalEntry(String id) async {
@@ -2153,7 +2625,11 @@ class AppDatabase {
   // Mindfulness Logs
   Future<void> insertMindfulnessLog(MindfulnessLog log) async {
     final db = await database;
-    await db.insert('mindfulness_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'mindfulness_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteMindfulnessLog(String id) async {
@@ -2177,7 +2653,11 @@ class AppDatabase {
   // Caffeine Logs
   Future<void> insertCaffeineLog(CaffeineLog log) async {
     final db = await database;
-    await db.insert('caffeine_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'caffeine_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteCaffeineLog(String id) async {
@@ -2201,7 +2681,11 @@ class AppDatabase {
   // Energy Logs
   Future<void> insertEnergyLog(EnergyLog log) async {
     final db = await database;
-    await db.insert('energy_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'energy_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteEnergyLog(String id) async {
@@ -2229,7 +2713,11 @@ class AppDatabase {
   // Time Logs
   Future<void> insertTimeLog(TimeLog log) async {
     final db = await database;
-    await db.insert('time_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'time_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteTimeLog(String id) async {
@@ -2253,16 +2741,24 @@ class AppDatabase {
   // Habits
   Future<void> insertHabit(Habit habit) async {
     final db = await database;
-    await db.insert('habits', habit.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'habits',
+      habit.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteHabit(String id) async {
     final db = await database;
     await db.delete('habits', where: 'id = ?', whereArgs: [id]);
-    // Also delete completions due to foreign key cascade emulation if needed, 
-    // but SQLite PRAGMA foreign_keys = ON might handle it if enabled. 
+    // Also delete completions due to foreign key cascade emulation if needed,
+    // but SQLite PRAGMA foreign_keys = ON might handle it if enabled.
     // To be safe:
-    await db.delete('habit_completions', where: 'habit_id = ?', whereArgs: [id]);
+    await db.delete(
+      'habit_completions',
+      where: 'habit_id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Habit>> getAllHabits() async {
@@ -2274,7 +2770,11 @@ class AppDatabase {
   // Habit Completions
   Future<void> insertHabitCompletion(HabitCompletion completion) async {
     final db = await database;
-    await db.insert('habit_completions', completion.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'habit_completions',
+      completion.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteHabitCompletion(String habitId, DateTime date) async {
@@ -2282,13 +2782,20 @@ class AppDatabase {
     final start = DateTime(date.year, date.month, date.day);
     final end = start.add(const Duration(days: 1));
     await db.delete(
-      'habit_completions', 
-      where: 'habit_id = ? AND date_ms >= ? AND date_ms < ?', 
-      whereArgs: [habitId, start.millisecondsSinceEpoch, end.millisecondsSinceEpoch]
+      'habit_completions',
+      where: 'habit_id = ? AND date_ms >= ? AND date_ms < ?',
+      whereArgs: [
+        habitId,
+        start.millisecondsSinceEpoch,
+        end.millisecondsSinceEpoch,
+      ],
     );
   }
 
-  Future<List<HabitCompletion>> getHabitCompletionsForDateRange(DateTime start, DateTime end) async {
+  Future<List<HabitCompletion>> getHabitCompletionsForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await database;
     final results = await db.query(
       'habit_completions',
@@ -2302,7 +2809,11 @@ class AppDatabase {
   // Vision Board
   Future<void> insertVisionBoardItem(VisionBoardItem item) async {
     final db = await database;
-    await db.insert('vision_board_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'vision_board_items',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteVisionBoardItem(String id) async {
@@ -2312,7 +2823,10 @@ class AppDatabase {
 
   Future<List<VisionBoardItem>> getAllVisionBoardItems() async {
     final db = await database;
-    final results = await db.query('vision_board_items', orderBy: 'target_date_ms ASC');
+    final results = await db.query(
+      'vision_board_items',
+      orderBy: 'target_date_ms ASC',
+    );
     return results.map((r) => VisionBoardItem.fromMap(r)).toList();
   }
 
@@ -2320,62 +2834,272 @@ class AppDatabase {
   // PHASE 14A: LEARNING, CAREER & HOME
   // ==========================================
 
-  Future<void> insertLearningLog(LearningLog log) async { final db = await database; await db.insert('learning_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteLearningLog(String id) async { final db = await database; await db.delete('learning_logs', where: 'id = ?', whereArgs: [id]); }
-  Future<List<LearningLog>> getAllLearningLogs() async { final db = await database; final r = await db.query('learning_logs', orderBy: 'date_ms DESC'); return r.map((m) => LearningLog.fromMap(m)).toList(); }
+  Future<void> insertLearningLog(LearningLog log) async {
+    final db = await database;
+    await db.insert(
+      'learning_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
-  Future<void> insertCareerEvent(CareerEvent event) async { final db = await database; await db.insert('career_events', event.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteCareerEvent(String id) async { final db = await database; await db.delete('career_events', where: 'id = ?', whereArgs: [id]); }
-  Future<List<CareerEvent>> getAllCareerEvents() async { final db = await database; final r = await db.query('career_events', orderBy: 'date_ms DESC'); return r.map((m) => CareerEvent.fromMap(m)).toList(); }
+  Future<void> deleteLearningLog(String id) async {
+    final db = await database;
+    await db.delete('learning_logs', where: 'id = ?', whereArgs: [id]);
+  }
 
-  Future<void> insertHomeTask(HomeTask task) async { final db = await database; await db.insert('home_tasks', task.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteHomeTask(String id) async { final db = await database; await db.delete('home_tasks', where: 'id = ?', whereArgs: [id]); }
-  Future<void> updateHomeTask(HomeTask task) async { final db = await database; await db.update('home_tasks', task.toMap(), where: 'id = ?', whereArgs: [task.id]); }
-  Future<List<HomeTask>> getAllHomeTasks() async { final db = await database; final r = await db.query('home_tasks', orderBy: 'due_date_ms ASC'); return r.map((m) => HomeTask.fromMap(m)).toList(); }
+  Future<List<LearningLog>> getAllLearningLogs() async {
+    final db = await database;
+    final r = await db.query('learning_logs', orderBy: 'date_ms DESC');
+    return r.map((m) => LearningLog.fromMap(m)).toList();
+  }
 
-  Future<void> insertVehicleLog(VehicleLog log) async { final db = await database; await db.insert('vehicle_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteVehicleLog(String id) async { final db = await database; await db.delete('vehicle_logs', where: 'id = ?', whereArgs: [id]); }
-  Future<List<VehicleLog>> getAllVehicleLogs() async { final db = await database; final r = await db.query('vehicle_logs', orderBy: 'date_ms DESC'); return r.map((m) => VehicleLog.fromMap(m)).toList(); }
+  Future<void> insertCareerEvent(CareerEvent event) async {
+    final db = await database;
+    await db.insert(
+      'career_events',
+      event.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteCareerEvent(String id) async {
+    final db = await database;
+    await db.delete('career_events', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<CareerEvent>> getAllCareerEvents() async {
+    final db = await database;
+    final r = await db.query('career_events', orderBy: 'date_ms DESC');
+    return r.map((m) => CareerEvent.fromMap(m)).toList();
+  }
+
+  Future<void> insertHomeTask(HomeTask task) async {
+    final db = await database;
+    await db.insert(
+      'home_tasks',
+      task.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteHomeTask(String id) async {
+    final db = await database;
+    await db.delete('home_tasks', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateHomeTask(HomeTask task) async {
+    final db = await database;
+    await db.update(
+      'home_tasks',
+      task.toMap(),
+      where: 'id = ?',
+      whereArgs: [task.id],
+    );
+  }
+
+  Future<List<HomeTask>> getAllHomeTasks() async {
+    final db = await database;
+    final r = await db.query('home_tasks', orderBy: 'due_date_ms ASC');
+    return r.map((m) => HomeTask.fromMap(m)).toList();
+  }
+
+  Future<void> insertVehicleLog(VehicleLog log) async {
+    final db = await database;
+    await db.insert(
+      'vehicle_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteVehicleLog(String id) async {
+    final db = await database;
+    await db.delete('vehicle_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<VehicleLog>> getAllVehicleLogs() async {
+    final db = await database;
+    final r = await db.query('vehicle_logs', orderBy: 'date_ms DESC');
+    return r.map((m) => VehicleLog.fromMap(m)).toList();
+  }
 
   // ==========================================
   // PHASE 14B: TRAVEL LEDGER EXPANSION
   // ==========================================
 
-  Future<void> insertPackingItem(PackingItem item) async { final db = await database; await db.insert('packing_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deletePackingItem(String id) async { final db = await database; await db.delete('packing_items', where: 'id = ?', whereArgs: [id]); }
-  Future<void> updatePackingItem(PackingItem item) async { final db = await database; await db.update('packing_items', item.toMap(), where: 'id = ?', whereArgs: [item.id]); }
-  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async { final db = await database; final r = await db.query('packing_items', where: 'trip_id = ?', whereArgs: [tripId]); return r.map((m) => PackingItem.fromMap(m)).toList(); }
+  Future<void> insertPackingItem(PackingItem item) async {
+    final db = await database;
+    await db.insert(
+      'packing_items',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
-  Future<void> insertForexRate(ForexRate rate) async { final db = await database; await db.insert('forex_rates', rate.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<List<ForexRate>> getAllForexRates() async { final db = await database; final r = await db.query('forex_rates', orderBy: 'recorded_at_ms DESC'); return r.map((m) => ForexRate.fromMap(m)).toList(); }
+  Future<void> deletePackingItem(String id) async {
+    final db = await database;
+    await db.delete('packing_items', where: 'id = ?', whereArgs: [id]);
+  }
 
-  Future<void> insertTripDay(TripDay day) async { final db = await database; await db.insert('trip_days', day.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteTripDay(String id) async { final db = await database; await db.delete('trip_days', where: 'id = ?', whereArgs: [id]); }
-  Future<List<TripDay>> getTripDaysForTrip(String tripId) async { final db = await database; final r = await db.query('trip_days', where: 'trip_id = ?', whereArgs: [tripId], orderBy: 'date_ms ASC'); return r.map((m) => TripDay.fromMap(m)).toList(); }
+  Future<void> updatePackingItem(PackingItem item) async {
+    final db = await database;
+    await db.update(
+      'packing_items',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async {
+    final db = await database;
+    final r = await db.query(
+      'packing_items',
+      where: 'trip_id = ?',
+      whereArgs: [tripId],
+    );
+    return r.map((m) => PackingItem.fromMap(m)).toList();
+  }
+
+  Future<void> insertForexRate(ForexRate rate) async {
+    final db = await database;
+    await db.insert(
+      'forex_rates',
+      rate.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<ForexRate>> getAllForexRates() async {
+    final db = await database;
+    final r = await db.query('forex_rates', orderBy: 'recorded_at_ms DESC');
+    return r.map((m) => ForexRate.fromMap(m)).toList();
+  }
+
+  Future<void> insertTripDay(TripDay day) async {
+    final db = await database;
+    await db.insert(
+      'trip_days',
+      day.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteTripDay(String id) async {
+    final db = await database;
+    await db.delete('trip_days', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<TripDay>> getTripDaysForTrip(String tripId) async {
+    final db = await database;
+    final r = await db.query(
+      'trip_days',
+      where: 'trip_id = ?',
+      whereArgs: [tripId],
+      orderBy: 'date_ms ASC',
+    );
+    return r.map((m) => TripDay.fromMap(m)).toList();
+  }
 
   // ==========================================
   // PHASE 15: DOCUMENT VAULT & RELATIONSHIPS
   // ==========================================
 
-  Future<void> insertVaultDocument(VaultDocument doc) async { final db = await database; await db.insert('vault_documents', doc.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteVaultDocument(String id) async { final db = await database; await db.delete('vault_documents', where: 'id = ?', whereArgs: [id]); }
-  Future<List<VaultDocument>> getAllVaultDocuments() async { final db = await database; final r = await db.query('vault_documents', orderBy: 'added_at_ms DESC'); return r.map((m) => VaultDocument.fromMap(m)).toList(); }
+  Future<void> insertVaultDocument(VaultDocument doc) async {
+    final db = await database;
+    await db.insert(
+      'vault_documents',
+      doc.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
-  Future<void> insertGiftLog(GiftLog log) async { final db = await database; await db.insert('gift_logs', log.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteGiftLog(String id) async { final db = await database; await db.delete('gift_logs', where: 'id = ?', whereArgs: [id]); }
-  Future<List<GiftLog>> getAllGiftLogs() async { final db = await database; final r = await db.query('gift_logs', orderBy: 'date_ms DESC'); return r.map((m) => GiftLog.fromMap(m)).toList(); }
+  Future<void> deleteVaultDocument(String id) async {
+    final db = await database;
+    await db.delete('vault_documents', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<VaultDocument>> getAllVaultDocuments() async {
+    final db = await database;
+    final r = await db.query('vault_documents', orderBy: 'added_at_ms DESC');
+    return r.map((m) => VaultDocument.fromMap(m)).toList();
+  }
+
+  Future<void> insertGiftLog(GiftLog log) async {
+    final db = await database;
+    await db.insert(
+      'gift_logs',
+      log.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteGiftLog(String id) async {
+    final db = await database;
+    await db.delete('gift_logs', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<GiftLog>> getAllGiftLogs() async {
+    final db = await database;
+    final r = await db.query('gift_logs', orderBy: 'date_ms DESC');
+    return r.map((m) => GiftLog.fromMap(m)).toList();
+  }
 
   // ==========================================
   // PHASE 16: SUBSCRIPTIONS & SHOPPING INTELLIGENCE
   // ==========================================
 
-  Future<void> insertWishlistItem(WishlistItem item) async { final db = await database; await db.insert('wishlist_items', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteWishlistItem(String id) async { final db = await database; await db.delete('wishlist_items', where: 'id = ?', whereArgs: [id]); }
-  Future<void> updateWishlistItem(WishlistItem item) async { final db = await database; await db.update('wishlist_items', item.toMap(), where: 'id = ?', whereArgs: [item.id]); }
-  Future<List<WishlistItem>> getAllWishlistItems() async { final db = await database; final r = await db.query('wishlist_items', orderBy: 'name ASC'); return r.map((m) => WishlistItem.fromMap(m)).toList(); }
+  Future<void> insertWishlistItem(WishlistItem item) async {
+    final db = await database;
+    await db.insert(
+      'wishlist_items',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 
-  Future<void> insertReturnTracker(ReturnTracker tracker) async { final db = await database; await db.insert('return_trackers', tracker.toMap(), conflictAlgorithm: ConflictAlgorithm.replace); }
-  Future<void> deleteReturnTracker(String id) async { final db = await database; await db.delete('return_trackers', where: 'id = ?', whereArgs: [id]); }
-  Future<List<ReturnTracker>> getAllReturnTrackers() async { final db = await database; final r = await db.query('return_trackers', orderBy: 'return_deadline_ms ASC'); return r.map((m) => ReturnTracker.fromMap(m)).toList(); }
+  Future<void> deleteWishlistItem(String id) async {
+    final db = await database;
+    await db.delete('wishlist_items', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateWishlistItem(WishlistItem item) async {
+    final db = await database;
+    await db.update(
+      'wishlist_items',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  Future<List<WishlistItem>> getAllWishlistItems() async {
+    final db = await database;
+    final r = await db.query('wishlist_items', orderBy: 'name ASC');
+    return r.map((m) => WishlistItem.fromMap(m)).toList();
+  }
+
+  Future<void> insertReturnTracker(ReturnTracker tracker) async {
+    final db = await database;
+    await db.insert(
+      'return_trackers',
+      tracker.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteReturnTracker(String id) async {
+    final db = await database;
+    await db.delete('return_trackers', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<ReturnTracker>> getAllReturnTrackers() async {
+    final db = await database;
+    final r = await db.query(
+      'return_trackers',
+      orderBy: 'return_deadline_ms ASC',
+    );
+    return r.map((m) => ReturnTracker.fromMap(m)).toList();
+  }
 }
-

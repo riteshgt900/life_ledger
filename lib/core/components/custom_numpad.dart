@@ -1,4 +1,3 @@
-import 'package:life_ledger/core/theme/color_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/color_tokens.dart';
@@ -9,12 +8,14 @@ class CustomNumpad extends StatelessWidget {
   final ValueChanged<String> onKeyPressed;
   final VoidCallback onBackspace;
   final VoidCallback onClear;
+  final bool compact;
 
   const CustomNumpad({
     super.key,
     required this.onKeyPressed,
     required this.onBackspace,
     required this.onClear,
+    this.compact = false,
   });
 
   @override
@@ -25,22 +26,28 @@ class CustomNumpad extends StatelessWidget {
         // 3 keys across with spacing
         final availableWidth = constraints.maxWidth;
         final keyWidth = (availableWidth - (SpacingTokens.p2 * 2)) / 3;
-        final keyHeight = 60.0; // Fixed height feels good
+        final keyHeight = compact ? 52.0 : 60.0;
+        final rowGap = compact ? 6.0 : SpacingTokens.p2;
 
         return Column(
           children: [
             _buildRow(['1', '2', '3'], keyWidth, keyHeight),
-            SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: rowGap),
             _buildRow(['4', '5', '6'], keyWidth, keyHeight),
-            SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: rowGap),
             _buildRow(['7', '8', '9'], keyWidth, keyHeight),
-            SizedBox(height: SpacingTokens.p2),
+            SizedBox(height: rowGap),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildKey('.', keyWidth, keyHeight), // Decimal
                 _buildKey('0', keyWidth, keyHeight),
-                _buildKey('⌫', keyWidth, keyHeight, isAction: true), // Backspace
+                _buildKey(
+                  '⌫',
+                  keyWidth,
+                  keyHeight,
+                  isAction: true,
+                ), // Backspace
               ],
             ),
           ],
@@ -56,7 +63,12 @@ class CustomNumpad extends StatelessWidget {
     );
   }
 
-  Widget _buildKey(String value, double width, double height, {bool isAction = false}) {
+  Widget _buildKey(
+    String value,
+    double width,
+    double height, {
+    bool isAction = false,
+  }) {
     return _NumpadKey(
       label: value,
       width: width,
@@ -93,7 +105,8 @@ class _NumpadKey extends StatefulWidget {
   State<_NumpadKey> createState() => _NumpadKeyState();
 }
 
-class _NumpadKeyState extends State<_NumpadKey> with SingleTickerProviderStateMixin {
+class _NumpadKeyState extends State<_NumpadKey>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -101,10 +114,13 @@ class _NumpadKeyState extends State<_NumpadKey> with SingleTickerProviderStateMi
   void initState() {
     super.initState();
     _controller = AnimationController(
-        vsync: this, duration: Duration(milliseconds: 60));
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.92).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+      vsync: this,
+      duration: Duration(milliseconds: 60),
     );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.92,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -139,7 +155,10 @@ class _NumpadKeyState extends State<_NumpadKey> with SingleTickerProviderStateMi
           ),
           alignment: Alignment.center,
           child: widget.isAction
-              ? Icon(Icons.backspace_outlined, color: AnalysisColors.textSecondary)
+              ? Icon(
+                  Icons.backspace_outlined,
+                  color: AnalysisColors.textSecondary,
+                )
               : Text(
                   widget.label,
                   style: TextTokens.displayFamily.copyWith(

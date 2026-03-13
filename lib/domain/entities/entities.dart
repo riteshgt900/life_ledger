@@ -26,10 +26,11 @@ class LifeEvent {
   final int version;
   final int schemaVersion;
   final String? receiptImagePath;
+  final List<String> tags;
+  final bool isFlagged;
 
   // Transient / joined fields
   FinancialDetail? financialDetail;
-  List<String>? tagIds;
 
   /// Convenience getter mapping moodScore to MoodLevel
   MoodLevel? get moodLevel {
@@ -65,8 +66,9 @@ class LifeEvent {
     this.version = 1,
     this.schemaVersion = 1,
     this.receiptImagePath,
+    this.tags = const [],
+    this.isFlagged = false,
     this.financialDetail,
-    this.tagIds,
   });
 
   /// Create a new LifeEvent with auto-generated ID and timestamps
@@ -125,6 +127,8 @@ class LifeEvent {
     bool? isDeleted,
     String? receiptImagePath,
     FinancialDetail? financialDetail,
+    List<String>? tags,
+    bool? isFlagged,
   }) {
     return LifeEvent(
       id: id,
@@ -151,7 +155,8 @@ class LifeEvent {
       schemaVersion: schemaVersion,
       receiptImagePath: receiptImagePath ?? this.receiptImagePath,
       financialDetail: financialDetail ?? this.financialDetail,
-      tagIds: tagIds,
+      tags: tags ?? this.tags,
+      isFlagged: isFlagged ?? this.isFlagged,
     );
   }
 
@@ -180,6 +185,8 @@ class LifeEvent {
       'version': version,
       'schema_version': schemaVersion,
       'receipt_image_path': receiptImagePath,
+      'tags': tags.isEmpty ? null : tags.join(','),
+      'is_flagged': isFlagged ? 1 : 0,
     };
   }
 
@@ -211,6 +218,8 @@ class LifeEvent {
       version: map['version'] as int? ?? 1,
       schemaVersion: map['schema_version'] as int? ?? 1,
       receiptImagePath: map['receipt_image_path'] as String?,
+      tags: (map['tags'] as String?)?.split(',').where((t) => t.isNotEmpty).toList() ?? [],
+      isFlagged: (map['is_flagged'] as int?) == 1,
     );
   }
 

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/entities.dart';
 import '../../core/enums/app_enums.dart';
 import '../../infrastructure/database/app_database.dart';
+import '../../core/constants/category_constants.dart';
 import '../theme/app_theme.dart';
 import '../services/secure_storage_service.dart';
 import '../services/notification_service.dart';
@@ -60,7 +61,7 @@ class AppState extends ChangeNotifier {
   List<MindfulnessLog> _todayMindfulnessLogs = [];
   List<CaffeineLog> _todayCaffeineLogs = [];
   List<EnergyLog> _todayEnergyLogs = [];
-  
+
   // Phase 13 Data
   List<TimeLog> _todayTimeLogs = [];
   List<Habit> _habits = [];
@@ -74,9 +75,9 @@ class AppState extends ChangeNotifier {
   List<VehicleLog> _vehicleLogs = [];
 
   // Phase 14B Data
-  List<PackingItem> _packingItems = [];
+  final List<PackingItem> _packingItems = [];
   List<ForexRate> _forexRates = [];
-  List<TripDay> _tripDays = [];
+  final List<TripDay> _tripDays = [];
 
   // Phase 15 Data
   List<VaultDocument> _vaultDocuments = [];
@@ -103,7 +104,7 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get last6MonthsSummary => _last6MonthsSummary;
   List<Map<String, dynamic>> get billReminders => _billReminders;
   Map<int, double> get dailySpending => _dailySpending;
-  
+
   // Aliases for compatibility
   Map<String, double> get monthlyCategoryExpenses => _monthlySpentByCategory;
 
@@ -116,8 +117,10 @@ class AppState extends ChangeNotifier {
   bool get oledMode => _oledMode;
   String get selectedFont => _selectedFont;
   bool get scheduleEnabled => _scheduleEnabled;
-  List<Map<String, dynamic>> get scheduleRules => List.unmodifiable(_scheduleRules);
-  Map<String, int> get customThemeColors => Map.unmodifiable(_customThemeColors);
+  List<Map<String, dynamic>> get scheduleRules =>
+      List.unmodifiable(_scheduleRules);
+  Map<String, int> get customThemeColors =>
+      Map.unmodifiable(_customThemeColors);
   int get currentStreak => _currentStreak;
   int get bestStreak => _bestStreak;
   bool get showPerformanceOverlay => _showPerformanceOverlay;
@@ -182,7 +185,8 @@ class AppState extends ChangeNotifier {
 
     _currentThemePreset = await SecureStorageService.instance.getThemePreset();
     if (_currentThemePreset == 'custom') {
-      final customColors = await SecureStorageService.instance.getCustomThemeColors();
+      final customColors = await SecureStorageService.instance
+          .getCustomThemeColors();
       if (customColors != null && customColors.isNotEmpty) {
         _customThemeColors = customColors;
         AnalysisColors.applyCustomTheme(customColors);
@@ -238,7 +242,9 @@ class AppState extends ChangeNotifier {
     await notifSvc.scheduleBillReminders(_billReminders);
     await notifSvc.scheduleHabitReminder(
       id: 2000,
-      habitName: _habits.isNotEmpty ? _habits.map((h) => h.name).take(3).join(', ') : 'your habits',
+      habitName: _habits.isNotEmpty
+          ? _habits.map((h) => h.name).take(3).join(', ')
+          : 'your habits',
       hour: 8,
       minute: 0,
     );
@@ -246,8 +252,10 @@ class AppState extends ChangeNotifier {
     // Auto-post any due recurring transactions (salary, subscriptions, loan EMIs)
     // reuse existing 'prefs' declared above when loading theme/preferences
     final deviceId = prefs.getString('device_id') ?? 'default_device';
-    await RecurringEngineService(_db, notifSvc)
-        .processPendingTransactions(deviceId: deviceId);
+    await RecurringEngineService(
+      _db,
+      notifSvc,
+    ).processPendingTransactions(deviceId: deviceId);
 
     // Request notification permissions on startup (Android 13+)
     await PermissionService.requestNotifications(null);
@@ -258,7 +266,8 @@ class AppState extends ChangeNotifier {
 
   /// Change selected date
   Future<void> setSelectedDate(DateTime date) async {
-    final monthChanged = date.month != _selectedDate.month || date.year != _selectedDate.year;
+    final monthChanged =
+        date.month != _selectedDate.month || date.year != _selectedDate.year;
     _selectedDate = date;
     await _loadDayData();
     if (monthChanged) {
@@ -271,8 +280,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Navigate to next/previous day
-  Future<void> goToNextDay() async => setSelectedDate(_selectedDate.add(const Duration(days: 1)));
-  Future<void> goToPreviousDay() async => setSelectedDate(_selectedDate.subtract(const Duration(days: 1)));
+  Future<void> goToNextDay() async =>
+      setSelectedDate(_selectedDate.add(const Duration(days: 1)));
+  Future<void> goToPreviousDay() async =>
+      setSelectedDate(_selectedDate.subtract(const Duration(days: 1)));
 
   /// Navigate to next/previous month
   Future<void> goToNextMonth() async {
@@ -296,7 +307,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Change Global Theme
-  Future<void> setThemePreset(String preset, [Map<String, int>? customColors]) async {
+  Future<void> setThemePreset(
+    String preset, [
+    Map<String, int>? customColors,
+  ]) async {
     _currentThemePreset = preset;
     if (preset == 'custom' && customColors != null) {
       _customThemeColors = customColors;
@@ -329,7 +343,8 @@ class AppState extends ChangeNotifier {
   /// Change font preset
   Future<void> setFont(String fontKey) async {
     _selectedFont = fontKey;
-    AppTheme.selectedFont = fontKey; // sync static field so darkTheme getter picks it up
+    AppTheme.selectedFont =
+        fontKey; // sync static field so darkTheme getter picks it up
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_font', fontKey);
     notifyListeners();
@@ -377,14 +392,17 @@ class AppState extends ChangeNotifier {
   /// Import and apply a theme code. Returns true on success.
   Future<bool> importThemeCode(String code) async {
     try {
-      final decoded = jsonDecode(utf8.decode(base64Url.decode(code))) as Map<String, dynamic>;
+      final decoded =
+          jsonDecode(utf8.decode(base64Url.decode(code)))
+              as Map<String, dynamic>;
       final preset = decoded['preset'] as String? ?? 'midnight';
       final font = decoded['font'] as String? ?? 'inter';
       final oled = decoded['oled'] as bool? ?? false;
       Map<String, int>? customColors;
       if (preset == 'custom' && decoded['colors'] != null) {
-        customColors = (decoded['colors'] as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, v as int));
+        customColors = (decoded['colors'] as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, v as int),
+        );
       }
       await setThemePreset(preset, customColors);
       await setFont(font);
@@ -408,14 +426,16 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    
+
     final lastLoginStr = prefs.getString('last_login_date');
     _currentStreak = prefs.getInt('current_streak') ?? 0;
     _bestStreak = prefs.getInt('best_streak') ?? 0;
 
     if (lastLoginStr != null) {
       final lastLogin = DateTime.parse(lastLoginStr);
-      final difference = today.difference(DateTime(lastLogin.year, lastLogin.month, lastLogin.day)).inDays;
+      final difference = today
+          .difference(DateTime(lastLogin.year, lastLogin.month, lastLogin.day))
+          .inDays;
 
       if (difference == 1) {
         // Logged in yesterday
@@ -433,7 +453,7 @@ class AppState extends ChangeNotifier {
       _bestStreak = _currentStreak;
       await prefs.setInt('best_streak', _bestStreak);
     }
-    
+
     await prefs.setInt('current_streak', _currentStreak);
     await prefs.setString('last_login_date', today.toIso8601String());
   }
@@ -450,6 +470,7 @@ class AppState extends ChangeNotifier {
     DateTime? date,
     String? notes,
     String? paymentPlatform,
+    String? paymentMethod,
     String? forPersonId,
     bool isReimbursable = false,
     String? tripId,
@@ -471,7 +492,7 @@ class AppState extends ChangeNotifier {
       eventId: event.id,
       amount: amount,
       transactionType: TransactionType.debit,
-      paymentPlatform: paymentPlatform,
+      paymentPlatform: paymentMethod ?? paymentPlatform,
       forPersonId: forPersonId,
       isReimbursable: isReimbursable,
     );
@@ -496,6 +517,7 @@ class AppState extends ChangeNotifier {
     String? notes,
     String? fromPersonId,
     String? receiptPath,
+    String? paymentMethod,
   }) async {
     final event = LifeEvent.create(
       title: title,
@@ -513,6 +535,7 @@ class AppState extends ChangeNotifier {
       amount: amount,
       transactionType: TransactionType.credit,
       forPersonId: fromPersonId,
+      paymentPlatform: paymentMethod,
     );
 
     await _db.insertEvent(event, financial: financial);
@@ -551,6 +574,37 @@ class AppState extends ChangeNotifier {
     await _refresh();
   }
 
+  /// Update an existing event and optional financial detail.
+  Future<void> updateEventWithFinancial(
+    LifeEvent event, {
+    FinancialDetail? financialDetail,
+  }) async {
+    final existing = await _db.getEventById(event.id);
+    final oldTripId = existing?.tripId;
+
+    await _db.updateEvent(event);
+    if (financialDetail != null) {
+      await _db.updateFinancialDetail(financialDetail);
+    }
+
+    // Recompute affected trips when trip association changed.
+    if (oldTripId != null) {
+      await _db.updateTripSpent(oldTripId);
+    }
+    if (event.tripId != null && event.tripId != oldTripId) {
+      await _db.updateTripSpent(event.tripId!);
+    }
+    if (oldTripId != null || event.tripId != null) {
+      await _loadTrips();
+    }
+
+    await _refresh();
+  }
+
+  Future<LifeEvent?> getEventById(String eventId) async {
+    return _db.getEventById(eventId);
+  }
+
   /// Delete an event (soft delete)
   Future<void> deleteEvent(String eventId) async {
     // 1. Get event to check for tripId
@@ -579,7 +633,12 @@ class AppState extends ChangeNotifier {
   }
 
   /// Add a person
-  Future<void> addPerson(String name, {String? relationship, String? phone, String? notes}) async {
+  Future<void> addPerson(
+    String name, {
+    String? relationship,
+    String? phone,
+    String? notes,
+  }) async {
     final person = Person(
       id: const Uuid().v4(),
       name: name,
@@ -603,11 +662,18 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> settleDebt(String personId, {bool recordIncome = false}) async {
-    await _db.settleDebt(personId, recordIncome: recordIncome, deviceId: deviceId);
+    await _db.settleDebt(
+      personId,
+      recordIncome: recordIncome,
+      deviceId: deviceId,
+    );
     await _refresh();
   }
 
-  Future<void> settleEventDebt(String eventId, {bool recordIncome = false}) async {
+  Future<void> settleEventDebt(
+    String eventId, {
+    bool recordIncome = false,
+  }) async {
     await _db.settleEventDebt(eventId, recordIncome: recordIncome);
     await _refresh();
   }
@@ -630,6 +696,16 @@ class AppState extends ChangeNotifier {
     return result;
   }
 
+  Future<void> updateEventTags(String eventId, List<String> tags) async {
+    await _db.updateEventTags(eventId, tags);
+    await _refresh();
+  }
+
+  Future<void> toggleEventFlag(String eventId, bool flagged) async {
+    await _db.toggleEventFlag(eventId, flagged);
+    await _refresh();
+  }
+
   Future<void> deletePerson(String personId) async {
     await _db.deletePerson(personId);
     await _loadPersons();
@@ -648,8 +724,6 @@ class AppState extends ChangeNotifier {
     return await _db.getMoodSpendingStats();
   }
 
-
-
   // ========================
   // EXPORT / IMPORT
   // ========================
@@ -657,19 +731,23 @@ class AppState extends ChangeNotifier {
   Future<String> exportToCsv() async {
     final rows = await _db.getAllEventsForExport();
     final buffer = StringBuffer();
-    buffer.writeln('Date,Title,Category,Type,Amount,Transaction,Platform,Notes');
+    buffer.writeln(
+      'Date,Title,Category,Type,Amount,Transaction,Platform,Notes',
+    );
     for (final row in rows) {
       final ms = row['event_datetime'] as int;
       final date = DateTime.fromMillisecondsSinceEpoch(ms);
-      final dateStr = '${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}';
+      final dateStr =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
       String esc(dynamic v) {
         if (v == null) return '';
         final s = v.toString().replaceAll('"', "'");
         return '"$s"';
       }
+
       buffer.writeln(
         '${esc(dateStr)},${esc(row['title'])},${esc(row['category'])},${esc(row['event_type'])},'
-        '${esc(row['amount'])},${esc(row['transaction_type'])},${esc(row['payment_platform'])},${esc(row['notes'])}'
+        '${esc(row['amount'])},${esc(row['transaction_type'])},${esc(row['payment_platform'])},${esc(row['notes'])}',
       );
     }
     return buffer.toString();
@@ -717,10 +795,22 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _loadMonthData() async {
-    _monthEvents = await _db.getEventsForMonth(_selectedDate.year, _selectedDate.month);
-    _monthlySummary = await _db.getMonthlySummary(_selectedDate.year, _selectedDate.month);
-    _categoryBreakdown = await _db.getCategoryBreakdown(_selectedDate.year, _selectedDate.month);
-    _monthlySpentByCategory = await _db.getMonthlySpentByCategory(_selectedDate.year, _selectedDate.month);
+    _monthEvents = await _db.getEventsForMonth(
+      _selectedDate.year,
+      _selectedDate.month,
+    );
+    _monthlySummary = await _db.getMonthlySummary(
+      _selectedDate.year,
+      _selectedDate.month,
+    );
+    _categoryBreakdown = await _db.getCategoryBreakdown(
+      _selectedDate.year,
+      _selectedDate.month,
+    );
+    _monthlySpentByCategory = await _db.getMonthlySpentByCategory(
+      _selectedDate.year,
+      _selectedDate.month,
+    );
   }
 
   Future<void> _loadPersons() async {
@@ -743,6 +833,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> _loadBudgets() async {
     _budgets = await _db.getBudgets();
+  }
+
+  /// Public: reload custom categories into CategoryConstants (called after saving new category)
+  Future<void> loadCustomCategories() async {
+    final data = await _db.getCustomCategories();
+    await CategoryConstants.loadCustomCategories(data);
+    notifyListeners();
   }
 
   Future<void> _loadSavingsGoals() async {
@@ -782,9 +879,9 @@ class AppState extends ChangeNotifier {
   }
 
   // ========================
-  // INVESTMENTS 
+  // INVESTMENTS
   // ========================
-  
+
   Future<void> _loadInvestments() async {
     _investments = await _db.getInvestments();
   }
@@ -811,7 +908,11 @@ class AppState extends ChangeNotifier {
   // BUDGET OPERATIONS
   // ========================
 
-  Future<void> saveBudget({String? id, required String category, required double amount}) async {
+  Future<void> saveBudget({
+    String? id,
+    required String category,
+    required double amount,
+  }) async {
     final budgetId = id ?? const Uuid().v4();
     await _db.upsertBudget(budgetId, category, amount);
     await _loadBudgets();
@@ -862,7 +963,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-
   // ========================
   // BILL REMINDERS
   // ========================
@@ -896,8 +996,6 @@ class AppState extends ChangeNotifier {
   // ========================
   // TRIP OPERATIONS
   // ========================
-
-
 
   Future<void> saveTrip({
     String? id,
@@ -948,7 +1046,7 @@ class AppState extends ChangeNotifier {
           isReimbursable: (e['is_reimbursable'] as int?) == 1,
         );
       }
-      
+
       return LifeEvent.fromMap(e).copyWith(financialDetail: financialDetail);
     }).toList();
   }
@@ -974,7 +1072,10 @@ class AppState extends ChangeNotifier {
   // ========================
 
   Future<void> _loadDailySpending() async {
-    _dailySpending = await _db.getDailySpendingForMonth(_heatmapYear, _heatmapMonth);
+    _dailySpending = await _db.getDailySpendingForMonth(
+      _heatmapYear,
+      _heatmapMonth,
+    );
   }
 
   Future<void> changeHeatmapMonth(int year, int month) async {
@@ -983,7 +1084,6 @@ class AppState extends ChangeNotifier {
     await _loadDailySpending();
     notifyListeners();
   }
-
 
   // ========================
   // AI MODEL OPERATIONS
@@ -1012,47 +1112,53 @@ class AppState extends ChangeNotifier {
 
   Future<String> extractFinancialContext() async {
     final buffer = StringBuffer();
-    buffer.writeln("Current Month Overview (${_selectedDate.year}-${_selectedDate.month}):");
+    buffer.writeln(
+      "Current Month Overview (${_selectedDate.year}-${_selectedDate.month}):",
+    );
     buffer.writeln("Total Income: $monthlyIncome");
     buffer.writeln("Total Expense: $monthlyExpense");
     buffer.writeln("Top Categories:");
     for (var cat in categoryBreakdown.take(3)) {
       buffer.writeln("- ${cat['category']}: ${cat['total']}");
     }
-    
+
     // Add Wealth & Net Worth
     buffer.writeln("\nWealth & Net Worth:");
     buffer.writeln("Total Net Worth: $netWorth");
     if (_investments.isNotEmpty) {
       buffer.writeln("Investments:");
       for (var inv in _investments) {
-        buffer.writeln("- ${inv.name} (${inv.assetClass}): ${inv.currentValue} (Invested: ${inv.investedAmount})");
+        buffer.writeln(
+          "- ${inv.name} (${inv.assetClass}): ${inv.currentValue} (Invested: ${inv.investedAmount})",
+        );
       }
     }
-    
+
     if (_budgets.isNotEmpty) {
-       buffer.writeln("\nBudgets:");
-       for (var b in _budgets) {
-         final cat = b['category'];
-         final spentAmt = _monthlySpentByCategory.entries
-               .where((e) => e.key == cat || e.key.startsWith('$cat > '))
-               .fold(0.0, (s, e) => s + e.value);
-         buffer.writeln('- $cat: $spentAmt / ${b['amount']}');
-       }
+      buffer.writeln("\nBudgets:");
+      for (var b in _budgets) {
+        final cat = b['category'];
+        final spentAmt = _monthlySpentByCategory.entries
+            .where((e) => e.key == cat || e.key.startsWith('$cat > '))
+            .fold(0.0, (s, e) => s + e.value);
+        buffer.writeln('- $cat: $spentAmt / ${b['amount']}');
+      }
     }
 
     final debts = await _db.getDebts();
     if (debts.isNotEmpty) {
       buffer.writeln("\nUnpaid Debts:");
       for (var d in debts) {
-         buffer.writeln("- ${d['person_name']}: ${d['total_owed']}");
+        buffer.writeln("- ${d['person_name']}: ${d['total_owed']}");
       }
     }
 
-    final recent = await _db.searchEvents(''); 
+    final recent = await _db.searchEvents('');
     buffer.writeln("\nRecent Transactions (Last 20):");
     for (var e in recent.take(20)) {
-       buffer.writeln("- ${e.eventDateTime.toIso8601String().split('T')[0]}: ${e.title} (${e.category}) - ${e.financialDetail?.amount}");
+      buffer.writeln(
+        "- ${e.eventDateTime.toIso8601String().split('T')[0]}: ${e.title} (${e.category}) - ${e.financialDetail?.amount}",
+      );
     }
 
     return buffer.toString();
@@ -1063,7 +1169,11 @@ class AppState extends ChangeNotifier {
   // ========================
 
   Future<void> _loadHealthData() async {
-    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
     final end = start.add(const Duration(days: 1));
 
     // Load Metrics
@@ -1074,7 +1184,13 @@ class AppState extends ChangeNotifier {
       // If we don't have today's metric, see if we can get the latest to show previous weight
       final latest = await _db.getLatestHealthMetric();
       if (latest != null) {
-        _todayHealthMetric = HealthMetric(id: const Uuid().v4(), date: start, weight: latest.weight, bodyFat: latest.bodyFat, waterIntake: 0);
+        _todayHealthMetric = HealthMetric(
+          id: const Uuid().v4(),
+          date: start,
+          weight: latest.weight,
+          bodyFat: latest.bodyFat,
+          waterIntake: 0,
+        );
       } else {
         _todayHealthMetric = null;
       }
@@ -1090,9 +1206,13 @@ class AppState extends ChangeNotifier {
     double? bodyFat,
     int? waterIntake,
   }) async {
-    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
     final metricId = _todayHealthMetric?.id ?? const Uuid().v4();
-    
+
     final metric = HealthMetric(
       id: metricId,
       date: start,
@@ -1150,7 +1270,11 @@ class AppState extends ChangeNotifier {
   // ========================
 
   Future<void> _loadMindData() async {
-    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
     final end = start.add(const Duration(days: 1));
 
     // Load Sleep Log for selected date
@@ -1171,6 +1295,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteSleepLog(String id) async {
     await _db.deleteSleepLog(id);
     await _loadMindData();
@@ -1183,6 +1308,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteMoodEntry(String id) async {
     await _db.deleteMoodEntry(id);
     await _loadMindData();
@@ -1195,6 +1321,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteJournalEntry(String id) async {
     await _db.deleteJournalEntry(id);
     await _loadMindData();
@@ -1207,6 +1334,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteMindfulnessLog(String id) async {
     await _db.deleteMindfulnessLog(id);
     await _loadMindData();
@@ -1219,6 +1347,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteCaffeineLog(String id) async {
     await _db.deleteCaffeineLog(id);
     await _loadMindData();
@@ -1231,6 +1360,7 @@ class AppState extends ChangeNotifier {
     await _loadMindData();
     notifyListeners();
   }
+
   Future<void> deleteEnergyLog(String id) async {
     await _db.deleteEnergyLog(id);
     await _loadMindData();
@@ -1242,12 +1372,19 @@ class AppState extends ChangeNotifier {
   // ========================
 
   Future<void> _loadTimeAndHabitsData() async {
-    final start = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
     final end = start.add(const Duration(days: 1));
 
     _todayTimeLogs = await _db.getTimeLogsForDate(_selectedDate);
     _habits = await _db.getAllHabits();
-    _todayHabitCompletions = await _db.getHabitCompletionsForDateRange(start, end);
+    _todayHabitCompletions = await _db.getHabitCompletionsForDateRange(
+      start,
+      end,
+    );
     _visionBoardItems = await _db.getAllVisionBoardItems();
   }
 
@@ -1257,6 +1394,7 @@ class AppState extends ChangeNotifier {
     await _loadTimeAndHabitsData();
     notifyListeners();
   }
+
   Future<void> deleteTimeLog(String id) async {
     await _db.deleteTimeLog(id);
     await _loadTimeAndHabitsData();
@@ -1269,6 +1407,7 @@ class AppState extends ChangeNotifier {
     await _loadTimeAndHabitsData();
     notifyListeners();
   }
+
   Future<void> deleteHabit(String id) async {
     await _db.deleteHabit(id);
     await _loadTimeAndHabitsData();
@@ -1298,6 +1437,7 @@ class AppState extends ChangeNotifier {
     await _loadTimeAndHabitsData();
     notifyListeners();
   }
+
   Future<void> deleteVisionBoardItem(String id) async {
     await _db.deleteVisionBoardItem(id);
     await _loadTimeAndHabitsData();
@@ -1319,59 +1459,179 @@ class AppState extends ChangeNotifier {
   }
 
   // Phase 14A: Learning
-  Future<void> saveLearningLog(LearningLog log) async { await _db.insertLearningLog(log); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteLearningLog(String id) async { await _db.deleteLearningLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveLearningLog(LearningLog log) async {
+    await _db.insertLearningLog(log);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteLearningLog(String id) async {
+    await _db.deleteLearningLog(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 
   // Phase 14A: Career
-  Future<void> saveCareerEvent(CareerEvent e) async { await _db.insertCareerEvent(e); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteCareerEvent(String id) async { await _db.deleteCareerEvent(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveCareerEvent(CareerEvent e) async {
+    await _db.insertCareerEvent(e);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteCareerEvent(String id) async {
+    await _db.deleteCareerEvent(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 
   // Phase 14A: Home Tasks
-  Future<void> saveHomeTask(HomeTask t) async { await _db.insertHomeTask(t); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteHomeTask(String id) async { await _db.deleteHomeTask(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveHomeTask(HomeTask t) async {
+    await _db.insertHomeTask(t);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteHomeTask(String id) async {
+    await _db.deleteHomeTask(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
   Future<void> toggleHomeTask(HomeTask t) async {
-    final updated = HomeTask(id: t.id, title: t.title, category: t.category, dueDate: t.dueDate, isCompleted: !t.isCompleted, notes: t.notes);
-    await _db.updateHomeTask(updated); await _loadPhase14PlusData(); notifyListeners();
+    final updated = HomeTask(
+      id: t.id,
+      title: t.title,
+      category: t.category,
+      dueDate: t.dueDate,
+      isCompleted: !t.isCompleted,
+      notes: t.notes,
+    );
+    await _db.updateHomeTask(updated);
+    await _loadPhase14PlusData();
+    notifyListeners();
   }
 
   // Phase 14A: Vehicle Logs
-  Future<void> saveVehicleLog(VehicleLog log) async { await _db.insertVehicleLog(log); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteVehicleLog(String id) async { await _db.deleteVehicleLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveVehicleLog(VehicleLog log) async {
+    await _db.insertVehicleLog(log);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteVehicleLog(String id) async {
+    await _db.deleteVehicleLog(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 
   // Phase 14B: Packing Items (trip-scoped, loaded on demand)
-  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async => _db.getPackingItemsForTrip(tripId);
-  Future<void> savePackingItem(PackingItem item) async { await _db.insertPackingItem(item); notifyListeners(); }
-  Future<void> deletePackingItem(String id) async { await _db.deletePackingItem(id); notifyListeners(); }
+  Future<List<PackingItem>> getPackingItemsForTrip(String tripId) async =>
+      _db.getPackingItemsForTrip(tripId);
+  Future<void> savePackingItem(PackingItem item) async {
+    await _db.insertPackingItem(item);
+    notifyListeners();
+  }
+
+  Future<void> deletePackingItem(String id) async {
+    await _db.deletePackingItem(id);
+    notifyListeners();
+  }
+
   Future<void> togglePackingItem(PackingItem item) async {
-    final updated = PackingItem(id: item.id, tripId: item.tripId, name: item.name, category: item.category, isPacked: !item.isPacked);
-    await _db.updatePackingItem(updated); notifyListeners();
+    final updated = PackingItem(
+      id: item.id,
+      tripId: item.tripId,
+      name: item.name,
+      category: item.category,
+      isPacked: !item.isPacked,
+    );
+    await _db.updatePackingItem(updated);
+    notifyListeners();
   }
 
   // Phase 14B: Forex
-  Future<void> saveForexRate(ForexRate r) async { await _db.insertForexRate(r); _forexRates = await _db.getAllForexRates(); notifyListeners(); }
+  Future<void> saveForexRate(ForexRate r) async {
+    await _db.insertForexRate(r);
+    _forexRates = await _db.getAllForexRates();
+    notifyListeners();
+  }
 
   // Phase 14B: Trip Days
-  Future<List<TripDay>> getTripDaysForTrip(String tripId) async => _db.getTripDaysForTrip(tripId);
-  Future<void> saveTripDay(TripDay d) async { await _db.insertTripDay(d); notifyListeners(); }
-  Future<void> deleteTripDay(String id) async { await _db.deleteTripDay(id); notifyListeners(); }
+  Future<List<TripDay>> getTripDaysForTrip(String tripId) async =>
+      _db.getTripDaysForTrip(tripId);
+  Future<void> saveTripDay(TripDay d) async {
+    await _db.insertTripDay(d);
+    notifyListeners();
+  }
+
+  Future<void> deleteTripDay(String id) async {
+    await _db.deleteTripDay(id);
+    notifyListeners();
+  }
 
   // Phase 15: Vault
-  Future<void> saveVaultDocument(VaultDocument doc) async { await _db.insertVaultDocument(doc); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteVaultDocument(String id) async { await _db.deleteVaultDocument(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveVaultDocument(VaultDocument doc) async {
+    await _db.insertVaultDocument(doc);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteVaultDocument(String id) async {
+    await _db.deleteVaultDocument(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 
   // Phase 15: Gift Logs
-  Future<void> saveGiftLog(GiftLog log) async { await _db.insertGiftLog(log); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteGiftLog(String id) async { await _db.deleteGiftLog(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveGiftLog(GiftLog log) async {
+    await _db.insertGiftLog(log);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteGiftLog(String id) async {
+    await _db.deleteGiftLog(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 
   // Phase 16: Wishlist
-  Future<void> saveWishlistItem(WishlistItem item) async { await _db.insertWishlistItem(item); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteWishlistItem(String id) async { await _db.deleteWishlistItem(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveWishlistItem(WishlistItem item) async {
+    await _db.insertWishlistItem(item);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteWishlistItem(String id) async {
+    await _db.deleteWishlistItem(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
   Future<void> toggleWishlistPurchased(WishlistItem item) async {
-    final updated = WishlistItem(id: item.id, name: item.name, url: item.url, targetPrice: item.targetPrice, notes: item.notes, isPurchased: !item.isPurchased);
-    await _db.updateWishlistItem(updated); await _loadPhase14PlusData(); notifyListeners();
+    final updated = WishlistItem(
+      id: item.id,
+      name: item.name,
+      url: item.url,
+      targetPrice: item.targetPrice,
+      notes: item.notes,
+      isPurchased: !item.isPurchased,
+    );
+    await _db.updateWishlistItem(updated);
+    await _loadPhase14PlusData();
+    notifyListeners();
   }
 
   // Phase 16: Return Tracker
-  Future<void> saveReturnTracker(ReturnTracker t) async { await _db.insertReturnTracker(t); await _loadPhase14PlusData(); notifyListeners(); }
-  Future<void> deleteReturnTracker(String id) async { await _db.deleteReturnTracker(id); await _loadPhase14PlusData(); notifyListeners(); }
+  Future<void> saveReturnTracker(ReturnTracker t) async {
+    await _db.insertReturnTracker(t);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
+
+  Future<void> deleteReturnTracker(String id) async {
+    await _db.deleteReturnTracker(id);
+    await _loadPhase14PlusData();
+    notifyListeners();
+  }
 }
